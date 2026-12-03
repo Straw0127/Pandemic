@@ -397,3 +397,14 @@ body.idle, body.idle * { cursor: none !important; }
 #phone .newmsg { position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #1f9a8a; color: #fff; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.25); transition: opacity .25s, transform .25s; cursor: pointer; z-index: 5; }
 #phone .newmsg.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #phone .sheet .row > .av { flex: none; width: 42px; height: 42px; }
+/* typing a chosen line (chat + comments): the text types itself, keys only drive it */
+#phone .ct-in .box { cursor: text; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }
+#phone .ct-in .box .typed { color: #111; }
+#phone .ct-in .box.act .ph2 { color: #1f9a8a; animation: tapme 1.6s ease-in-out infinite; }
+@keyframes tapme { 50% { opacity: .45; } }
+#phone .cbox .copts { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+#phone .cbox .copt { padding: 6px 11px; border-radius: 14px; background: #e3f5f2; color: #136b60; border: 1px solid #bfe7e0; font-size: 12.5px; cursor: pointer; }
+#phone .cbox .copt:hover { background: #cdeee8; }
+#phone .cbox .cmt-type { flex: 1; min-height: 32px; padding: 7px 12px; border-radius: 16px; background: #f0f2f5; font-size: 13px; color: #111; cursor: text; }
+#phone .cbox .cmt-type .ph2 { color: #1f9a8a; }
+#phone .cbox .cmt-type .cur, #phone .ct-in .box .cur { display: inline-block; width: 2px; height: 15px; background: #1f9a8a; vertical-align: -3px; animation: blink 1s infinite; margin-left: 1px; }

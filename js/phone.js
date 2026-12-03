@@ -209,7 +209,7 @@ const Phone = (() => {
         if (Math.abs(vel) < 6 || stuck || st.fd !== fd) { vel = 0; raf = 0; last = 0; check(); return; }
         raf = requestAnimationFrame(step);
       };
-      const kick = v => { if (lock) return; vel = U.clamp(vel + v, -5200, 5200); if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+      const kick = v => { if (lock) return; if (Math.abs(v) > 30) dispatchEvent(new CustomEvent('phone-scroll', { detail: v })); vel = U.clamp(vel + v, -5200, 5200); if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
       st.kick = kick;
       st.scroll = d => { kick(d * 3.4); const now = performance.now(); if (now - sfxT > 250) { Sound.sfx('paper'); sfxT = now; } };
       // drag / swipe with fling
@@ -257,20 +257,35 @@ const Phone = (() => {
       e.stopPropagation();
       let box = d.querySelector('.cbox');
       if (!box) {
-        box = U.el('div', 'cbox', d, `${avatar('migs', 'sm')}<input class="cmt-in" maxlength="140" autocomplete="off" placeholder="${U.esc(L(['Magsulat ng komento…', 'Write a comment…']))}"><button>${U.esc(L(['I-post', 'Post']))}</button>`);
-        const inp = box.querySelector('input');
-        const send = () => {
-          const v = inp.value.trim(); if (!v) { inp.blur(); return; }
-          mine.comments.push({ text: v, t: Date.now() }); saveSocial();
-          addCmt(name('migs'), v, true).classList.add('new'); counts(); inp.value = ''; inp.blur(); box.remove(); Sound.sfx('send');
-        };
-        box.querySelector('button').onclick = ev => { ev.stopPropagation(); send(); };
-        inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); send(); } else if (ev.key === 'Escape') { ev.preventDefault(); inp.blur(); box.remove(); } });
-        inp.addEventListener('keyup', ev => ev.stopPropagation());
+        // what Migs could say here: pick one, then any key (or a tap) has him type it out
+        const opts = commentOpts(p);
+        box = U.el('div', 'cbox', d, `${avatar('migs', 'sm')}<div class="copts">${opts.map((o, i) => `<span class="copt" data-i="${i}">${U.esc(L(o))}</span>`).join('')}</div>`);
+        box.onclick = ev => ev.stopPropagation();
+        box.querySelectorAll('.copt').forEach(el => el.onclick = ev => {
+          ev.stopPropagation(); if (box._picked) return; box._picked = true;
+          const full = L(opts[+el.dataset.i]);
+          box.innerHTML = `${avatar('migs', 'sm')}<div class="cmt-type"></div>`;
+          const field = box.querySelector('.cmt-type'), prev = st.mode;
+          const tp = typer(full, field, () => {
+            st.mode = prev; st.typeKey = null;
+            mine.comments.push({ text: full, t: Date.now() }); saveSocial();
+            addCmt(name('migs'), full, true).classList.add('new'); counts(); box.remove(); Sound.sfx('send');
+          });
+          st.mode = 'cmt'; st.typeKey = () => tp.press();
+          field.onclick = e2 => { e2.stopPropagation(); tp.press(); };
+          Sound.sfx('pop');
+        });
       }
-      box.querySelector('input').focus({ preventScroll: true });
     };
     return d;
+  }
+  /* the comments Migs might leave, by the kind of post */
+  function commentOpts(p) {
+    if (p.myComments) return p.myComments;
+    if (p.tag === 'mem') return [['Miss ko na \'to 🥺', 'I miss this 🥺'], ['Ang bata pa natin dito 😂', 'We look so young here 😂'], ['Balik tayo dito pag okay na', "Let's go back when it's okay"]];
+    if (p.who === 'page' || p.who === 'brgy' || p.who === 'school') return [['Ingat tayong lahat 🙏', 'Stay safe, everyone 🙏'], ['Grabe…', 'Wow…']];
+    if (p.who === 'meme') return [['HAHAHA ako \'to 😭', "HAHAHA this is me 😭"], ['Day 184 gang 🛋️', 'Day 184 gang 🛋️']];
+    return [['❤️', '❤️'], ['Kapit lang 🙏', 'Hang in there 🙏'], ['Haha legit', 'Haha true']];
   }
   /* likes and the player's own comments persist between sessions */
   const SOCIAL_KEY = 'pandemic_feed_v1';
@@ -332,53 +347,66 @@ const Phone = (() => {
     await E.wait(Math.max(o.after == null ? 0 : o.after, 600 + L(t).length * 14)); E.chk(r);
   }
   function sys(t) { U.el('div', 'sys', st.chat, U.esc(L(t))); scrollChat(); }
-  /* Migs writes a message. A real text field (the phone's own keyboard comes up on touch
-     screens): type anything and Enter sends it, or send the suggested line (tap the chip, or
-     press Enter on an empty field). What you write yourself gets a friend's emoji reaction,
-     picked from simple keywords. Resolves { text, own }. */
-  const REACT = [[/haha|hehe|lol|lmao|😂|🤣|xd/i, '😂'], [/miss|na-?miss|mis kona|mis ko na/i, '🥺'], [/sorry|pasensya|patawad/i, '🤍'], [/love|mahal|❤|🤍|labyu/i, '❤️'],
-    [/salamat|thank|ty\b/i, '🙏'], [/galing|congrats|nice|astig|angas|lodi|🔥/i, '🔥'], [/kain|gutom|octagon|lomi|pancit|siopao/i, '🤤'], [/pray|dasal|laban/i, '🙏'], [/\?\s*$/, '🤔']];
+  /* Migs writes a message, Until Then style. The line is always the one the story (or the
+     choice the player just made) gives him; the player's keys only make him type it. Press
+     any key, or tap the message box on a touch screen, and the line types itself out letter by
+     letter into the box; every further press makes him type faster. When it's all there it
+     sends itself. The keys pressed never show up as text, and nothing can send twice.
+     Friends may react to it with an emoji that fits. Resolves { text }. */
+  const REACT = [[/haha|hehe|lol|lmao|😂|🤣|xd/i, '😂'], [/miss|na-?miss/i, '🥺'], [/sorry|pasensya|patawad/i, '🤍'], [/love|mahal|❤|labyu/i, '❤️'],
+    [/salamat|thank/i, '🙏'], [/galing|congrats|nice|astig|🔥/i, '🔥'], [/kain|gutom|lomi|pancit|siopao/i, '🤤'], [/pray|dasal|laban|andito|here for you|🤍/i, '🤍'], [/forever|promise/i, '❤️']];
   function react(m, v) {
-    let e = '👍'; for (const [re, em] of REACT) if (re.test(v)) { e = em; break; }
-    setTimeout(() => { if (!document.body.contains(m)) return; const r = U.el('span', 'react', m.querySelector('.bub'), e); void r.offsetWidth; r.classList.add('on'); Sound.sfx('pop'); }, 900 + Math.random() * 700);
+    let e = null; for (const [re, em] of REACT) if (re.test(v)) { e = em; break; }
+    if (!e) return;
+    setTimeout(() => { if (!document.body.contains(m)) return; const r = U.el('span', 'react', m.querySelector('.bub'), e); void r.offsetWidth; r.classList.add('on'); Sound.sfx('pop'); }, 1100 + Math.random() * 700);
+  }
+  const touchy = () => matchMedia('(pointer: coarse)').matches;
+  /* the shared typing engine: types `full` into `el` once started; returns controls */
+  function typer(full, el, onDone) {
+    const chars = Array.from(full); // emoji stay whole
+    let n = 0, started = false, done = false, timer = null, boost = 0, sfxT = 0;
+    const paint = () => { el.innerHTML = `<span class="typed">${U.esc(chars.slice(0, n).join(''))}</span><span class="cur"></span>`; };
+    const step = () => {
+      if (done) return;
+      const k = boost > 0 ? 3 : 1; boost = Math.max(0, boost - 1);
+      n = Math.min(chars.length, n + k); paint();
+      const now = performance.now(); if (now - sfxT > 55) { Sound.sfx('type'); sfxT = now; }
+      if (a.onType) a.onType(n / chars.length);
+      if (n >= chars.length) { done = true; clearTimeout(timer); setTimeout(onDone, 420); return; }
+      const ch = chars[n - 1]; // a little breath after punctuation, like a real thumb
+      timer = setTimeout(step, /[.,!?…]/.test(ch) ? 150 : 34 + Math.random() * 30);
+    };
+    const a = {
+      press() { if (done) return; if (!started) { started = true; step(); } else boost += 2; },
+      get started() { return started; }, get done() { return done; },
+      stop() { done = true; clearTimeout(timer); },
+    };
+    el.innerHTML = `<span class="ph2">${U.esc(L(touchy() ? ['I-tap para mag-type…', 'Tap to type…'] : ['Pindutin ang kahit anong key para mag-type…', 'Press any key to type…']))}</span>`;
+    return a;
   }
   function type(text, o) {
     o = o || {};
     const full = L(text), box = st.box;
     st.follow = true; scrollChat(true); // replying: back to the newest message
     box.classList.add('act');
-    box.innerHTML = `<input class="ct-field" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="${U.esc(L(['Mensahe…', 'Message…']))}">`;
-    const inp = box.querySelector('input');
-    st.tip.innerHTML = `<span class="sugg" title="${U.esc(L(['I-tap para gamitin', 'Tap to use']))}">${U.esc(full)}</span><span class="hint">${U.esc(L(['Mag-type ng sarili mo, o i-tap ang suggestion · Enter = send', 'Type your own, or tap the suggestion · Enter = send']))}</span>`;
-    const chip = st.tip.querySelector('.sugg');
+    st.tip.innerHTML = '';
     return new Promise(res => {
       st.mode = 'type';
-      let sfxT = 0, done = false;
-      const upd = () => st.send.classList.toggle('ok', true);
-      upd();
+      let sent = false;
       const send = () => {
-        if (done) return; done = true;
-        let v = inp.value.trim().replace(/\s+/g, ' '); const own = !!v && v !== full; if (!v) v = full;
-        st.mode = null; inp.blur(); box.classList.remove('act'); box.innerHTML = `<span class="ph2">${U.esc(L(['Mensahe…', 'Message…']))}</span>`; st.send.classList.remove('ok'); st.tip.innerHTML = '';
-        const m = addMsg('migs', U.esc(v), true); Sound.sfx('send'); G.history.push({ n: name('migs') + ' (Usap)', t: v });
-        if (own && o.react !== false) react(m, v);
-        res({ text: v, own });
+        if (sent) return; sent = true;
+        st.mode = null; st.typeKey = null; st.sendIt = null; window.dispatchEvent(new CustomEvent('phone-typing', { detail: 0 }));
+        box.classList.remove('act'); box.onclick = null; box.innerHTML = `<span class="ph2">${U.esc(L(['Mensahe…', 'Message…']))}</span>`; st.send.classList.remove('ok'); st.send.onclick = null; st.tip.innerHTML = '';
+        const m = addMsg('migs', U.esc(full).replace(/\n/g, '<br>'), true); Sound.sfx('send'); G.history.push({ n: name('migs') + ' (Usap)', t: full });
+        if (o.react !== false) react(m, full);
+        res({ text: full, own: false });
       };
-      st.sendIt = send;
-      // a key pressed while the field isn't focused still lands in it
-      st.typeKey = k => { inp.focus({ preventScroll: true }); if (k && k.length === 1) { inp.value += k; inp.dispatchEvent(new Event('input')); } };
-      inp.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { inp.blur(); return; }
-        e.stopPropagation();
-        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); }
-      });
-      inp.addEventListener('keyup', e => e.stopPropagation());
-      inp.addEventListener('input', () => { const now = performance.now(); if (now - sfxT > 70) { Sound.sfx('type'); sfxT = now; } });
-      chip.onclick = e => { e.stopPropagation(); inp.value = full; inp.focus({ preventScroll: true }); Sound.sfx('type'); };
-      st.send.onclick = () => st.mode === 'type' && send();
-      box.onclick = () => inp.focus({ preventScroll: true });
-      // focus without popping the keyboard over a dialogue line on touch devices
-      setTimeout(() => { if (!done && !matchMedia('(pointer: coarse)').matches) inp.focus({ preventScroll: true }); }, 250);
+      const tp = typer(full, box, () => { st.send.classList.add('ok'); send(); });
+      tp.onType = k => window.dispatchEvent(new CustomEvent('phone-typing', { detail: k }));
+      st.typeKey = () => tp.press();
+      st.sendIt = () => tp.press();
+      box.onclick = e => { e.stopPropagation(); tp.press(); };
+      st.send.onclick = e => { e.stopPropagation(); tp.press(); };
     });
   }
   function notif(title, text) {
@@ -410,12 +438,11 @@ const Phone = (() => {
     if (chatUp() && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown')) {
       chatScroll((k === 'PageUp' || k === 'PageDown' ? 380 : 140) * (k === 'ArrowUp' || k === 'PageUp' ? -1 : 1)); return true;
     }
-    if (st.mode === 'type') {
-      if (k === 'Enter') { if (!e.repeat) st.sendIt(); return true; }
-      if (k === 'Escape' || k === 'Tab' || k.startsWith('F')) return false;
-      if (k.length === 1) { st.typeKey(k); return true; }
-      if (k === 'Backspace' || k.startsWith('Arrow')) { st.typeKey(); return true; }
-      return false;
+    if (st.mode === 'type' || st.mode === 'cmt') {
+      if (k === 'Escape' || k === 'Tab' || /^F\d/.test(k) || e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (e.repeat) return true; // holding a key down is one press
+      if (st.typeKey) st.typeKey();
+      return true;
     }
     return false;
   }

@@ -115,39 +115,87 @@ const Pov = (() => {
     const g = c.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, A.shade(SKIN, dark ? -.25 : -.05)); g.addColorStop(1, A.shade(SKIN, dark ? -.1 : .12)); c.fillStyle = g; c.fill();
   }
   function nail(c, x, y, a) { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 5, 7, 0, 0, TAU); c.fillStyle = 'rgba(255,225,210,0.75)'; c.fill(); c.restore(); }
-  function drawHands(hc, land) {
-    const c = hc.getContext('2d'); c.clearRect(0, 0, hc.width, hc.height);
+  /* The right hand holds the phone (palm behind its lower right, fingertips curling round the
+     left edge) and its thumb does the work: it rests on the edge, taps across the bottom of the
+     screen while Migs types, and swipes up the screen when he scrolls. */
+  let HC = null, HL = false, raf = 0;
+  const REST = [404, 592];
+  const TH = { x: REST[0], y: REST[1], tx: REST[0], ty: REST[1], press: 0, mode: 'rest', until: 0, sw: null };
+  const BASE = [478, 872];
+  function finger(c, y, a, len, w, i) {
+    // one fingertip wrapping the left edge from behind: the pad on the bezel, nail toward us
+    c.save(); c.translate(6, y); c.rotate(a);
+    cap(c, -len, 4, 0, 0, w, w * .86); skinFill(c, -len, 0, 0, 0, true); ink(c);
+    c.beginPath(); c.ellipse(-4, -1, w * .2, w * .3, 0, 0, TAU); c.fillStyle = 'rgba(255,226,212,0.7)'; c.fill(); // nail
+    c.beginPath(); c.moveTo(-len * .55, -w * .38); c.quadraticCurveTo(-len * .6, 2, -len * .55, w * .4); c.strokeStyle = 'rgba(90,50,30,0.32)'; c.lineWidth = 1.3; c.stroke(); // knuckle crease
+    c.restore();
+  }
+  function thumb(c) {
+    const tx = TH.x, ty = TH.y, bx = BASE[0], by = BASE[1];
+    const dx = tx - bx, dy = ty - by, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;
+    // the joint bows out to the right, more when the thumb reaches in further
+    const bow = 26 + Math.max(0, 300 - l) * .12;
+    const kx = bx + dx * .5 + nx * bow, ky = by + dy * .5 + ny * bow;
+    const w = 1 + TH.press * .06;
+    if (TH.press > .05) { c.save(); c.globalAlpha = .25 * TH.press; c.fillStyle = '#000'; c.beginPath(); c.ellipse(tx - 4, ty + 6, 16, 12, 0, 0, TAU); c.fill(); c.restore(); }
+    cap(c, bx, by, kx, ky, 54 * w, 42 * w); skinFill(c, bx, by, kx, ky, true); ink(c);
+    cap(c, kx, ky, tx, ty, 42 * w, 31 * w); skinFill(c, kx, ky, tx, ty); ink(c);
+    c.beginPath(); const cx2 = kx + (tx - kx) * .12, cy2 = ky + (ty - ky) * .12; c.moveTo(cx2 - 10, cy2 + 6); c.quadraticCurveTo(cx2, cy2 - 2, cx2 + 10, cy2 + 4); c.strokeStyle = 'rgba(90,50,30,0.45)'; c.lineWidth = 1.6; c.stroke();
+    nail(c, tx + (kx - tx) * .1, ty + (ky - ty) * .1, Math.atan2(ty - ky, tx - kx) + Math.PI / 2);
+  }
+  function render() {
+    if (!HC) return;
+    const c = HC.getContext('2d'); c.clearRect(0, 0, HC.width, HC.height);
     c.save();
-    if (!land) {
+    if (!HL) {
       c.translate(140, 60); // phone origin inside the hand canvas (canvas spans -140..540, -60..940)
       // palm behind the phone's lower right, seen around its edge
       c.save(); c.beginPath(); c.rect(-200, -100, 900, 1100); c.roundRect(0, 0, 400, 800, 52); c.clip('evenodd');
       c.beginPath(); c.moveTo(250, 960); c.quadraticCurveTo(330, 700, 420, 600); c.quadraticCurveTo(470, 640, 460, 760); c.quadraticCurveTo(470, 880, 520, 960); c.closePath(); skinFill(c, 250, 900, 480, 640, true); ink(c);
       c.restore();
-      // fingertips curling round the left edge
-      [[488, -.12], [552, -.04], [614, .04], [672, .12]].forEach(([y, a], i) => {
-        cap(c, -26, y + 6, 8, y, 34 - i * 2.5, 30 - i * 2.5); skinFill(c, -26, y, 8, y, true); ink(c);
-        c.beginPath(); c.moveTo(-14, y - 10 + i); c.quadraticCurveTo(-18, y, -14, y + 12 - i); c.strokeStyle = 'rgba(90,50,30,0.35)'; c.lineWidth = 1.4; c.stroke();
-      });
-      // thumb resting on the right edge
-      cap(c, 470, 820, 404, 590, 44, 30); skinFill(c, 470, 820, 404, 590); ink(c);
-      c.beginPath(); c.moveTo(430, 700); c.quadraticCurveTo(420, 690, 418, 676); c.strokeStyle = 'rgba(90,50,30,0.5)'; c.lineWidth = 1.6; c.stroke();
-      nail(c, 404, 600, -.25);
+      // fingertips round the left edge: index highest and longest, little finger short and low
+      [[470, -.16, 34, 33], [534, -.06, 38, 32], [598, .04, 36, 30], [656, .14, 28, 26]].forEach(([y, a, len, w], i) => finger(c, y, a, len, w, i));
+      thumb(c);
     } else {
       c.translate(140, 60); // landscape phone 0..1180 x 0..600
-      [[-1, 0], [1, 1180]].forEach(([sd, ex]) => {
+      [[-1, 0], [1, 1180]].forEach(([sd]) => {
         c.save(); if (sd > 0) { c.translate(1180, 0); c.scale(-1, 1); }
-        // palm and wrist off the side
         c.beginPath(); c.moveTo(-170, 860); c.quadraticCurveTo(-130, 420, -30, 330); c.quadraticCurveTo(14, 360, 8, 480); c.quadraticCurveTo(4, 640, 30, 860); c.closePath(); skinFill(c, -170, 800, 10, 360, true); ink(c);
-        // index finger on the top edge, behind
         cap(c, 30, -22, 44, 6, 30, 28); skinFill(c, 30, -22, 44, 6, true); ink(c);
-        // thumb over the bezel near the lower corner
         cap(c, -30, 520, 34, 452, 40, 28); skinFill(c, -30, 520, 34, 452); ink(c); nail(c, 30, 456, -.8);
         c.restore();
       });
     }
     c.restore();
   }
+  function tick(now) {
+    raf = 0;
+    if (!HC || !document.body.contains(HC)) { HC = null; return; }
+    if (TH.mode !== 'rest' && now > TH.until) { TH.mode = 'rest'; TH.tx = REST[0]; TH.ty = REST[1]; }
+    if (TH.sw) { const k = Math.min(1, (now - TH.sw.t0) / 230); TH.tx = TH.sw.x; TH.ty = TH.sw.y0 + (TH.sw.y1 - TH.sw.y0) * k; if (k >= 1) TH.sw = null; }
+    const e = TH.mode === 'swipe' ? .5 : .34;
+    TH.x += (TH.tx - TH.x) * e; TH.y += (TH.ty - TH.y) * e; TH.press *= .8;
+    render();
+    const moving = Math.abs(TH.tx - TH.x) + Math.abs(TH.ty - TH.y) > .5 || TH.press > .02 || TH.mode !== 'rest' || TH.sw;
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  function wake() { if (!raf && HC) raf = requestAnimationFrame(tick); }
+  function drawHands(hc, land) { HC = hc; HL = land; TH.x = TH.tx = REST[0]; TH.y = TH.ty = REST[1]; TH.mode = 'rest'; render(); }
+  // each letter Migs types: the thumb hops to a key along the bottom of the screen and taps it
+  addEventListener('phone-typing', e => {
+    if (!HC || HL) return;
+    if (!e.detail) { TH.until = 0; wake(); return; }
+    TH.mode = 'type'; TH.until = performance.now() + 700;
+    TH.tx = 200 + Math.random() * 170; TH.ty = 600 + Math.random() * 150; TH.press = 1; wake();
+  });
+  // scrolling: a quick upward (or downward) swipe up the middle of the screen
+  addEventListener('phone-scroll', e => {
+    if (!HC || HL) return;
+    const up = e.detail > 0, now = performance.now();
+    if (TH.sw && now - TH.sw.t0 < 230) return;
+    TH.mode = 'swipe'; TH.until = now + 650;
+    TH.sw = { t0: now, x: 300 + Math.random() * 30, y0: up ? 660 : 470, y1: up ? 470 : 660 }; wake();
+  });
 
   return { show, hide, land, drawHands, get kind() { return kindNow; } };
 })();
