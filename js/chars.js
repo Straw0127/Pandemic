@@ -715,7 +715,16 @@ const Chars = (() => {
         ell(c, -3 + sw, -101, 2.2, 3.6, '#b9bdc2'); ell(c, 13 + sw, -107, 2.2, 3.6, '#b9bdc2');
       }
     }
-    if (L.lace && !away) { c.strokeStyle = L.lace; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, -152); c.quadraticCurveTo(-4, -96, 6, -80); c.quadraticCurveTo(18, -100, 20, -152); c.stroke(); fillRR(c, -4, -82, 22, 30, 3, '#fafafa'); A.rr(c, -4, -82, 22, 30, 3); outline(c, '#8a96a4', 1.4); rect(c, 0, -76, 14, 10, '#b9c9d9'); rect(c, -4, -82, 22, 4, L.lace); }
+    if (L.lace && !away) { // in profile: one strap from the side of the neck down the chest, the ID hanging at the front, turned almost edge-on
+      const fx = sh + 1;
+      c.strokeStyle = shade(L.lace, -.25); c.lineWidth = 3.2; c.beginPath(); c.moveTo(-4, -153); c.quadraticCurveTo(2, -150, 6, -153); c.stroke(); // over the far shoulder, mostly behind the collar
+      c.strokeStyle = L.lace; c.lineWidth = 3.6; c.beginPath(); c.moveTo(8, -153); c.quadraticCurveTo(fx - 6, -132, fx - 2, -98); c.stroke();
+      c.save(); c.translate(fx - 1, -97); c.rotate(.04);
+      rect(c, -2, -1, 5, 6, '#9aa6b2'); // clip
+      fillRR(c, -4, 4, 9, 30, 2, '#fafafa'); A.rr(c, -4, 4, 9, 30, 2); outline(c, '#8a96a4', 1.3);
+      rect(c, -2, 9, 5, 9, '#b9c9d9'); rect(c, -4, 4, 9, 3, L.lace);
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(-4, 4, 3, 30); // its far edge in shade
+      c.restore(); }
     if (L.hoodie) drawJacket(c, L.hoodie, w, waist, sh, true);
     else if (L.cardigan) drawJacket(c, L.cardigan, w, waist, sh, false);
     else if (L.over) drawJacket(c, L.over, w, waist, sh, false, L.overPlaid);
