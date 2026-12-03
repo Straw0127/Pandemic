@@ -316,7 +316,7 @@ const E = (() => {
     if (sh !== cam) { cam.cx = U.clamp(cam.cx, 0, 99999); }
     if (typeof Weather !== 'undefined') Weather.draw(ctx, G.t, 1600, 900, G.dt);
     if (Cine.active) Cine.draw(G.t);
-    if (G.explore) positionHotspots();
+    if (G.explore) positionHotspots(); else padOn(false);
     if (G.tagFollow) positionTag();
   }
   /* render a still image for phone posts */
@@ -501,7 +501,36 @@ const E = (() => {
       buildHotspots();
     }).then(() => chk(r));
   }
-  function clearExploreUI() { $('hotspots').innerHTML = ''; $('prompt').classList.remove('on'); }
+  function clearExploreUI() { $('hotspots').innerHTML = ''; $('prompt').classList.remove('on'); padOn(false); }
+  /* ---------------- touch walk pad: ◀ ▶ hold to walk, E to interact ---------------- */
+  const isTouch = () => /[?&]touch=1/.test(location.search) || matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+  let padInit = false;
+  function padSetup() {
+    if (padInit) return; padInit = true;
+    const pad = $('pad'); if (!pad) return;
+    if (pad.parentElement !== document.body) document.body.appendChild(pad); // fixed to the real screen, never cropped with the stage
+    pad.querySelectorAll('.pk').forEach(b => {
+      const k = b.dataset.k;
+      const up = e => { b.classList.remove('down'); if (k !== 'act') G.keys[k] = false; };
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); Sound.init();
+        try { b.setPointerCapture(e.pointerId); } catch (_) { }
+        b.classList.add('down');
+        const X = G.explore; if (!X || X.busy || G.paused) return;
+        if (k === 'act') { if (X.near) interact(X.near); return; }
+        X.target = null; G.keys[k] = true;
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, up));
+      b.addEventListener('click', e => e.stopPropagation());
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    });
+  }
+  function padOn(on) {
+    const pad = $('pad'); if (!pad) return;
+    if (on) padSetup();
+    if (pad.classList.contains('on') !== !!on) pad.classList.toggle('on', !!on);
+    if (!on && (G.keys.left || G.keys.right) && pad.querySelector('.down')) { G.keys.left = G.keys.right = false; pad.querySelectorAll('.down').forEach(b => b.classList.remove('down')); }
+  }
   function buildHotspots() {
     const box = $('hotspots'); box.innerHTML = '';
     const X = G.explore; if (!X) return;
@@ -521,6 +550,8 @@ const E = (() => {
       d.classList.toggle('goal', !!(h.goal && h.goal()));
       d.title = L(h.label);
     });
+    padOn(isTouch() && G.mode === 'game' && !G.paused && !X.busy && !G.choice && !document.querySelector('#phone.on'));
+    { const a = document.querySelector('#pad .act'); if (a) a.classList.toggle('dim', !X.near); }
     const pr = $('prompt');
     if (X.near && !X.busy) { const [x, y] = w2s(X.near.x, X.near.y - (X.near.h || 160) / 2 - 10); pr.innerHTML = `<b>E</b>${U.esc(L(X.near.label))}`; pr.style.left = x + 'px'; pr.style.top = Math.max(60, y) + 'px'; pr.classList.add('on'); }
     else pr.classList.remove('on');
@@ -595,7 +626,7 @@ const E = (() => {
     Sound.init();
     if (G.mode !== 'game' || G.paused || Panel.open) return;
     if (e.button !== 0) return;
-    if (e.target.closest('#phone') || e.target.closest('#choices') || e.target.closest('#hotspots')) return;
+    if (e.target.closest('#phone') || e.target.closest('#choices') || e.target.closest('#hotspots') || e.target.closest('#pad')) return;
     if (G.explore && !G.explore.busy) {
       // click-to-walk on empty ground
       const [gx] = toGame(e); const wx = (gx - 800) / G.cam.z + G.cam.cx;

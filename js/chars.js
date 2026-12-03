@@ -261,7 +261,7 @@ const Chars = (() => {
   }
   // put a hand at (x, y) measured from the hip; the elbow bends down/back like a real arm
   function reach(p, side, x, y, L) {
-    const w = (L && L.w) || 1, sx = side === 'F' ? 4 * w : -13 * w, sy = -127;
+    const w = (L && L.w) || 1, sx = side === 'F' ? 4 * w : -13 * w, sy = -127 + SHD;
     const r = Math.hypot(x - sx, y - sy);
     // a hand held close to the body (phone, mug, strap, folded arms): the elbow stays down by the side
     // and the forearm comes toward the camera, so it is drawn shorter, instead of the elbow flaring out behind
@@ -309,10 +309,10 @@ const Chars = (() => {
       case 'sweep': p.nod = .16; p.lean = .08; { const k = sn(t, 3.6, ph) * 10; reach(p, 'F', 16 + k * .5, -74, L); reach(p, 'B', 40 + k, -4, L); } p.handF = p.handB = 'hold'; p.prop = 'broom'; break;
       case 'type': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 29, -68 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; break;
       case 'photo': p.tilt = -.04; reach(p, 'F', 74, -150, L); reach(p, 'B', 66, -146, L); p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; break;
-      case 'hug': p.lean = .07; p.nod = .12; p.tilt = .08; reach(p, 'F', 56, -96, L); reach(p, 'B', 48, -90, L); p.handF = p.handB = 'open'; break;
-      case 'wave': p.armF = [2.8 + sn(t, 6, ph) * .12, .12 + sn(t, 6, ph + .6) * .22]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
+      case 'hug': p.lean = .07; p.nod = .12; p.tilt = .08; reach(p, 'F', 56, -96, L); reach(p, 'B', 48, -90, L); p.handF = p.handB = 'relax'; break;
+      case 'wave': p.armF = [1.62 + sn(t, 6, ph) * .05, 1.12 + sn(t, 6, ph + .6) * .3]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
       case 'laugh': { // bend forward a little, shoulders shaking, hand on the belly
-        const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; reach(p, 'F', 30, -44 + k * 2, L); p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
+        const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; reach(p, 'F', 24, -38 + k * 2, L); p.handF = 'relax'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
       }
       case 'point': p.armF = [1.45, .05]; p.handF = 'point'; p.armB = [-.06, .2]; p.lean = .03; break;
       case 'cross': p.lean = -.02; foldArms(p, br); break;
@@ -323,7 +323,7 @@ const Chars = (() => {
       case 'sad': p.nod = .24; p.lean = .05; p.armF = [.03, .06]; p.armB = [-.02, .05]; p.bob = br * .5; p.tilt = .03; break;
       case 'tired': p.nod = .14; p.lean = .07; p.armF = [.02, .1]; p.armB = [-.02, .1]; break;
       case 'raise': p.armF = [3.0, .1]; p.handF = 'open'; break;
-      case 'cheer': p.armF = [3.4 + sn(t, 8, ph) * .05, -.12]; p.armB = [2.9 + sn(t, 8, ph + 1) * .06, .14]; // straight up beside the head, never across the face
+      case 'cheer': p.armF = [2.05 + sn(t, 8, ph) * .06, .8]; p.armB = [2.0 + sn(t, 8, ph + 1) * .07, .85]; // fists pumped up in front of the face, never across it
         p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
       case 'hold': p.armF = [.3, 1.55]; p.handF = 'hold'; p.armB = [-.06, .2]; p.prop = a.prop || 'cup'; break;
       case 'phone': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 29, -68, L); p.handB = 'hold'; break;
@@ -384,7 +384,7 @@ const Chars = (() => {
         if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 33, -66, L); p.handB = 'hold'; }
         if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; reach(p, 'F', 52, -14, L); reach(p, 'B', 44, -12, L); p.handF = 'relax'; p.handB = 'relax'; } // hands limp on the thighs
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
-        if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; reach(p, 'F', 32, -46, L); p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
+        if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; reach(p, 'F', 28, -40, L); p.handF = 'relax'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
         if (a.pose === 'sitDrink') { p.tilt = -.12; reach(p, 'F', 42, -124, L); p.handF = 'hold'; p.prop = 'mugLip'; }
         if (a.pose === 'sitMug') { p.nod = .08; reach(p, 'F', 46, -40, L); p.handF = 'hold'; p.prop = 'mug'; reach(p, 'B', 38, -38, L); p.handB = 'relax'; }
         if (a.pose === 'laptop') { p.nod = .16; p.lean = .07; reach(p, 'F', 64, -30 + sn(t, 11, ph) * 1.5, L); reach(p, 'B', 52, -28 + sn(t, 9.5, ph + 2) * 1.5, L); p.handF = p.handB = 'flat'; p.lapProp = 'laptop'; }
@@ -583,34 +583,47 @@ const Chars = (() => {
 
   /* ---------------- hands ----------------
      Local frame: wrist at the origin, the hand continues along +y, the thumb side is +x. */
+  /* Hands in profile. Each hand is ONE silhouette (palm + fingers + thumb), stroked thick and then filled,
+     so only its outer edge is inked; finger gaps, knuckles and the thumb's inner edge are thin lines on top.
+     Local frame: origin at the wrist, +y down the forearm, +x toward the side he faces (thumb side). */
   function handPaths(kind, k) {
-    const pl = new Path2D(), fg = new Path2D(), th = new Path2D(), ln = [];
-    const W = 7.6 * k, P = 15 * k;           // half palm width, palm length
-    const palm = () => { pl.moveTo(-W + 1, 0); pl.quadraticCurveTo(-W - 1.5, P * .55, -W + .5, P); pl.lineTo(W - .5, P); pl.quadraticCurveTo(W + 1.5, P * .5, W - 1, 0); pl.closePath(); };
-    const finger = (x0, y0, ang, len, wd) => { const ex = x0 + Math.sin(ang) * len, ey = y0 + Math.cos(ang) * len, nx = Math.cos(ang) * wd / 2, ny = -Math.sin(ang) * wd / 2; fg.moveTo(x0 + nx, y0 + ny); fg.lineTo(ex + nx, ey + ny); fg.arc(ex, ey, wd / 2, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI); fg.lineTo(x0 - nx, y0 - ny); fg.closePath(); };
-    if (kind === 'open') {
-      palm();
-      [[-.34, 13.5], [-.12, 16.5], [.1, 16], [.32, 13]].forEach(([a, l], i) => finger((-W + 2.2 + i * (2 * W - 4.4) / 3), P - 1, a, l * k, 4.6 * k));
-      finger(W - 1, 5 * k, 1.05, 12 * k, 5 * k);
+    const all = new Path2D(), ln = new Path2D(), th = new Path2D();
+    const W = 7.4 * k, P = 14.5 * k;            // half palm width, palm length (wrist -> knuckles)
+    const cap = (x0, y0, ang, len, w0, w1) => { // a tapered finger/thumb with a round tip
+      const ux = Math.sin(ang), uy = Math.cos(ang), nx = uy, ny = -ux, ex = x0 + ux * len, ey = y0 + uy * len;
+      all.moveTo(x0 + nx * w0 / 2, y0 + ny * w0 / 2); all.lineTo(ex + nx * w1 / 2, ey + ny * w1 / 2);
+      all.arc(ex, ey, w1 / 2, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI); all.lineTo(x0 - nx * w0 / 2, y0 - ny * w0 / 2); all.closePath();
+      return [ex, ey];
+    };
+    const thumbLine = (x0, y0, x1, y1) => { th.moveTo(x0, y0); th.quadraticCurveTo((x0 + x1) / 2 - 1.5 * k, (y0 + y1) / 2, x1, y1); };
+    if (kind === 'open') { // a wave / reaching: fingers apart a little, thumb out
+      all.moveTo(-W + 1, 0); all.quadraticCurveTo(-W - 1.5, P * .55, -W + .5, P + 1); all.lineTo(W - .5, P + 1); all.quadraticCurveTo(W + 1.5, P * .5, W - 1, 0); all.closePath();
+      [[-.22, 13], [-.07, 16], [.08, 15.5], [.23, 12.5]].forEach(([a, l], i) => cap(-W + 2.3 + i * (2 * W - 4.6) / 3, P - 1, a, l * k, 4.8 * k, 4.2 * k));
+      cap(W - 1.5, 5 * k, .95, 11 * k, 5.4 * k, 4.6 * k); thumbLine(W - 2, 5 * k, W - 3, 10 * k);
     } else if (kind === 'point') {
-      pl.moveTo(-W, 0); pl.quadraticCurveTo(-W - 2, P * .8, -W + 2, P + 4 * k); pl.quadraticCurveTo(0, P + 8 * k, W, P + 2 * k); pl.quadraticCurveTo(W + 2, P * .5, W - 1, 0); pl.closePath();
-      finger(W - 3 * k, P, .12, 17 * k, 4.6 * k);
-      ln.push([-W + 3, P - 2, W - 6, P + 1]);
-      finger(W - .5, 6 * k, .65, 9 * k, 5 * k);
+      all.moveTo(-W, 0); all.quadraticCurveTo(-W - 2, P * .8, -W + 2, P + 5 * k); all.quadraticCurveTo(0, P + 8.5 * k, W, P + 2 * k); all.quadraticCurveTo(W + 2, P * .5, W - 1, 0); all.closePath();
+      cap(W - 3 * k, P - 1, .1, 17 * k, 4.8 * k, 4.2 * k);
+      cap(W - 1, 5 * k, .55, 9 * k, 5.2 * k, 4.6 * k); thumbLine(W - 2, 6 * k, W - 1, 11 * k);
+      ln.moveTo(-W + 3, P + 1); ln.lineTo(W - 6 * k, P + 3 * k);
     } else if (kind === 'fist' || kind === 'hip' || kind === 'hold') {
-      pl.moveTo(-W, 0); pl.quadraticCurveTo(-W - 2.5, P * .7, -W + 1, P + 4 * k); pl.quadraticCurveTo(0, P + 9 * k, W + 1, P + 3 * k); pl.quadraticCurveTo(W + 3, P * .5, W - 1, 0); pl.closePath();
-      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.push([x, P - 1, x + 1, P + 5 * k]); }
-      th.moveTo(W - 1, 4 * k); th.quadraticCurveTo(W + 4 * k, P * .6, W - 4 * k, P + 2 * k); th.quadraticCurveTo(W - 7 * k, P + 2 * k, W - 6 * k, P * .7);
-    } else if (kind === 'flat') {
-      pl.moveTo(-W + 1, 0); pl.quadraticCurveTo(-W - 1, P * .6, -W + 1, P + 14 * k); pl.quadraticCurveTo(0, P + 19 * k, W - 1, P + 14 * k); pl.quadraticCurveTo(W + 1, P * .6, W - 1, 0); pl.closePath();
-      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.push([x, P + 2, x, P + 14 * k]); }
-      finger(W - 1, 4 * k, .55, 11 * k, 4.8 * k);
-    } else { // relax: fingers gently curled toward the palm side
-      pl.moveTo(-W + 1, 0); pl.quadraticCurveTo(-W - 1.5, P * .6, -W + 1, P + 2); pl.quadraticCurveTo(-W + 2, P + 12 * k, 0, P + 13 * k); pl.quadraticCurveTo(W, P + 12 * k, W, P + 2); pl.quadraticCurveTo(W + 1.5, P * .5, W - 1, 0); pl.closePath();
-      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.push([x, P + 1, x - .5, P + 9 * k]); }
-      finger(W - 1, 4 * k, .32, 13 * k, 4.8 * k);
+      all.moveTo(-W, 0); all.quadraticCurveTo(-W - 2.5, P * .7, -W + 1, P + 4 * k); all.quadraticCurveTo(0, P + 9.5 * k, W + 1, P + 3 * k); all.quadraticCurveTo(W + 3, P * .5, W - 1, 0); all.closePath();
+      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.moveTo(x, P - .5); ln.quadraticCurveTo(x + 1.5, P + 3 * k, x + 1, P + 6 * k); }
+      thumbLine(W - 1, 4 * k, W - 5 * k, P + 2 * k); th.moveTo(W - 5 * k, P + 2 * k); th.quadraticCurveTo(W - 7 * k, P + 1.5 * k, W - 6 * k, P * .7);
+    } else if (kind === 'flat') { // lying flat (table, belly): fingers straight and together, thumb tucked along the side
+      all.moveTo(-W + 1, 0); all.quadraticCurveTo(-W - 1, P * .6, -W + .5, P); all.lineTo(-W + 1.2, P + 12 * k);
+      all.quadraticCurveTo(-W + 2, P + 16.5 * k, 0, P + 17 * k); all.quadraticCurveTo(W - 1, P + 16.5 * k, W - .8, P + 11 * k); all.lineTo(W - .5, P); all.quadraticCurveTo(W + 1, P * .5, W - 1, 0); all.closePath();
+      cap(W - 1.2, 3.5 * k, .2, 11.5 * k, 5.4 * k, 4.6 * k); thumbLine(W - 2.6, 4 * k, W - 1.2, 13 * k);
+      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.moveTo(x, P + 2 * k); ln.lineTo(x + .3, P + 14 * k); }
+      ln.moveTo(-W + 1.5, P); ln.quadraticCurveTo(0, P + 1.5 * k, W - 1.5, P - .5);
+    } else { // relax: the fingers fall together and curl a little forward, the thumb rests in front of them
+      all.moveTo(-W + 1, 0); all.quadraticCurveTo(-W - 1.5, P * .55, -W + .3, P);
+      all.quadraticCurveTo(-W, P + 9 * k, -W + 3.6 * k, P + 13.5 * k); all.quadraticCurveTo(-W + 6.5 * k, P + 16.5 * k, W * .55, P + 13.5 * k);
+      all.quadraticCurveTo(W + 1, P + 9.5 * k, W - .5, P + 4 * k); all.quadraticCurveTo(W + 1.5, P * .45, W - 1, 0); all.closePath();
+      cap(W - 1.4, 3.5 * k, .3, 12 * k, 5.4 * k, 4.6 * k); thumbLine(W - 2.6, 4 * k, W - .2, 13 * k);
+      for (let i = 1; i < 4; i++) { const x = -W + i * (2 * W) / 4; ln.moveTo(x, P + 1.5 * k); ln.quadraticCurveTo(x + .8 * k, P + 7 * k, x + 2.4 * k, P + 11 * k); }
+      ln.moveTo(-W + 1.5, P - .5); ln.quadraticCurveTo(0, P + 1.2 * k, W - 2, P - 1);
     }
-    return { pl, fg, th, ln };
+    return { all, ln, th };
   }
   const HANDC = {};
   function drawHand(c, L, hx, hy, foA, kind, dk) {
@@ -620,11 +633,14 @@ const Chars = (() => {
     const skin = shade(L.skin, dk), ink = inkOf(L.skin);
     c.save(); c.translate(hx, hy); c.rotate(-foA);
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.fillStyle = skin; c.strokeStyle = ink; c.lineWidth = 1.9;
-    c.fill(H.fg); c.stroke(H.fg); c.fill(H.pl); c.stroke(H.pl);
-    c.fillStyle = rgba(shade(L.skin, -.3), .35); c.save(); c.clip(H.pl); c.fillRect(-14, 0, 9, 40); c.restore();
-    c.strokeStyle = rgba(ink, .55); c.lineWidth = 1.2; c.beginPath(); H.ln.forEach(l => { c.moveTo(l[0], l[1]); c.lineTo(l[2], l[3]); }); c.stroke();
-    if (H.th) { c.strokeStyle = ink; c.lineWidth = 1.6; c.stroke(H.th); }
+    c.strokeStyle = ink; c.lineWidth = 3.4; c.stroke(H.all);   // outer edge only: the fill covers the inner strokes
+    c.fillStyle = skin; c.fill(H.all, 'nonzero');
+    c.save(); c.clip(H.all, 'nonzero');
+    const g = c.createLinearGradient(-10 * k, 0, 10 * k, 0); g.addColorStop(0, rgba(shade(L.skin, -.3), .4)); g.addColorStop(.6, rgba(L.skin, 0)); g.addColorStop(1, rgba(shade(L.skin, .2), .25));
+    c.fillStyle = g; c.fillRect(-20 * k, -2, 40 * k, 40 * k);
+    c.restore();
+    c.strokeStyle = rgba(ink, .5); c.lineWidth = 1.15; c.stroke(H.ln);
+    c.strokeStyle = rgba(ink, .8); c.lineWidth = 1.4; c.stroke(H.th);
     c.restore();
   }
   function drawWristThing(c, ex, ey, hx, hy, col, w, kind) {
@@ -640,15 +656,15 @@ const Chars = (() => {
     const dk = back ? -.14 : 0, sleeve = shade(L.topC || '#888', dk), skin = shade(L.skin, dk);
     const jacket = L.hoodie || L.cardigan || L.over || (L.top === 'hoodieP' ? L.topC : null);
     const longSleeve = L.top === 'blouseL' || !!jacket;
-    const w = Math.pow(L.w || 1, .8);
+    const w = Math.pow(L.w || 1, 1.05) * (L.fem ? .9 : 1.06); // fuller arms; big builds get big arms
     const jc = jacket ? shade(jacket, dk) : sleeve;
     // upper arm + forearm as one shape (no seam at the elbow), then sleeves on top
     const fm = L.fem ? .65 : 1;
     const MU = { bf: 2.4 * fm * w, af: .42, bb: 2.2 * fm * w, ab: .35 }, MF = { bf: 2.2 * fm * w, af: .22, bb: 1.6 * fm * w, ab: .2 };
     const upC = jacket ? jc : (L.top === 'daster' ? skin : (longSleeve ? sleeve : skin));
     limbU(c, [
-      [sx, sy, ex, ey, (jacket ? 23 : 17) * w, (jacket ? 19.5 : 13.5) * w, upC, jacket ? { bf: 1, af: .5, bb: 1, ab: .5 } : MU],
-      [ex, ey, hx, hy, (jacket ? 18.5 : 14) * w, (jacket ? 15 : 9.6) * w, longSleeve ? jc : skin, jacket ? { bf: .6, af: .4, bb: .6, ab: .4 } : MF],
+      [sx, sy, ex, ey, (jacket ? 23 : 18.5) * w, (jacket ? 19.5 : 15.5) * w, upC, jacket ? { bf: 1, af: .5, bb: 1, ab: .5 } : MU],
+      [ex, ey, hx, hy, (jacket ? 18.5 : 14.8) * w, (jacket ? 15 : 10.6) * w, longSleeve ? jc : skin, jacket ? { bf: .6, af: .4, bb: .6, ab: .4 } : MF],
     ], back);
     if (!jacket && !longSleeve) { c.strokeStyle = rgba(inkOf(skin), .35); c.lineWidth = 1.3; c.beginPath(); c.arc(ex, ey, 4.5 * w, upA + 1.2, upA + 2.4); c.stroke(); } // elbow
     if (jacket) {
@@ -661,8 +677,18 @@ const Chars = (() => {
       c.fillStyle = rgba(shade(L.skin, -.25), .35); c.beginPath(); c.ellipse(sx + 2, sy + 8, 9 * w, 13 * w, upA, 0, TAU); c.fill();
     } else {
       const ov = L.top === 'oversized', sl = ov ? .9 : .56, sw = ov ? 1.18 : 1;
-      limb2(c, sx, sy, sx + (ex - sx) * sl, sy + (ey - sy) * sl, 21 * w * sw, 18.5 * w * sw, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
+      limb2(c, sx, sy, sx + (ex - sx) * sl, sy + (ey - sy) * sl, 19.5 * w * sw, 17.5 * w * sw, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
       if (L.top === 'polo' || L.top === 'blouse') { const mx = sx + (ex - sx) * .58, my = sy + (ey - sy) * .58; c.strokeStyle = rgba(inkOf(sleeve), .35); c.lineWidth = 1.3; c.beginPath(); c.moveTo(mx - 9 * w, my - 3); c.lineTo(mx + 9 * w, my + 2); c.stroke(); }
+    }
+    // the top of the arm grows out of the shoulder: inside the torso's outline, hide the sleeve cap's
+    // round top edge so it does not read as a ball stuck onto the body
+    if (!back && p && p._torsoClip && upA > -.9 && upA < 1.2) {
+      const capC = L.top === 'tank' ? skin : (jacket ? jc : (L.top === 'daster' ? sleeve : sleeve));
+      const rr = (jacket ? 11.5 : L.top === 'tank' ? 9.25 : L.top === 'daster' ? 13.5 : 9.75) * w * (L.top === 'oversized' ? 1.18 : 1);
+      c.save(); c.scale(1, TS); c.clip(p._torsoClip); c.scale(1, 1 / TS);
+      c.strokeStyle = capC; c.lineWidth = 3.6; c.lineCap = 'round';
+      c.beginPath(); c.arc(sx, sy, rr, upA + Math.PI * .5 + .25, upA + Math.PI * 1.5 - .25, false); c.stroke(); // the top of the cap (away from the hand)
+      c.restore();
     }
     if (!back && L.band) drawWristThing(c, ex, ey, hx, hy, L.band, w);
     if (!back && L.bracelet) drawWristThing(c, ex, ey, hx, hy, L.bracelet, w * .9);
@@ -1342,6 +1368,8 @@ const Chars = (() => {
 
   /* ---------------- main draw ---------------- */
   const HEAD = .84, TS = .9;
+  // the shoulder joint sits a little below the top of the shirt, so the round top of the arm stays inside the body
+  const SHD = 12;
   const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1, mugLip: 1, phoneH: 1, plate: 1, spoonH: 1 };
   /* ---------------- seated at a desk, seen from behind ----------------
      The camera is behind the chair: his back faces us, the chair's backrest (part of the
@@ -1533,7 +1561,7 @@ const Chars = (() => {
     // hanging at the hip is hidden behind the near leg instead of showing on top of the trousers
     let ab = null, farFirst = !a.away && !p.lapProp;
     if (farFirst) {
-      const w0 = L.w || 1, sy0 = -141 * TS - Math.sin(t * 1.6 + ph) * .9 * (1 - p.lie);
+      const w0 = L.w || 1, sy0 = -141 * TS + SHD - Math.sin(t * 1.6 + ph) * .9 * (1 - p.lie);
       c.save(); c.rotate(p.lean);
       if (p.armFBehind) drawArm(c, L, 4 * w0 - 6, sy0, [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
       ab = drawArm(c, L, -13 * w0, sy0, [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
@@ -1547,7 +1575,7 @@ const Chars = (() => {
     if (p.lapProp && !away0(a)) drawLap(c, p, a, t);
     c.rotate(p.lean);
     const w = L.w || 1, br = Math.sin(t * 1.6 + ph);
-    const shY = -141 * TS - br * .9 * (1 - p.lie);
+    const shY = -141 * TS + SHD - br * .9 * (1 - p.lie);
     const shB = [-13 * w, shY], shF = [4 * w, shY];
     const hs = (L.head || 1) * HEAD;
     const tilt = p.tilt + (a._et || 0) + (a._gz || 0) * .035, nod = p.nod + (a._en || 0);
@@ -1562,6 +1590,7 @@ const Chars = (() => {
     if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS) && !away) { c.save(); headT(); hairBack(c, L, t); c.restore(); }
     if (!away) pack();
     c.save(); c.scale(1, TS * (1 + br * .005)); drawTorso(c, L, a, p); c.restore();
+    if (!away) { const pp = new Path2D(), cx0 = { beginPath() { }, moveTo: (...v) => pp.moveTo(...v), lineTo: (...v) => pp.lineTo(...v), quadraticCurveTo: (...v) => pp.quadraticCurveTo(...v), bezierCurveTo: (...v) => pp.bezierCurveTo(...v), closePath: () => pp.closePath() }; torsoPath(cx0, w, L.top, p, L, L.top === 'tank'); p._torsoClip = pp; }
     if (away) pack();
     // neck with the chin's shadow
     const sk = L.skin, nw = L.fem ? 12 : 14;

@@ -408,3 +408,15 @@ body.idle, body.idle * { cursor: none !important; }
 #phone .cbox .cmt-type { flex: 1; min-height: 32px; padding: 7px 12px; border-radius: 16px; background: #f0f2f5; font-size: 13px; color: #111; cursor: text; }
 #phone .cbox .cmt-type .ph2 { color: #1f9a8a; }
 #phone .cbox .cmt-type .cur, #phone .ct-in .box .cur { display: inline-block; width: 2px; height: 15px; background: #1f9a8a; vertical-align: -3px; animation: blink 1s infinite; margin-left: 1px; }
+
+/* on-screen walk controls for touch screens: fixed to the real screen (outside the scaled stage) */
+#pad { position: fixed; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 9000; }
+#pad.on { opacity: 1; }
+#pad.on .pk { pointer-events: auto; }
+#pad .pk { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); width: 68px; height: 68px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: rgba(10,12,18,.42);
+  color: rgba(255,255,255,.95); font-size: 26px; line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; backdrop-filter: blur(3px); }
+#pad .pk[data-k=left] { left: max(20px, env(safe-area-inset-left)); }
+#pad .pk[data-k=right] { left: calc(max(20px, env(safe-area-inset-left)) + 84px); }
+#pad .pk.act { right: max(24px, env(safe-area-inset-right)); font-size: 24px; font-weight: 700; font-family: inherit; }
+#pad .pk.act.dim { opacity: .35; }
+#pad .pk.down { background: rgba(255,255,255,.3); transform: scale(.93); }
