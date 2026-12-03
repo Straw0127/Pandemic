@@ -64,5 +64,7 @@ const Weather = (() => {
       flash = Math.max(0, flash - (dt || 1 / 60) * 2.4);
     }
   }
-  return { set, clear, draw, bolt: () => bolt(G.t) };
+  // true while rain is falling outdoors (the crowd goes home)
+  function active() { const m = mode(); return !!(m && !m.indoor && m.rain > 0); }
+  return { set, clear, draw, active, bolt: () => bolt(G.t) };
 })();

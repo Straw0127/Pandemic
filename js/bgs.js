@@ -485,21 +485,36 @@ const BG = (() => {
       },
       anim(c, t) {
         A.ceilingFan(c, 640, 64, 1, t); A.ceilingFan(c, 1250, 64, 1, t + 1);
-        if (o.seats) o.seats.forEach(s => A.monobloc(c, s.x + (s.f || 1) * -34, 840, .9, s.col || '#f1f1ee', (s.f || 1) < 0));
         if (era === 2022) beam(c, [860, 150, 1480, 150, 1300, 840, 600, 840], .06, '255,200,150');
         else beam(c, [860, 150, 1480, 150, 1350, 840, 700, 840], .05);
         dust(c, 700, 200, 800, 600, t, 22);
       },
+      // everyone at the long table sits on a plastic monobloc (white in 2020; mixed colours otherwise)
+      chairFor(a) { const cols = era === 2020 ? ['#efefe9'] : ['#c8372b', '#efefe9', '#2f6fb0', '#3e8e5a', '#efefe9', '#e8b53a']; return { kind: 'monobloc', col: cols[Math.abs(Math.round(a.x / 97)) % cols.length] }; },
       fg(c, t) {
-        const T = this.table;
-        // long table w/ checkered cloth
-        rect(c, T.x + 30, T.top + 20, 20, 200, '#5d3d26'); rect(c, T.x + T.w - 50, T.top + 20, 20, 200, '#5d3d26');
-        c.fillStyle = '#fbf7ef'; c.beginPath(); c.moveTo(T.x, T.top); c.lineTo(T.x + T.w, T.top); c.lineTo(T.x + T.w + 18, T.top + 80); c.lineTo(T.x - 18, T.top + 80); c.closePath(); c.fill();
-        c.save(); c.clip(); for (let i = 0; i < T.w / 28 + 2; i++) for (let k = 0; k < 4; k++) if ((i + k) % 2) rect(c, T.x - 18 + i * 28, T.top + k * 20, 28, 20, era === 2020 ? 'rgba(52,120,190,0.55)' : 'rgba(200,50,50,0.55)'); c.restore();
-        rect(c, T.x - 18, T.top + 78, T.w + 36, 6, 'rgba(0,0,0,0.15)');
-        // food
-        (o.food || []).forEach(f => food(c, f.k, f.x, T.top + 10, t));
-        if (era === 2020 && o.dividers) o.dividers.forEach(x => { c.fillStyle = 'rgba(210,235,255,0.25)'; c.fillRect(x - 4, T.top - 190, 8, 200); c.fillRect(x - 70, T.top - 190, 140, 6); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; c.strokeRect(x - 70, T.top - 190, 140, 190); });
+        const T = Object.assign({}, this.table, o.table || {});
+        const L = T.x, R = T.x + T.w, top = T.top, back = top - 20;
+        // floor shadow + grey legs (far pair first, thinner and darker)
+        const sg = c.createLinearGradient(0, F - 10, 0, F + 30); sg.addColorStop(0, 'rgba(0,0,0,0.28)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = sg; c.beginPath(); c.ellipse((L + R) / 2, F + 6, T.w * .56, 22, 0, 0, Math.PI * 2); c.fill();
+        [[L + 52, F - 14, '#5f6367', 6], [R - 52, F - 14, '#5f6367', 6], [L + 34, F, '#7d8186', 9], [R - 34, F, '#7d8186', 9]].forEach(([x, y, col, w]) => {
+          line(c, x, top + 20, x, y, w, col); line(c, x - 1.5, top + 24, x - 1.5, y - 4, 1.5, 'rgba(255,255,255,0.25)'); ell(c, x, y, w + 3, 2.5, '#2a2c30');
+        });
+        // plain grey tabletop in perspective (far edge shorter), a thick front edge, soft light
+        const gT = c.createLinearGradient(0, back, 0, top); gT.addColorStop(0, '#b9bcbf'); gT.addColorStop(1, '#9fa3a7');
+        c.beginPath(); c.moveTo(L + 16, back); c.lineTo(R - 16, back); c.lineTo(R + 6, top); c.lineTo(L - 6, top); c.closePath(); c.fillStyle = gT; c.fill();
+        c.strokeStyle = 'rgba(40,44,48,0.55)'; c.lineWidth = 1.6; c.stroke();
+        const sh = c.createLinearGradient(L, 0, R, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.62, 'rgba(255,255,255,0.16)'); sh.addColorStop(.8, 'rgba(255,255,255,0)');
+        c.fillStyle = sh; c.beginPath(); c.moveTo(L + 16, back); c.lineTo(R - 16, back); c.lineTo(R + 6, top); c.lineTo(L - 6, top); c.closePath(); c.fill();
+        const gE = c.createLinearGradient(0, top, 0, top + 18); gE.addColorStop(0, '#8d9195'); gE.addColorStop(1, '#6f7377');
+        c.fillStyle = gE; c.fillRect(L - 6, top, T.w + 12, 18); c.strokeStyle = 'rgba(30,33,36,0.6)'; c.lineWidth = 1.6; c.strokeRect(L - 6, top, T.w + 12, 18);
+        line(c, L - 4, top + 1.5, R + 4, top + 1.5, 1.5, 'rgba(255,255,255,0.45)');
+        // apron under the top, in shadow
+        c.fillStyle = '#5d6165'; c.fillRect(L + 18, top + 18, T.w - 36, 10);
+        c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(L + 18, top + 28, T.w - 36, 4);
+        // food sits on the top
+        (o.food || []).forEach(f => food(c, f.k, f.x, top - 2, t));
+        if (era === 2020 && o.dividers) o.dividers.forEach(x => { c.fillStyle = 'rgba(210,235,255,0.25)'; c.fillRect(x - 4, top - 190, 8, 200); c.fillRect(x - 70, top - 190, 140, 6); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; c.strokeRect(x - 70, top - 190, 140, 190); });
       },
       lights() { return era === 2022 ? { tint: 'rgba(255,140,70,0.12)' } : era === 2020 ? { tint: 'rgba(70,90,110,0.10)' } : { tint: 'rgba(255,200,120,0.05)' }; },
     };

@@ -112,16 +112,21 @@ const E = (() => {
     sc.build(stat.getContext('2d'));
     G.scene = sc; G.stat = stat; G.sceneName = name; G.sceneOpts = opts || {};
     if (typeof Weather !== 'undefined') Weather.clear();
-    G.actors = {}; G.follow = null;
+    G.actors = {}; G.follow = null; G.furn = [];
+    if (typeof Crowd !== 'undefined') Crowd.attach(sc, name, opts || {});
     G.cam = { cx: 800, cy: 450, z: 1 };
     return sc;
   }
   function place(id, look, x, o) {
     o = o || {};
     const a = { id, look, x, y: o.y != null ? o.y : G.scene.floor, s: o.s || 1, facing: o.facing || 1, pose: o.pose || 'stand', expr: o.expr || 'neutral', alpha: o.alpha == null ? 1 : o.alpha, z: o.z || 0, phase: Math.random() * 6, seat: o.seat, hidden: false };
+    // anything else the scene asks for (blanket, bed height, table height, reach…) rides along
+    for (const k in o) if (k !== 'extra' && !(k in a)) a[k] = o[k];
     Object.assign(a, o.extra || {});
     G.actors[id] = a; return a;
   }
+  // set down a table (or other furniture) in the current scene: E.furn('dtable', x, { top, w, dishes })
+  function furn(kind, x, o) { const f = Object.assign({ kind, x, y: G.scene.floor }, o || {}); (G.furn = G.furn || []).push(f); return f; }
   function actor(id) { return G.actors[id]; }
   function remove(id) { delete G.actors[id]; }
 
@@ -180,8 +185,9 @@ const E = (() => {
     if (!actC || actC.width !== vw || actC.height !== vh) { actC = document.createElement('canvas'); actC.width = vw; actC.height = vh; }
     return actC;
   }
-  function depthList(sc, actors, t) {
+  function depthList(sc, actors, t, furn) {
     const items = [];
+    if (typeof Furn !== 'undefined') for (const f of Furn.items(sc, actors, t, furn)) items.push(f);
     for (const a of actors) if (!a.hidden) items.push({ z: a.z || 0, y: a.y, a });
     if (sc.sprites) for (const sp of sc.sprites(t)) items.push({ z: sp.z || 0, y: sp.y, sp });
     if (sc.occl) for (const o of sc.occl) items.push({ z: o.z || 0, y: o.y, o });
@@ -213,7 +219,7 @@ const E = (() => {
     sc.anim(c, t);
     // depth: characters, moving props (vehicles) and occluders cut from the plate are sorted together
     // by layer (z) then by ground line (y). An occluder hides everything sorted before it.
-    const list = depthList(sc, actors, t);
+    const list = depthList(sc, actors, t, sc === G.scene ? G.furn : null);
     const AL = L && L.actor;
     if (!AL) { for (const it of list) drawItem(c, it, t, stat, false); }
     else {
@@ -566,7 +572,7 @@ const E = (() => {
     h.querySelector('[data-act=skip]').classList.toggle('act', G.skip);
   }
 
-  return { init, setScene, place, actor, remove, wait, tween, fade, fadeNow, card, loc, tag, bars, grade, say, think, narr, narrEnd, floatThought, clearText, choice, objective, explore, chk, abortAll, writeSave, getSave, saveSettings, updateHud, snapshot, toast, hideDialogue, hideThought, advance, w2s };
+  return { init, setScene, place, furn, actor, remove, wait, tween, fade, fadeNow, card, loc, tag, bars, grade, say, think, narr, narrEnd, floatThought, clearText, choice, objective, explore, chk, abortAll, writeSave, getSave, saveSettings, updateHud, snapshot, toast, hideDialogue, hideThought, advance, w2s };
 })();
 
 /* ==========================================================================

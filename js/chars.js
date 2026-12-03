@@ -365,7 +365,7 @@ const Chars = (() => {
         p.lie = 1; p.sit = true; p.hipY = -(a.bed || 182) - 24; p.hipX = 0; p.bob = br * .8 * .4;
         p.legB = [.02, .04]; p.legF = [.85, 1.55]; p.lean = 0; p.nod = .32; p.tilt = 0;
         if (a.pose === 'liePhone') { p.armF = [.92 + br * .01, 1.48]; p.handF = 'hold'; p.prop = 'phone'; p.armB = [.8, 1.52]; p.handB = 'relax'; p.nod = .4; }
-        else if (a.pose === 'sleep') { p.armF = [.35, .6]; p.handF = 'relax'; p.armB = [.1, .25]; p.legF = [.3, .45]; p.nod = .26; p.bob = br * .6; }
+        else if (a.pose === 'sleep') { const sb = Math.sin(t * .95 + ph); p.armF = [-.06, .1]; p.handF = 'relax'; p.armB = [-.1, .08]; p.handB = 'relax'; p.legF = [.07, .12]; p.legB = [.02, .05]; p.nod = .3 + sb * .012; p.bob = sb * .9; }
         else if (a.pose === 'pillow') { p.armF = [2.75 + sn(t, 2.2, ph) * .08, 1.9]; p.handF = 'open'; p.armB = [.1, .25]; p.nod = .3; }
         else if (a.pose === 'lieSad') { p.armF = [.9, 2.1]; p.handF = 'relax'; p.armB = [.18, .2]; p.legF = [.1, .1]; p.nod = .2; p.tilt = .12; }
         else { p.armF = [.28, 2.15]; p.handF = 'flat'; p.armB = [.1, .25]; }
@@ -392,15 +392,29 @@ const Chars = (() => {
     const dt = U.clamp(t - a._lt, 0, .1); a._lt = t;
     if (a._pk !== a.pose) {
       const big = (a._rig.lie > .5) !== (p.lie > .5) || a._rig.sit !== p.sit;
-      a._from = snap(a._rig); a._bw = 0; a._bd = big ? 1.15 : (a.pose === 'walk' || a._pk === 'walk' ? .22 : .38); a._pk = a.pose;
+      a._from = snap(a._rig); a._bw = 0; a._bd = big ? ((a._rig.lie > .5) !== (p.lie > .5) ? 1.5 : .95) : (a.pose === 'walk' || a._pk === 'walk' ? .22 : .38); a._pk = a.pose;
     }
     if (a._from) {
       a._bw += dt / a._bd;
       if (a._bw >= 1) a._from = null;
       else {
-        const k = U.ease.inOut(a._bw), f = a._from, q = Object.assign({}, p);
-        RIGK.forEach(n => q[n] = f[n] + (p[n] - f[n]) * k);
-        RIGA.forEach(n => q[n] = [f[n][0] + (p[n][0] - f[n][0]) * k, f[n][1] + (p[n][1] - f[n][1]) * k]);
+        const E2 = U.ease.inOut, bw = a._bw, f = a._from, q = Object.assign({}, p);
+        const k = E2(bw);
+        const rising = f.lie > .5 && p.lie <= .5, lying = f.lie <= .5 && p.lie > .5;
+        // body (torso) and legs can move on their own schedule
+        const kB = rising ? E2(U.clamp(bw / .65, 0, 1)) : lying ? E2(U.clamp((bw - .25) / .75, 0, 1)) : k;
+        const kL = rising ? E2(U.clamp((bw - .45) / .55, 0, 1)) : lying ? E2(U.clamp(bw / .55, 0, 1)) : k;
+        RIGK.forEach(n => q[n] = f[n] + (p[n] - f[n]) * kB);
+        RIGA.forEach(n => {
+          if ((rising || lying) && (n === 'legB' || n === 'legF')) {
+            // the thighs stay flat on the mattress while the torso turns (undo the body's turn),
+            // then the legs swing over the edge (or up onto the bed)
+            const comp = (f.lie - q.lie) * Math.PI / 2;
+            q[n] = [(f[n][0] + comp) + (p[n][0] - (f[n][0] + comp)) * kL, f[n][1] + (p[n][1] - f[n][1]) * kL];
+          } else { const kk = n === 'legB' || n === 'legF' ? kL : kB; q[n] = [f[n][0] + (p[n][0] - f[n][0]) * kk, f[n][1] + (p[n][1] - f[n][1]) * kk]; }
+        });
+        // getting up off a chair (or sitting down): weight forward over the feet, then up
+        if (!rising && !lying && f.sit !== p.sit && f.lie < .5 && p.lie < .5) { const bump = Math.sin(Math.PI * k); q.lean += bump * .3; q.nod += bump * .12; q.armF = [q.armF[0] + bump * .35, q.armF[1]]; }
         if (k < .5) { q.handF = f.handF; q.handB = f.handB; q.sit = f.sit; q.prop = f.prop; q.armFBehind = f.armFBehind; }
         p = q;
       }
@@ -1261,13 +1275,28 @@ const Chars = (() => {
         if (p.handF === 'hold' || p.prop === 'broom') drawHand(c, L, af[0], af[1], af[2], 'hold', 0);
       } else if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
     }
-    if (a.blanket && p.lie > .5) { // a thin kumot pulled up to the chest, with a few soft folds
-      const bc = a.blanket, sway = Math.sin(t * 1.6 + ph) * 1.5;
-      c.beginPath(); c.moveTo(-36, -100); c.quadraticCurveTo(4, -108, 46 + sway, -92); c.quadraticCurveTo(50 + sway, -20, 40, 40); c.quadraticCurveTo(46, 130, 34, 226); c.quadraticCurveTo(0, 236, -36, 226); c.closePath();
-      c.fillStyle = bc; c.fill(); outline(c, inkOf(bc), 2.2);
-      c.save(); c.clip(); c.fillStyle = rgba(shade(bc, -.2), .5); c.fillRect(-60, -120, 30, 360);
-      c.strokeStyle = rgba(shade(bc, -.35), .5); c.lineWidth = 2; [[-20, -60, 10, 60], [30, -40, 40, 120], [-6, 80, 30, 200]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 18, (y0 + y1) / 2, x1, y1); c.stroke(); });
-      if (a.blanketPrint) { c.fillStyle = rgba(a.blanketPrint, .5); for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(-30 + (i * 37) % 110, -80 + (i * 61) % 290, 5, 0, TAU); c.fill(); } }
+    if (a.blanket && p.lie > .4) { // a thin kumot pulled up to the chest, soft folds, rising with each breath
+      const bc = a.blanket, bA = U.clamp((p.lie - .72) / .26, 0, 1), sb = Math.sin(t * .95 + ph) * 2.2, kn = Math.max(0, (p.legF[1] || 0) - .2) * 40;
+      c.save(); c.globalAlpha *= bA;
+      c.beginPath();
+      c.moveTo(-30, -104);
+      c.bezierCurveTo(4, -112, 30 + sb, -100, 34 + sb, -70);          // over the chest
+      c.bezierCurveTo(40 + sb * .6, -30, 34, -6, 30, 20);              // belly → hips
+      c.bezierCurveTo(26 + kn * .3, 70, 22 + kn, 120, 22 + kn * .6, 160); // thighs, knee
+      c.bezierCurveTo(22, 196, 30, 214, 24, 232);                       // shins → toes
+      c.quadraticCurveTo(14, 246, -6, 246);
+      c.lineTo(-44, 250); c.quadraticCurveTo(-58, 200, -62, 120);       // hangs over the mattress edge
+      c.quadraticCurveTo(-56, 40, -62, -30); c.quadraticCurveTo(-58, -80, -46, -104);
+      c.closePath();
+      const gB = c.createLinearGradient(40, 0, -62, 0); gB.addColorStop(0, shade(bc, .12)); gB.addColorStop(.45, bc); gB.addColorStop(1, shade(bc, -.22));
+      c.fillStyle = gB; c.fill(); outline(c, inkOf(bc), 2);
+      c.save(); c.clip();
+      c.strokeStyle = rgba(shade(bc, -.3), .45); c.lineWidth = 2.2;
+      [[-40, -60, 20, -30], [-50, 30, 18, 80], [-44, 150, 16, 190], [-54, 200, -20, 238]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + 10, (y0 + y1) / 2 - 14, x1, y1); c.stroke(); });
+      c.strokeStyle = rgba(shade(bc, .3), .35); c.lineWidth = 3; c.beginPath(); c.moveTo(24 + sb, -70); c.quadraticCurveTo(28, 0, 20, 60); c.stroke();
+      c.fillStyle = rgba(shade(bc, -.35), .35); c.fillRect(-70, -110, 14, 370); // the folded edge in shadow
+      if (a.blanketPrint) { c.fillStyle = rgba(a.blanketPrint, .5); for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(-40 + (i * 37) % 70, -80 + (i * 61) % 310, 5, 0, TAU); c.fill(); } }
+      c.restore();
       c.restore();
     }
     const pm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(af[0], af[1]));

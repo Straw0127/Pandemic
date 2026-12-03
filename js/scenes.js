@@ -73,8 +73,6 @@ const Assets = (() => {
   /* vehicles passing on the road in front (Maharlika highway / barangay road).
      They are depth-sorted sprites: closer lanes are lower on screen and a little larger,
      so they pass in front of anyone standing on the sidewalk. One vehicle at a time per lane. */
-  let _ghost = null;
-  function ghostLayer(w, h) { if (!_ghost || _ghost.width !== w || _ghost.height !== h) { _ghost = document.createElement('canvas'); _ghost.width = w; _ghost.height = h; } return _ghost; }
   function trafficSprites(W, floor, opts) {
     opts = opts || {};
     const lanes = [
@@ -91,20 +89,12 @@ const Assets = (() => {
         const d = ph * l.speed, x = l.dir > 0 ? -1100 + d : W + 1100 - d, s = scaleAt(l.y);
         const pick = (n * 7 + li * 3) % 5, jeep = opts.jeep && li === 1 && pick < 2;
         const v = (n + li) % 4;
-        const half = (jeep ? 560 : 320) * s;
         const paint = (c, t2) => {
           if (jeep) Props.jeepney(c, x, l.y, s, l.dir, t2, { v: n % 3, dist: d });
           else Props.tricycle(c, x, l.y, s, l.dir, t2, { v, dist: d, driver: opts.mask ? 'tricyDriverMask' : 'tricyDriver', passenger: pick === 3 ? (opts.mask ? 'npcMaskW' : 'npcW') : null });
         };
-        out.push({ y: l.y, draw: (c, t2) => {
-          // a vehicle passing in front of someone in the scene turns see-through, so the player is never lost behind it
-          let dmin = 1e9; for (const k in G.actors) { const a = G.actors[k]; if (!a.hidden) dmin = Math.min(dmin, Math.abs(a.x - x)); }
-          const alpha = .38 + .62 * U.clamp((dmin - half) / 220, 0, 1);
-          if (alpha > .99) return paint(c, t2);
-          const L2 = ghostLayer(c.canvas.width, c.canvas.height), g = L2.getContext('2d');
-          g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L2.width, L2.height); g.setTransform(c.getTransform()); paint(g, t2);
-          c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= alpha; c.drawImage(L2, 0, 0); c.restore();
-        } });
+        // a vehicle in the near lane is solid: it hides whoever it passes until it has gone by
+        out.push({ y: l.y, draw: paint });
       });
       return out;
     };
@@ -156,6 +146,13 @@ const Assets = (() => {
       if (time === 'rain') { rainIn(c, 283, 179, 334, 281, t, .45); rainIn(c, 2957, 213, 206, 191, t, .45); }
       if (time === 'day') { beam(c, [300, 190, 610, 190, 900, 800, 420, 800], .05); motes(c, 330, 240, 480, 480, t, 24); }
     };
+    // kitchen chairs; the sofa and the bed are part of the room already
+    b.chairFor = a => a.x > 2900 ? { kind: 'dining', col: '#8a5a34' } : null;
+    // the coffee table stands in front of whoever sits on the sofa (its mug and plate too)
+    b.occl = [
+      { y: 752, poly: [1724, 633, 1937, 633, 1937, 673, 1929, 673, 1929, 761, 1913, 761, 1913, 673, 1746, 673, 1746, 761, 1730, 761, 1730, 673, 1724, 673] },
+      { y: 752, poly: [1786, 636, 1873, 636, 1873, 656, 1786, 656] }, { y: 752, poly: [1815, 596, 1845, 596, 1845, 640, 1815, 640] },
+    ];
     b.lights = (t, actors) => {
       if (time === 'night') {
         const L = { dark: 'rgba(3,5,12,0.42)', holes: [{ x: 450, y: 330, r: 300, a: .5 }], glows: [] };
@@ -294,7 +291,6 @@ const Assets = (() => {
       : era === 2020 ? skyBack(b.w, [[0, '#9fb3c4'], [1, '#e4e3dc']], 6, '#eef0ef') : skyBack(b.w, [[0, '#5d9fdc'], [.7, '#bfe0f2'], [1, '#e8f3f2']], 6);
     b.build = imgBuild(key, b.w);
     b.anim = (c, t) => {
-      if (o.seats) o.seats.forEach(s => A.monobloc(c, s.x + (s.f || 1) * -34, 840, .9, s.col || '#f1f1ee', (s.f || 1) < 0));
       birds(c, t, b.w, 3, 140);
       if (sunset) motes(c, 600, 250, 900, 500, t, 26, '255,220,170');
     };

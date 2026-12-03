@@ -131,7 +131,8 @@ const DAY = {
         } },
         { x: sp.dining, y: 560, w: 200, h: 300, label: ['Hapag', 'Dining table'], enabled: () => S.cooked && !S.ate, goal: () => S.cooked && !S.ate, async act() { await DAY.breakfast(); S.ate = true; upd(); } },
         { x: sp.stove - 260, y: 560, w: 160, h: 260, label: ['Lababo', 'Sink'], enabled: () => S.ate && !S.washed, goal: () => S.ate && !S.washed, async act() {
-          const m = act('migs'); m.x = sp.stove - 250; m.facing = 1; m.pose = 'wash'; Sound.amb(['fan', 'birds', 'water'], .5);
+          const m = act('migs'); m.x = sp.stove - 250; m.facing = 1; m.pose = 'wash';
+          (G.furn || []).forEach(f => { if (f.kind === 'dtable') f.dishes = []; }); // the plates went to the sink Sound.amb(['fan', 'birds', 'water'], .5);
           await think("Tatlong plato, dalawang baso, isang kawali. Dati, anim na plato pag Linggo.", 'Three plates, two glasses, one pan. On Sundays it used to be six.');
           await wait(1800); m.pose = 'stand'; Sound.amb(['fan', 'birds'], .5);
           await think("Tapos. Ang bilis pala pag dalawa lang kayo.", 'Done. Goes fast when it\'s just the two of you.');
@@ -143,9 +144,10 @@ const DAY = {
     obj(null);
     /* the sofa, the news, the long middle of the day */
     await E.fade(1, 900);
-    scene('house', { time: 'day', state: { tvOn: true } }, { cx: 1950, cy: 470, z: 1.2 });
-    put('migs', 'migs20', 1880, { pose: 'sitMug', seat: 150, facing: 1, expr: 'tired' });
-    put('mama', 'mama', 2060, { pose: 'sit', seat: 150, facing: 1, expr: 'neutral' });
+    scene('house', { time: 'day', state: { tvOn: true } }, { cx: 1960, cy: 470, z: 1.2 });
+    // on the sofa itself: back against it, feet at its front edge (the coffee table in front of Migs)
+    put('migs', 'migs20', 1712, { pose: 'sitMug', y: 728, s: .96, seat: 150, facing: 1, expr: 'tired' });
+    put('mama', 'mama', 1890, { pose: 'sit', y: 728, s: .96, seat: 150, facing: 1, expr: 'neutral' });
     await E.fade(0, 1400);
     E.loc(['Sala', 'Living room'], ['9:15 AM', '9:15 AM']);
     await say('tv', '', "…patuloy pa rin ang GCQ sa lalawigan hanggang katapusan ng buwan. Paalala ng DOH: mask, hugas-kamay, at iwas-siksikan…", "…the province stays under GCQ until the end of the month. The DOH reminds everyone: masks, handwashing, and no crowds…", { name: ['Balita sa TV', 'TV news'] });
@@ -195,9 +197,12 @@ const DAY = {
     const { say, think, wait, act, pick, ex, cam, close, closeEnd, cex } = SX;
     const m = act('migs'), ma = act('mama'), sp = G.scene.spots;
     await E.fade(1, 600);
-    m.x = sp.dining - 110; m.facing = 1; m.pose = 'eat'; m.seat = 104;
-    ma.x = sp.dining + 110; ma.facing = -1; ma.pose = 'sitTable'; ma.seat = 104;
-    Object.assign(G.cam, { cx: sp.dining - 100, cy: 500, z: 1.3 });
+    // a small table set out in the kitchen, a wooden chair at each end
+    const TX = 3440;
+    const tbl = E.furn('dtable', TX, { w: 250, top: 652, dishes: [{ k: 'rice', x: TX - 62 }, { k: 'egg', x: TX - 10 }, { k: 'tuyo', x: TX + 46 }, { k: 'mug', x: TX + 96 }] });
+    m.x = TX - 150; m.facing = 1; m.pose = 'eat'; m.seat = 104; m.y = G.scene.floor; m._chair = null;
+    ma.x = TX + 150; ma.facing = -1; ma.pose = 'sitTable'; ma.seat = 104; ma.y = G.scene.floor; ma._chair = null;
+    Object.assign(G.cam, { cx: TX, cy: 520, z: 1.3 });
     await E.fade(0, 800);
     await say('mama', 'smile|sitTable', "Kain na. Sinangag, itlog, tuyo. Almusal ng mga kampeon.", 'Eat. Garlic rice, egg, dried fish. Breakfast of champions.');
     await wait(1200);
