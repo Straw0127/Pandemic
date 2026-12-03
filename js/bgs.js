@@ -40,6 +40,29 @@ const BG = (() => {
   /* ======================================================================
      HOUSE — bedroom | living room | kitchen.  o.time: night|day|rain|xmas
      ====================================================================== */
+  // fallback for the drawn bedroom (the photo plate version is room2022 in scenes.js): a laptop, an SHS uniform,
+  // the barkada photo board, a new blanket and a guitar
+  function future2022(c) {
+    // laptop + phone stand over the old module pile
+    rect(c, 660, 500, 280, 88, '#a7c0b9');
+    fillRR(c, 700, 572, 150, 12, 3, '#9aa0aa'); poly(c, [712, 572, 838, 572, 826, 492, 724, 492], '#8d939e'); poly(c, [720, 566, 830, 566, 820, 500, 730, 500], '#1c2a3a');
+    rect(c, 734, 512, 70, 6, 'rgba(160,200,255,.6)'); rect(c, 734, 524, 50, 5, 'rgba(160,200,255,.4)'); rect(c, 734, 534, 60, 5, 'rgba(160,200,255,.4)');
+    fillRR(c, 860, 530, 26, 50, 4, '#222'); fillRR(c, 864, 534, 18, 40, 2, '#5d8fd0');
+    // barkada photo board (cork) with six polaroids + the Octagon receipt
+    fillRR(c, 960, 210, 240, 180, 6, '#b88a55'); A.texture(c, 960, 210, 240, 180, .2);
+    const ph = [['#e9c46a', -.08], ['#8ecae6', .06], ['#f4a261', -.04], ['#a8dadc', .08], ['#e5989b', -.06], ['#b5e48c', .04]];
+    ph.forEach(([col, r], i) => { c.save(); c.translate(990 + (i % 3) * 74, 250 + Math.floor(i / 3) * 80); c.rotate(r); rect(c, -26, -30, 52, 60, '#fafafa'); rect(c, -22, -26, 44, 40, col); for (let k = 0; k < 2 + i % 3; k++) { ell(c, -12 + k * 10, -2, 4, 5, '#5a3a24'); ell(c, -12 + k * 10, 8, 6, 8, ['#c33', '#36a', '#eee', '#3a6'][k % 4]); } ell(c, 0, -32, 3, 3, '#d33'); c.restore(); });
+    fillRR(c, 1150, 340, 36, 44, 2, '#f7f3e8'); for (let k = 0; k < 5; k++) rect(c, 1154, 346 + k * 7, 26 - (k % 2) * 8, 2, '#777');
+    // SHS uniform hanging on the cabinet door
+    line(c, 170, 250, 170, 236, 3, '#888'); poly(c, [150, 256, 190, 256, 206, 300, 196, 420, 144, 420, 134, 300], '#f4f4f0'); poly(c, [160, 256, 180, 256, 170, 290], '#9b2335'); rect(c, 176, 300, 14, 14, '#2b5aa8');
+    // new blanket + pillow
+    fillRR(c, 1110, 610, 350, 44, 8, '#3d5a80'); for (let i = 0; i < 8; i++) rect(c, 1120 + i * 44, 612, 18, 40, 'rgba(255,255,255,0.10)');
+    fillRR(c, 1130, 585, 120, 32, 10, '#e0e1dd');
+    // guitar leaning on the bed frame
+    c.save(); c.translate(1500, 700); c.rotate(-.22); ell(c, 0, 40, 34, 44, '#b5651d'); ell(c, 0, -10, 26, 30, '#b5651d'); ell(c, 0, 18, 10, 10, '#2b1a0e'); rect(c, -5, -150, 10, 130, '#5a3a1e'); rect(c, -8, -176, 16, 30, '#3a2412'); c.restore();
+    // grad tassel on the trophy
+    line(c, 871, 330, 880, 360, 2, '#d4af37');
+  }
   function house(o) {
     o = o || {}; const W = 3700, F = 800, time = o.time || 'day';
     const S = o.state || {};
@@ -100,6 +123,7 @@ const BG = (() => {
         fillRR(c, 1360, 560, 96, 46, 18, '#f7f4ee'); fillRR(c, 1366, 566, 84, 10, 5, 'rgba(0,0,0,0.05)');
         fillRR(c, 1130, 585, 120, 32, 10, '#c4544a'); for (let i = 0; i < 4; i++) rect(c, 1136 + i * 30, 588, 10, 26, '#e7b44a');
         rect(c, 1462, 470, 30, 320, '#6e4a2f'); fillRR(c, 1456, 460, 42, 26, 6, '#7d5638');
+        if (o.year === 2022) future2022(c);
         /* ---- living room ---- */
         // family photos
         A.frame(c, 1760, 290, 120, 90, (cc, x, y, w, h) => { rect(cc, x, y, w, h, '#c9b38a'); for (let i = 0; i < 5; i++) { ell(cc, x + 16 + i * 22, y + h * .55, 9, 11, '#7a5236'); ell(cc, x + 16 + i * 22, y + h * .9, 12, 16, ['#c33', '#36a', '#eee', '#3a6', '#e83'][i]); } }, { col: '#5b3e26' });

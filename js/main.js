@@ -4,14 +4,19 @@
    main menu (dark bedroom lit by a phone), story runner, credits.
    ========================================================================== */
 const Game = (() => {
-  const PROG_KEY = 'pandemic.chapters.v1';
+  // progress is stored by chapter id (the chapters were re-ordered: PRESENT → PAST → PRESENT → FUTURE)
+  const PROG_KEY = 'pandemic.chapters.v2', OLD_KEY = 'pandemic.chapters.v1', OLD_ORDER = ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'];
   function reached() {
     let n = 0;
-    try { n = +(localStorage.getItem(PROG_KEY) || 0) || 0; } catch (e) { }
+    try {
+      let id = localStorage.getItem(PROG_KEY);
+      if (!id) { const o = localStorage.getItem(OLD_KEY); if (o != null) { const k = Math.max(0, Math.min(5, +o || 0)); id = OLD_ORDER[k]; localStorage.setItem(PROG_KEY, id); } }
+      if (id) n = Math.max(0, STORY.findIndex(x => x.id === id));
+    } catch (e) { }
     const s = E.getSave(); if (s) n = Math.max(n, STORY.findIndex(x => x.id === s.scene));
     return Math.max(0, Math.min(STORY.length - 1, n));
   }
-  function reach(i) { if (i <= reached()) return; try { localStorage.setItem(PROG_KEY, String(i)); } catch (e) { } }
+  function reach(i) { if (i <= reached() || !STORY[i]) return; try { localStorage.setItem(PROG_KEY, STORY[i].id); } catch (e) { } }
   async function play(startId, fresh) {
     E.abortAll(); const r = G.run;
     Menu.hide(); Credits.hide();
@@ -145,8 +150,8 @@ const Menu = (() => {
   }
   // Chapter select, like the title screen of Until Then: one card per chapter,
   // a still from where it begins, and a lock on the ones not reached yet.
-  const THUMB = { ch1: 'house_night', ch2: 'corridor_2018', ch3: 'octagon_2018', ch4: 'plaza_2018', ch5: 'house_xmas', ch6: 'gate' };
-  const YEAR = { ch1: '2020', ch2: '2018', ch3: '2020', ch4: '2018 · 2020', ch5: '2020 – 2022', ch6: '2022' };
+  const THUMB = { ch1: 'house_night', ch2: 'corridor_2018', ch3: 'plaza_2018', ch4: 'house_night', ch5: 'house_xmas', ch6: 'gate' };
+  const YEAR = { ch1: '2020', ch2: '2018 – 2020', ch3: '2020', ch4: '2020', ch5: '2020 – 2022', ch6: '2022' };
   function chapters() {
     const top = Game.reached();
     const cards = STORY.map((st, i) => {
@@ -156,7 +161,7 @@ const Menu = (() => {
         <span class="ch-img">${img}</span>
         <span class="ch-n">${U.esc(t[0] || '')}</span>
         <span class="ch-t">${open ? U.esc(t[1] || '') : '· · ·'}</span>
-        <span class="ch-y">${open ? (YEAR[st.id] || '') : U.esc(L(STR.chapLocked))}</span></button>`;
+        <span class="ch-y">${open ? U.esc(st.era ? L(st.era) : (YEAR[st.id] || '')) : U.esc(L(STR.chapLocked))}</span></button>`;
     }).join('');
     const p = Panel.show(`<h2>${U.esc(L(STR.chapters).toUpperCase())}</h2><p class="ch-hint">${U.esc(L(STR.chapHint))}</p>
       <div class="ch-grid">${cards}</div><div class="btns"><button class="btn" data-back="1">${L(STR.back)}</button></div>`, () => render());

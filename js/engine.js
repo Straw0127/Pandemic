@@ -92,7 +92,7 @@ const E = (() => {
     $('bars').classList.remove('on');
     Phone.reset();
     Race.stop();
-    Cine.reset();
+    Cine.reset(); if (typeof TimeShift !== 'undefined') TimeShift.reset();
     G.skip = false; G.auto = false; G.follow = null; updateHud();
   }
   function wait(ms) {
@@ -111,6 +111,7 @@ const E = (() => {
     const stat = document.createElement('canvas'); stat.width = sc.w; stat.height = 900;
     sc.build(stat.getContext('2d'));
     G.scene = sc; G.stat = stat; G.sceneName = name; G.sceneOpts = opts || {};
+    if (typeof Weather !== 'undefined') Weather.clear();
     G.actors = {}; G.follow = null;
     G.cam = { cx: 800, cy: 450, z: 1 };
     return sc;
@@ -264,6 +265,7 @@ const E = (() => {
     const sh = G.shake > .5 ? { cx: cam.cx + (Math.random() - .5) * G.shake, cy: cam.cy + (Math.random() - .5) * G.shake, z: cam.z } : cam;
     drawWorld(ctx, G.scene, G.stat, Object.values(G.actors), sh, G.t, 1600, 900, lightC, lightX);
     if (sh !== cam) { cam.cx = U.clamp(cam.cx, 0, 99999); }
+    if (typeof Weather !== 'undefined') Weather.draw(ctx, G.t, 1600, 900, G.dt);
     if (Cine.active) Cine.draw(G.t);
     if (G.explore) positionHotspots();
     if (G.tagFollow) positionTag();

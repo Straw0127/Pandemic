@@ -350,3 +350,5 @@ body.idle, body.idle * { cursor: none !important; }
 /* ---------------- cinematic close-ups ---------------- */
 #cine { opacity: 0; pointer-events: none; transition: opacity .9s ease, filter 2.4s ease; }
 #cine.on { opacity: 1; }
+#shift { opacity: 0; pointer-events: none; }
+#shift.on { opacity: 1; }

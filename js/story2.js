@@ -61,7 +61,8 @@ STORY.push({
   id: 'ch4', title: ["Chapter 4 · Usap", 'Chapter 4 · The Chat'],
   async run() {
     const { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, v, music, amb, vid, shot } = SX;
-    await SX.chapter(["CHAPTER 4", 'CHAPTER 4'], ['USAP', 'THE CHAT']);
+    await SX.chapter(["CHAPTER 3", 'CHAPTER 3'], ['USAP', 'THE CHAT']);
+    await SX.part(1, 'ANG GC', 'THE GROUP CHAT');
     scene('house', { time: 'night', state: {} }, { cx: 820, cy: 470, z: 1.25 });
     put('migs', 'migs20', 800, { pose: 'sitTable', seat: 104, facing: -1, expr: 'tired' });
     E.grade('night', 0); amb(['fan', 'crickets', 'clock'], 1.5); music('home', 2);
@@ -108,63 +109,14 @@ STORY.push({
     E.clearText();
     ex('migs', 'softsad', 'phoneSit');
     await think("Ang init nung araw na 'yon. Ang ingay ng speaker. Ang tigas ng ulo ko.", 'It was so hot that day. The speaker was so loud. And I was so stubborn.');
-    await SX.memoryFlash();
-
-    /* ---- FLASHBACK: dance practice beside the church, 2018 ---- */
-    E.grade('sunset', 0);
-    scene('court', {}, { cx: 800 });
-    const D = [['trixie', 'trixie18', 420], ['bea', 'bea18', 620], ['migs', 'migs18', 820], ['caloy', 'caloy18', 1020], ['bogs', 'bogs18', 1180]];
-    D.forEach(([id, lk, x]) => put(id, lk, x, { facing: 1, expr: 'happy' }));
-    put('lance', 'lance18', 1440, { facing: -1, pose: 'hold', expr: 'smile' });
-    amb(['birds', 'murmur'], 1); music(null, 1);
-    await E.fade(0, 1600, '#fff');
-    E.loc(['Plaza sa gilid ng Parokya ni San Lucas', 'The plaza beside St. Luke Parish'], ['Agosto 2018 · 4:30 PM', 'August 2018 · 4:30 PM']);
-    await say('trixie', 'hips', "Okay! From the top. Lance, play mo na!", 'Okay! From the top. Lance, hit play!');
-    await say('lance', 'smile|hold', "Ako sound system. Di ako sasayaw. Napag-usapan na natin 'yan.", "I'm the sound system. I'm not dancing. We talked about this.");
-    await say('trixie', 'annoyed', 'Sasayaw ka sa Foundation Day. Ngayon, play mo na.', "You're dancing on Foundation Day. Now hit play.");
-    music('dance', .3);
-    D.forEach(([id]) => { const a = act(id); a.pose = 'dance'; a.beatT = 0; });
-    const tStart = G.t;
-    const syncBeat = () => D.forEach(([id]) => { const a = act(id); if (a) a.beatT = G.t - tStart; });
-    const iv = setInterval(syncBeat, 30);
-    act('migs').pose = 'danceWrong'; act('migs').expr = 'embarrassed';
-    await say('bea', 'happy|dance', "Migs! Right muna, tapos left! Sundan mo 'ko!", 'Migs! Right first, then left! Follow me!');
+    await think("Ang tagal na pala. Parang kahapon lang.", 'It was so long ago. It feels like yesterday.');
     E.clearText();
-    let streak = 0;
-    const acc = await Rhythm.play({ count: 16, onHit(ok) { const m = act('migs'); if (!m) return; if (ok) { streak++; if (streak >= 2) { m.pose = 'dance'; m.expr = 'happy'; } } else { streak = 0; m.pose = 'danceWrong'; m.expr = 'embarrassed'; } } });
-    G.flags.dance = acc;
-    act('migs').pose = 'dance'; act('migs').expr = 'laugh';
-    await wait(1500);
-    clearInterval(iv);
-    D.forEach(([id]) => { const a = act(id); a.pose = 'stand'; });
-    music('barkada', 1.5);
-    ex('trixie', 'cheer', 'cheer'); ex('caloy', 'laugh', 'laugh'); ex('bogs', 'laugh', 'laugh');
-    if (acc > .6) await say('trixie', 'cheer', 'AYAN! Ayan na! Marunong na si Migs!!', "THERE! There it is! Migs finally gets it!!");
-    else await say('trixie', 'laugh', "Okay… mas okay na 'yan kesa kahapon. Konti.", "Okay… that's better than yesterday. A little.");
-    await say('caloy', 'laugh|laugh', "Pre, 'yung mukha mo pag sumasayaw. Parang nagso-solve ng math problem.", "Bro, your face when you dance. Like you're solving a math problem.");
-    face('bea', 1); look('migs', 'bea'); look('bea', 'migs');
-    ex('bea', 'smile', 'stand');
-    await say('bea', 'smile', "Okay lang 'yan. Basta 'wag kang bibitaw sa gitna ng kanta. 'Yun lang importante, sabi ni Ma'am.", "It's fine. Just don't quit in the middle of the song. That's all that matters, Ma'am said.");
-    const c2 = await pick('bea2', null, [["\"Di ako bibitaw.\"", '"I won\'t quit."'], ["\"Basta ikaw katabi ko.\"", '"As long as you\'re next to me."'], ['(Ngumiti lang.)', '(Just smile.)']]);
-    if (c2 === 0) await say('migs', 'determined', "Di ako bibitaw. Promise.", "I won't quit. Promise.");
-    else if (c2 === 1) { await say('migs', 'shy', "Basta… ikaw katabi ko. Para may sinusundan ako.", "As long as… you're next to me. So I have someone to follow."); ex('bea', 'shy'); await say('trixie', 'teasing', 'AYIIIIEEEE.', 'OOOOOHHH.'); }
-    else { ex('migs', 'shy'); await wait(1200); ex('bea', 'shy'); }
-    await say('bogs', 'happy|stand', "Tara na, Octagon! Gutom na 'ko! Kanina pa 'ko sumasayaw nang walang laman tiyan ko!", "Let's go, Octagon! I'm starving! I've been dancing on an empty stomach!");
-    await say('lance', 'annoyed', "Kumain ka ng tatlong turon bago tayo nag-start.", 'You ate three turon before we started.');
-    await say('bogs', 'laugh', 'Kaya nga. Kanina pa \'yon.', "Exactly. That was ages ago.");
-    Sound.sfx('laugh');
-    E.clearText();
-    await cam({ cx: 820, cy: 500, z: 1.4 }, 2400);
-    await think("Second place kami sa Foundation Day. Tinalo kami ng 8-Rosal. Isang linggong nagreklamo si Trixie.", 'We got second place on Foundation Day. 8-Rosal beat us. Trixie complained for a week.');
-    await think("Pero kumain pa rin kami sa Octagon. Panalo man o talo.", 'But we still ate at the Octagon. Win or lose.');
-    await E.fade(1, 1800, '#fff');
-
-    /* ---- back to the chat ---- */
-    E.grade('night', 0);
+    await E.fade(1, 1200);
+    await SX.part(2, 'ANG BALITA', 'THE NEWS');
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.25 });
     put('migs', 'migs20', 1250, { pose: 'phoneSit', seat: 150, facing: -1, expr: 'smile' });
     amb(['fan', 'crickets'], 1); music('chat', 1.5);
-    await E.fade(0, 1600, '#fff');
+    await E.fade(0, 1600);
     Phone.open({ time: '10:41' });
     Phone.chatOpen({ title: ['OCTAGON FOREVER 🍜', 'OCTAGON FOREVER 🍜'], icon: '🍜', sub: ['6 miyembro · 6 aktibo', '6 members · 6 active'] });
     Phone.sys(['10:41 PM', '10:41 PM']);
@@ -203,7 +155,18 @@ STORY.push({
     await think("Promise.", 'Promise.');
     await think("Ang dali palang mag-promise pag di mo alam kung gaano katagal kang maghihintay.", "Promises are easy to make when you don't know how long you'll have to wait.");
     E.clearText();
-    await E.fade(1, 2600);
+    ex('migs', 'tired', 'liePhone');
+    await cam({ cx: 1180, z: 1.45, cy: 520 }, 2600);
+    Sound.sfx('notif');
+    Phone.open({ time: '12:00' });
+    Phone.lockScreen({ date: ['Huwebes, Setyembre 17', 'Thursday, September 17'], notes: [[["KABARKADA · MEMORIES", 'KABARKADA · MEMORIES'], ["May memory ka from 2 years ago. Tingnan ang \"First Day\" 🌼", 'You have a memory from 2 years ago. See "First Day" 🌼']]] });
+    ex('migs', 'surprised', 'phoneSit');
+    await wait(2200);
+    await think("…First day.", '…The first day.');
+    await Phone.close();
+    E.clearText();
+    music(null, 2); amb(['fan', 'clock'], 1);
+    await SHIFT.toPast();
   },
 });
 
@@ -217,6 +180,7 @@ STORY.push({
     await SX.chapter(["CHAPTER 5", 'CHAPTER 5'], ["TAHIMIK", 'THE SILENCE']);
     E.grade('silence', 0); music('silence', 3);
     /* October — Caloy leaves */
+    await SX.part(1, 'PAALAM', 'GOODBYE');
     scene('house', { time: 'day', state: { tvOn: false } }, { cx: 1150, cy: 470, z: 1.22 });
     put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     amb(['fan', 'birds'], 2);
@@ -232,6 +196,15 @@ STORY.push({
     E.clearText();
     await E.fade(1, 1600);
     /* November — the rain, Trixie's Lola */
+    await SX.part(2, 'ULAN', 'RAIN');
+    // the barangay road under the November rain, before we go back inside
+    E.grade('silence', 0);
+    scene('street', {}, { cx: 1500, cy: 450, z: 1.05 });
+    Weather.set({ rain: 1, thunder: true });
+    amb(['rain', 'wind'], 1.5);
+    await E.fade(0, 1800);
+    await wait(1800); Weather.bolt(); await wait(2600);
+    await E.fade(1, 1400);
     scene('house', { time: 'rain', state: { tvOn: false } }, { cx: 450, cy: 450, z: 1.2 });
     put('migs', 'migs20', 470, { facing: -1, expr: 'tired', pose: 'phone' });
     amb(['rain'], 2);
@@ -255,8 +228,15 @@ STORY.push({
     E.clearText();
     await think("Di ko siya mayakap. Di namin siya mapuntahan. Words lang sa screen 'yung kaya naming ibigay.", "I couldn't hug her. We couldn't be there. Words on a screen were all we could give.");
     E.clearText();
+    await SX.close({ who: 'migs', look: 'migs20', expr: 'watery', shot: 'close', bg: 'window', light: 'window', rain: true, glass: true, hold: 1400 });
+    SX.cex('crying');
+    await think("Si Lola Ising. 'Yung mais. 'Yung palakpak.", 'Lola Ising. The corn. The clapping.');
+    await think("Ngayon lang ako umiyak simula March. Di para sa sarili ko. Para sa kanya.", "First time I've cried since March. Not for me. For her.");
+    await SX.closeEnd(1400);
+    E.clearText();
     await E.fade(1, 1600);
     /* December — Christmas */
+    await SX.part(3, 'NOCHE BUENA', 'CHRISTMAS EVE');
     scene('house', { time: 'xmas', state: { tvOn: false } }, { cx: 3350, cy: 470, z: 1.15 });
     put('mama', 'mama', 3500, { facing: -1, pose: 'sitTable', seat: 104, expr: 'softsad' });
     put('migs', 'migs20', 3300, { facing: 1, pose: 'sitTable', seat: 104, expr: 'softsad' });
@@ -279,6 +259,7 @@ STORY.push({
     E.clearText();
     await E.fade(1, 1800);
     /* 2021 — the group chat goes quiet */
+    await SX.part(4, 'SEEN', 'SEEN');
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
     put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'drained' });
     amb(['fan', 'crickets', 'clock'], 2); music('silence', 2);
@@ -312,6 +293,7 @@ STORY.push({
     E.clearText();
     await E.fade(1, 1800);
     /* the rice field, dusk — a walk alone */
+    await SX.part(5, 'BUKID', 'THE FIELDS');
     E.grade('sunset', 0);
     scene('rice', {}, { cx: 400 });
     put('migs', 'migs20mask', 120, { facing: 1, expr: 'softsad' });
@@ -341,9 +323,9 @@ STORY.push({
   id: 'ch6', title: ["Chapter 6 · Balik", 'Chapter 6 · Back'],
   async run() {
     const { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, v, music, amb, explore, done, obj } = SX;
-    E.fadeNow(1, '#000');
-    await E.card(['', ''], ["PAGKALIPAS NG DALAWANG TAON", 'TWO YEARS LATER'], 3400);
+    await SHIFT.toFuture();
     await SX.chapter(["CHAPTER 6", 'CHAPTER 6'], ['BALIK', 'BACK']);
+    await SX.part(1, 'ANG GATE', 'THE GATE');
     E.grade('y2022', 0);
     /* ---- the gate ---- */
     scene('gate', {}, { cx: 700 });
@@ -355,7 +337,7 @@ STORY.push({
     await E.fade(0, 2200);
     E.loc(['Maligaya Senior High School', 'Maligaya Senior High School'], ['Agosto 22, 2022 · 6:41 AM', 'August 22, 2022 · 6:41 AM']);
     await think("First face-to-face class after two years and five months.", 'First face-to-face class in two years and five months.');
-    await think("Grade 12 na 'ko. Di ko na maalala Grade 9, 10, at 11. Puro module. Puro screen.", "I'm in Grade 12. I can barely remember Grades 9, 10 and 11. Just modules. Just screens.");
+    await think("Grade 12 na 'ko. Di ko na maalala 'yung Grade 10 at 11. Puro module. Puro screen.", "I'm in Grade 12. I can barely remember Grades 10 and 11. Just modules. Just screens.");
     G.follow = 'migs';
     await walk('migs', gs.guard - 90, 200);
     await say('guard', 'neutral|thermo', "Good morning. Temp, tapos footbath, tapos alcohol. Health declaration form?", 'Good morning. Temperature, then the footbath, then alcohol. Health declaration form?');
@@ -382,6 +364,7 @@ STORY.push({
     await E.fade(1, 900);
 
     /* ---- corridor 2022 ---- */
+    await SX.part(2, 'KLASE', 'CLASS');
     scene('corridor', { era: 2022 }, { cx: 600 });
     put('migs', 'migs22', 150, { facing: 1 });
     put('lance', 'lance22', 300, { facing: 1 });
@@ -415,7 +398,7 @@ STORY.push({
     await say('dizon', 'smile', "Good morning, 12-STEM A. Para sa mga di pa ako kilala… ako si Ma'am Dizon.", "Good morning, 12-STEM A. For those who don't know me yet… I'm Ma'am Dizon.");
     ex('migs', 'surprised');
     await think('Si Ma\'am Dizon. Lumipat din pala siya sa Senior High.', "Ma'am Dizon. So she moved to Senior High too.");
-    await say('dizon', 'softsad', "'Yung iba sa inyo, naging students ko nung Grade 8. Last time na nagkita tayo nang personal, fifteen pa lang kayo.", "Some of you were my students back in Grade 8. The last time we saw each other in person, you were only fifteen.");
+    await say('dizon', 'softsad', "'Yung iba sa inyo, naging students ko nung Grade 8. Last time na nagkita tayo nang personal, sixteen pa lang kayo.", "Some of you were my students back in Grade 8. The last time we saw each other in person, you were only sixteen.");
     await say('dizon', 'smile', "Kaya bago lahat, magpakilala ulit kayo. Pangalan, tsaka isang bagay na natutunan n'yo these past two years.", "So before anything else, I want you to introduce yourselves again. Your name, and one thing you learned these past two years.");
     ex('trixie', 'neutral', 'stand'); act('trixie').facing = -1;
     await say('trixie', 'smile', "Trixie po. Natutunan ko po… na di pala ako ganun kaingay pag walang nakikinig.", "I'm Trixie. I learned… that I'm actually not that loud when nobody's listening.");
@@ -450,6 +433,7 @@ STORY.push({
     await E.fade(1, 1500);
 
     /* ---- the plaza at sunset, the Octagon again ---- */
+    await SX.part(3, 'ANG OCTAGON', 'THE OCTAGON');
     E.grade('sunset', 0);
     scene('plazaEst', { era: 2022, mask: true });
     music('after', 2); amb(['traffic', 'birds', 'murmur'], 2);
@@ -539,6 +523,8 @@ STORY.push({
     E.clearText();
     await cam({ cx: 1250, cy: 400, z: 1.2 }, 4000);
     await E.fade(1, 3200);
+    await SX.part(4, 'DISYEMBRE', 'DECEMBER');
+    await LATER.caloy();
     /* title + closing message */
     E.setScene('black');
     await E.card(['', ''], ['PANDEMIC', 'PANDEMIC'], 5200, { cls: 'title' });

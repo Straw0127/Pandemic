@@ -86,7 +86,7 @@ const OPENING = async () => {
   await E.narr("Walang nagsabi sa'min na last time na pala 'yon.", 'Nobody told us it was the last time.');
   await E.narr("Last time na siksikan kami sa iisang table.\nLast time na sabay-sabay kaming tumawa nang walang mask.", "The last time we'd squeeze around one table.\nThe last time we'd laugh together without masks on.");
   await E.narr("Akala namin, two weeks lang.", "We thought it'd only be two weeks.");
-  await E.narr("Fifteen ako noon.\nTapos 'yung mundo… biglang nag-pause.", "I was fifteen.\nAnd the world… just hit pause.");
+  await E.narr("Sixteen ako noon.\nTapos 'yung mundo… biglang nag-pause.", "I was sixteen.\nAnd the world… just hit pause.");
   await E.narrEnd();
 };
 
@@ -98,6 +98,7 @@ STORY.push({
   async run() {
     const { say, think, wait, scene, put, act, cam, ex, music, amb, shot, vid } = SX;
     await SX.chapter(["CHAPTER 1", 'CHAPTER 1'], ['SCROLL', 'SCROLL']);
+    await SX.part(1, 'GABI', 'NIGHT');
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
     put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     E.grade('night', 0); amb(['fan', 'crickets'], 2); music(null, 1);
@@ -167,15 +168,13 @@ STORY.push({
     ex('migs', 'closed', 'lie');
     await think("Ano kaya ginagawa nila ngayon?", 'I wonder what they\'re all doing right now.');
     await think('Naaalala pa kaya nila…', 'Do they still remember…');
-    Sound.sfx('notif');
-    Phone.open({ time: '12:00' });
-    Phone.lockScreen({ date: ['Miyerkules, Setyembre 16', 'Wednesday, September 16'], notes: [[["KABARKADA · MEMORIES", 'KABARKADA · MEMORIES'], ["May memory ka from 2 years ago. Tingnan ang \"First Day\" 🌼", 'You have a memory from 2 years ago. See "First Day" 🌼']]] });
-    ex('migs', 'surprised', 'phoneSit');
-    await wait(2200);
-    await think("…First day.", '…The first day.');
-    await Phone.close();
-    await SX.memoryFlash();
+    ex('migs', 'sleepy', 'lie');
+    await think("Bukas na lang ulit.", 'Tomorrow, then.');
+    E.clearText();
+    await E.fade(1, 2600);
     Sound.amb([], .5); music(null, .5);
+    await SX.part(2, 'UMAGA', 'MORNING');
+    await DAY.morning();
   },
 });
 
@@ -186,9 +185,9 @@ STORY.push({
   id: 'ch2', title: ["Chapter 2 · Dati", 'Chapter 2 · Before'],
   async run() {
     const { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, v, music, amb, explore, done, obj } = SX;
-    E.fadeNow(1, '#fff'); E.grade('y2018', 0);
-    await E.card(['', ''], ["DALAWANG TAON BAGO NITO", 'TWO YEARS EARLIER'], 3200, { cls: 'dark' });
-    E.fadeNow(1, '#fff');
+    E.grade('y2018', 0);
+    await SX.chapter(["CHAPTER 4", 'CHAPTER 4'], ['DATI', 'BEFORE']);
+    await SX.part(1, 'UNANG ARAW', 'FIRST DAY');
     scene('corridor', { era: 2018 }, { cx: 500 });
     put('migs', 'migs18', 120, { expr: 'happy' });
     const st = [];
@@ -303,20 +302,15 @@ STORY.push({
     ex('migs', 'softsad');
     await think("Di ko siya gets nun.", "I didn't get what she meant back then.");
     await think("Akala ko, laging may bukas. Laging may next practice. Laging may next na kain sa Octagon.", "I thought there'd always be a tomorrow. Always another practice. Always another meal at the Octagon.");
-    music(null, 3); amb([], 2.5);
-    Sound.sfx('riser');
-    await E.fade(1, 2400, '#fff');
-    E.grade('y2020', 0);
-    await wait(600);
-    /* ---- wake up in 2020 ---- */
-    scene('house', { time: 'day', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
-    put('migs', 'migs20', 1250, { pose: 'lie', seat: 150, facing: -1, expr: 'closed' });
-    amb(['fan', 'birds'], 1);
-    await E.fade(0, 2600, '#fff');
-    await say('mama', '', "MIGS! Tanghali na! Gising na, 'nak!", 'MIGS! It\'s almost noon! Wake up, anak!', { name: ['Mama (mula sa kusina)', 'Mom (from the kitchen)'] });
-    ex('migs', 'tired', 'sitTired');
-    await think("…2020 na nga pala ulit.", '…Right. It\'s 2020 again.');
-    await think("Panaginip lang. O memory. Di ko na alam pinagkaiba.", "Just a dream. Or a memory. I can't tell the difference anymore.");
+    await E.fade(1, 2000);
+    await SX.part(2, 'ANG OCTAGON', 'THE OCTAGON');
+    await PAST.octagon();
+    await SX.part(3, 'PRAKTIS', 'PRACTICE');
+    await PAST.practice();
+    await SX.part(4, 'ANG HULING BIYERNES', 'THE LAST FRIDAY');
+    await PAST.lastFriday();
+    music(null, 2); amb([], 2);
+    await SHIFT.forward();
   },
 });
 
@@ -327,7 +321,8 @@ STORY.push({
   id: 'ch3', title: ["Chapter 3 · Labas", 'Chapter 3 · Outside'],
   async run() {
     const { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, v, music, amb, explore, done, obj } = SX;
-    await SX.chapter(["CHAPTER 3", 'CHAPTER 3'], ['LABAS', 'OUTSIDE']);
+    await SX.chapter(["CHAPTER 2", 'CHAPTER 2'], ['LABAS', 'OUTSIDE']);
+    await SX.part(1, 'ANG UTOS', 'THE ERRAND');
     const S = { gotMask: false, gotShield: false, gotAlcohol: false, gotPass: false };
     scene('house', { time: 'day', state: S }, { cx: 1300, cy: 450, z: 1 });
     put('migs', 'migs20', 1250, { facing: -1, expr: 'tired' });
@@ -382,6 +377,7 @@ STORY.push({
     await E.fade(1, 900);
 
     /* ---- the barangay street (rice fields + Sierra Madre behind) ---- */
+    await SX.part(2, 'CHECKPOINT', 'CHECKPOINT');
     scene('street', {}, { cx: 600 });
     const ss = G.scene.spots;
     put('migs', 'migs20out', ss.home, { facing: 1, expr: 'neutral' });
@@ -414,11 +410,12 @@ STORY.push({
     await wait(800);
 
     /* ---- Palagi Mart (town proper, across the highway from MASAYA) ---- */
+    await SX.part(3, 'PALAGI MART', 'PALAGI MART');
     const B = { a: false, b: false, c: false, siopao: false, paid: false };
     scene('store', {}, { cx: 400 });
     const st = G.scene.spots;
     put('migs', 'migs20out', st.door - 120, { facing: 1 });
-    put('guard', 'guard', st.guard + 40, { facing: -1 });
+    put('crew', Chars.npc(77, { mask: true, shield: true }), st.guard + 40, { facing: -1 });
     put('cashier', 'cashier', st.counter + 120, { facing: -1 });
     put('c1', Chars.npc(31, { mask: true, shield: true }), st.shelfB + 80, { facing: 1, pose: 'hold' });
     music('outside', 1); amb(['hum', 'traffic'], 1.5);
@@ -426,9 +423,10 @@ STORY.push({
     E.loc(['Palagi Mart · Poblacion, Maligaya', 'Palagi Mart · Poblacion, Maligaya'], ['Sa tapat ng highway', 'Across the highway']);
     Sound.sfx('storebell');
     await walk('migs', st.guard - 70, 200);
-    await say('guard', 'neutral|thermo', "Good morning po. Temp check po. Tapos alcohol, tsaka pirma sa logbook.", 'Good morning. Temperature check, please. Then alcohol, and sign the logbook.');
+    const CREW = { name: ['Staff ng Palagi Mart', 'Palagi Mart staff'] };
+    await say('crew', 'neutral|thermo', "Good morning po. Temp check po. Tapos alcohol, tsaka pirma sa logbook.", 'Good morning. Temperature check, please. Then alcohol, and sign the logbook.', CREW);
     Sound.sfx('thermo'); await wait(600);
-    await say('guard', 'smile|stand', "Sige po, pasok. Sundan lang po 'yung marks sa sahig. One meter apart.", 'Go ahead. Please follow the markers on the floor. One meter apart.');
+    await say('crew', 'smile|stand', "Sige po, pasok. Sundan lang po 'yung marks sa sahig. One meter apart.", 'Go ahead. Please follow the markers on the floor. One meter apart.', CREW);
     const updB = () => obj([['Alcohol', 'Alcohol', B.a], ['2 sardinas', '2 cans of sardines', B.b], ['Pancit canton', 'Instant pancit canton', B.c], ['Magbayad sa counter', 'Pay at the counter', B.paid]], false);
     obj([['Alcohol', 'Alcohol'], ['2 sardinas', '2 cans of sardines'], ['Pancit canton', 'Instant pancit canton'], ['Magbayad sa counter', 'Pay at the counter']]);
     await explore({
@@ -467,6 +465,7 @@ STORY.push({
     await E.fade(1, 1000);
 
     /* ---- the plaza, 2020 ---- */
+    await SX.part(4, 'ANG PLAZA', 'THE PLAZA');
     scene('plaza', { era: 2020 }, { cx: 500 });
     const pz = G.scene.spots;
     put('migs', 'migs20out', 240, { facing: 1 });
@@ -502,45 +501,11 @@ STORY.push({
     else { await cam({ cx: 1150, z: 1.15 }, 2400); await think("Si Caloy, laging sa dulo para malapit sa ulam. Si Bea, laging sa harap ko.", "Caloy always sat at the end, closest to the food. Bea always sat across from me."); await cam({ cx: 800, z: 1 }, 1800); }
     await think("Pag pumikit ako… naririnig ko pa sila.", 'If I close my eyes… I can still hear them.');
     ex('migs', 'closed');
-    /* ---- FLASHBACK: the Octagon, 2018 ---- */
-    await SX.memoryFlash();
-    E.grade('y2018', 0);
-    scene('octagon', { era: 2018, food: [{ k: 'pancit', x: 560 }, { k: 'siopao', x: 740 }, { k: 'lomi', x: 920 }, { k: 'halo', x: 1110 }, { k: 'turon', x: 1290 }, { k: 'drink', x: 1460 }], seats: [] }, { cx: 800 });
-    put('caloy', 'caloy18', 500, { pose: 'eat', facing: 1, expr: 'happy' });
-    put('migs', 'migs18', 690, { pose: 'sitHappy', facing: 1, expr: 'happy' });
-    put('bogs', 'bogs18', 880, { pose: 'eat', facing: 1, expr: 'happy' });
-    put('lance', 'lance18', 1090, { pose: 'sitTable', facing: -1, expr: 'annoyed' });
-    put('trixie', 'trixie18', 1280, { pose: 'sitHappy', facing: -1, expr: 'teasing' });
-    put('bea', 'bea18', 1460, { pose: 'sitHappy', facing: -1, expr: 'smile' });
-    put('weng', 'weng', 170, { facing: 1, pose: 'hips', expr: 'smile' });
-    music('barkada', 1); amb(['murmur', 'birds'], 1);
-    await E.fade(0, 1600, '#fff');
-    E.loc(['Ang Octagon · Plaza ng Maligaya', 'The Octagon · Maligaya Town Plaza'], ['Agosto 2018', 'August 2018']);
-    await say('weng', 'hips', "O, mga anak! Lomi, pancit, siopao, halo-halo, turon. Sino'ng magbabayad?", "Here you go, kids! Lomi, pancit, siopao, halo-halo, turon. Who's paying?");
-    await say('all', 'laugh', 'SI LANCE PO!', 'LANCE IS!', { name: ['Lahat', 'Everyone'] });
-    Sound.sfx('laugh'); ['caloy', 'bogs', 'trixie', 'bea', 'migs'].forEach(id => ex(id, 'laugh', 'sitLaugh'));
-    await say('lance', 'annoyed|sitTable', "Bakit ako na naman?! Ako rin last week ah!", "Why me again?! I paid last week too!");
-    await say('caloy', 'teasing|eat', "Kasi ikaw pinakamatalino. Investment mo kami. Pag yumaman kami, babayaran ka namin.", "Because you're the smartest. We're your investment. When we get rich, we'll pay you back.");
-    await say('lance', 'thinking', "Ilang percent interest?", "What's the interest rate?");
-    await say('bogs', 'laugh|sitLaugh', "Libreng kain forever sa karinderya ko someday!", 'Free food for life at my future carinderia!');
-    ['caloy', 'bogs', 'trixie', 'bea', 'migs'].forEach(id => ex(id, 'happy', 'sitHappy'));
-    await say('trixie', 'happy', "Okay, okay, seryoso na. Practice ulit bukas sa gilid ng simbahan, 4 PM. Bawal late. Lalo ka na, Caloy.", 'Okay, okay, seriously. Practice again tomorrow beside the church, 4 PM. No one\'s late. Especially you, Caloy.');
-    await say('caloy', 'surprised', 'Bakit ako na naman?!', 'Why is it always me?!');
-    await say('bea', 'teasing', "Kasi ikaw lagi late. Tsaka si Migs, mali-mali step.", "Because you're always late. And Migs keeps messing up the steps.");
-    ex('migs', 'embarrassed');
-    const i6 = await pick('octa18', null, [['"Grabe kayo. Pinapraktis ko naman sa bahay…"', '"Wow, harsh. I practice at home…"'], ["\"Sinadya ko 'yon. Freestyle.\"", '"That\'s on purpose. It\'s freestyle."']]);
-    if (i6 === 0) { await say('migs', 'embarrassed', 'Grabe kayo. Pinapraktis ko naman sa bahay, sa harap ng electric fan…', "Wow, harsh. I practice at home, in front of the electric fan…"); await say('bea', 'smile', 'Alam ko. Gumagaling ka na nga eh.', "I know. You're actually getting better."); }
-    else { await say('migs', 'smirk', "Sinadya ko 'yon. Freestyle. Artistic choice.", "That's on purpose. Freestyle. Artistic choice."); await say('trixie', 'annoyed', 'Artistic choice mo mukha mo.', "Your face is an artistic choice."); Sound.sfx('laugh'); }
-    await say('bogs', 'happy', "Basta, kahit ano'ng mangyari, dito tayo kakain after ng Foundation Day. Panalo man o talo.", "Anyway, whatever happens, we eat here after Foundation Day. Win or lose.");
-    await say('lance', 'smile', "Tapos after graduation ng Grade 10. Tapos Grade 12.", 'And after Grade 10 graduation. And Grade 12.');
-    await say('caloy', 'happy|cheer', "Tapos after college graduation! Dito pa rin! Octagon forever!", 'And after college graduation! Still here! Octagon forever!');
-    await say('weng', 'smile', 'Sige, basta bayad muna kayo ngayon.', 'Sure, as long as you pay for today first.');
-    Sound.sfx('laugh');
-    await say('all', 'laugh', 'OCTAGON FOREVER!', 'OCTAGON FOREVER!', { name: ['Lahat', 'Everyone'] });
-    E.clearText();
-    await cam({ cx: 690, cy: 520, z: 1.5 }, 2600);
-    await think('Octagon forever.', 'Octagon forever.');
-    await E.fade(1, 1800, '#fff');
+    /* ---- an echo, not a flashback: the past gets its own chapter later ---- */
+    E.grade('flash', 600);
+    await E.narr("\"SI LANCE PO!\"\n\"Bakit ako na naman?!\"\n\"OCTAGON FOREVER!\"", '"LANCE IS!"\n"Why me again?!"\n"OCTAGON FOREVER!"');
+    await E.narrEnd();
+    await E.fade(1, 1400, '#fff');
     /* ---- back to 2020 ---- */
     E.grade('y2020', 0);
     scene('octagon', { era: 2020, food: [{ k: 'empty', x: 960 }], seats: [{ x: 920 }] }, { cx: 920, cy: 520, z: 1.5 });

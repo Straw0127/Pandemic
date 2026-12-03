@@ -51,6 +51,8 @@ const srv = http.createServer((q, r) => {
           return;
         }
         if (document.getElementById('rhythm').classList.contains('on')) { window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); return; }
+        const pn = document.getElementById('panel');
+        if (pn && pn.classList.contains('on') && G.mode === 'game') { const b = pn.querySelector('[data-shoot],[data-ok]'); if (b) b.click(); return; }
         if (G.choice) { if (performance.now() - G.choice.born > 400) G.choice.pick(0); return; }
         const pm = Phone.mode;
         if (pm === 'home') { Phone.key({ key: 'Enter' }); return; }

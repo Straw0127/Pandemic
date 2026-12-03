@@ -110,15 +110,36 @@ const Assets = (() => {
     };
   }
 
+  /* the bedroom two years later (Aug 2022): a cork board of barkada photos where the blank
+     poster was, a group photo in the old frame, a guitar by the bed, a new blanket, the SHS
+     lanyard on the lamp, and fairy lights over the window (animated in anim) */
+  function room2022(c) {
+    // cork board + polaroids
+    fillRR(c, 1132, 252, 132, 160, 5, '#b88a55'); c.strokeStyle = '#7a5532'; c.lineWidth = 4; c.strokeRect(1132, 252, 132, 160);
+    const ph = ['#e9c46a', '#8ecae6', '#f4a261', '#a8dadc', '#e5989b', '#b5e48c'];
+    ph.forEach((col, i) => { c.save(); c.translate(1160 + (i % 2) * 62, 286 + Math.floor(i / 2) * 46); c.rotate([-.08, .06, .05, -.07, -.04, .08][i]); rect(c, -24, -20, 48, 42, '#fafafa'); rect(c, -20, -16, 40, 28, col); for (let k = 0; k < 2 + i % 3; k++) { ell(c, -12 + k * 9, -4, 3.4, 4, '#5a3a24'); ell(c, -12 + k * 9, 6, 4.5, 5, ['#c33', '#36a', '#eee', '#3a6'][k % 4]); } ell(c, 0, -21, 2.6, 2.6, '#d33'); c.restore(); });
+    // the old frame now holds the six of them at the Octagon
+    rect(c, 1086, 152, 136, 98, '#d8c7a4'); rect(c, 1092, 158, 124, 86, '#e6a65a');
+    for (let k = 0; k < 6; k++) { ell(c, 1104 + k * 20, 196, 6.5, 7.5, '#5a3a24'); ell(c, 1104 + k * 20, 214, 8, 10, ['#2b2c33', '#d8402c', '#e3b23c', '#2f4466', '#b9a3e3', '#e7a3b5'][k]); }
+    rect(c, 1092, 228, 124, 16, '#8a5a34');
+    // new blanket over the mattress
+    fillRR(c, 1062, 604, 410, 44, 10, '#3d5a80'); for (let i = 0; i < 9; i++) rect(c, 1072 + i * 46, 608, 16, 38, 'rgba(255,255,255,0.10)');
+    // guitar leaning between the desk and the bed
+    c.save(); c.translate(985, 742); c.rotate(-.18); ell(c, 0, -20, 34, 40, '#b5651d'); ell(c, 0, -70, 25, 28, '#b5651d'); c.strokeStyle = '#5a2e0c'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -20, 34, 40, 0, 0, Math.PI * 2); c.stroke(); ell(c, 0, -40, 9, 9, '#2b1a0e'); rect(c, -5, -210, 10, 140, '#5a3a1e'); rect(c, -8, -238, 16, 30, '#3a2412'); c.restore();
+    // SHS lanyard + ID hanging from the desk lamp
+    c.strokeStyle = '#9b2335'; c.lineWidth = 3; c.beginPath(); c.moveTo(805, 446); c.quadraticCurveTo(815, 482, 822, 500); c.quadraticCurveTo(828, 482, 836, 446); c.stroke(); fillRR(c, 812, 498, 22, 28, 2, '#f7f7f2'); rect(c, 815, 502, 16, 10, '#8fb3d9');
+  }
+
   /* --------------------------------------------------------------- HOUSE */
   BG.house = o => {
     o = o || {}; const time = o.time || 'day', S = o.state || {};
     const b = OLD.house(o), key = 'house_' + time;
     if (!IMG[key]) return b;
     const pj = ortho(800);
-    b.build = imgBuild(key, b.w);
+    b.build = o.year === 2022 ? (c => { imgBuild(key, b.w)(c); room2022(c); }) : imgBuild(key, b.w);
     b.anim = (c, t) => {
       const [fx, fy] = pj(1010, 2.06, 2.2); fanBlur(c, fx, fy, 56, t, 1);
+      if (o.year === 2022) { for (let i = 0; i < 14; i++) { const on = .55 + .45 * Math.sin(t * 2 + i * 1.7); ell(c, 175 + i * 22, 168 + Math.sin(i * .9) * 7, 4, 4, `rgba(255,${200 + (i % 3) * 20},120,${on})`); } }
       // TV
       const [tx0, ty0] = pj(2310 - 112, 2.11, 1.25), [tx1, ty1] = pj(2310 + 112, 2.11, .69);
       if (S.tvOn !== false && (time === 'day' || time === 'rain')) {
@@ -304,7 +325,12 @@ const Assets = (() => {
     const chalk = era === 2018 ? 'rgba(240,240,228,0.92)' : 'rgba(30,60,140,0.9)';
     const font = 'Comic Sans MS, cursive';
     b.anim = (c, t) => {
-      if (era === 2018) {
+      if (era === 2018 && o.board) {
+        text(c, o.board[0], 1080, 388, 18, chalk, { align: 'right', weight: 400, font });
+        text(c, o.board[1], 520, 420, 24, chalk, { align: 'left', font });
+        text(c, o.board[2], 800, 480, 46, chalk, { font });
+        text(c, o.board[3], 800, 525, 21, chalk, { weight: 400, font });
+      } else if (era === 2018) {
         text(c, 'Hulyo 16, 2018', 1080, 388, 18, chalk, { align: 'right', weight: 400, font });
         text(c, 'ARALING PANLIPUNAN 8', 520, 420, 24, chalk, { align: 'left', font });
         text(c, 'BAYANIHAN', 800, 480, 46, chalk, { font });
