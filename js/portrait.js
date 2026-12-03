@@ -12,6 +12,8 @@ const Cine = (() => {
   let cv = null, cx = null, layer = null, lx = null, blurBg = null;
   let st = null; // current shot
   const ink = col => shade(col, -.7);
+  let GRAIN = null;
+  const grain = c => GRAIN || (GRAIN = c.createPattern(A.noiseCanvas(), 'repeat'));
 
   function init() {
     cv = document.getElementById('cine'); if (!cv) return;
@@ -117,6 +119,12 @@ const Cine = (() => {
     g.addColorStop(0, shade(irisC, -.6)); g.addColorStop(.5, irisC); g.addColorStop(1, shade(irisC, .55));
     c.beginPath(); c.ellipse(ix, iy, rr * .84, rr, 0, 0, TAU); c.fillStyle = g; c.fill();
     c.strokeStyle = shade(irisC, -.7); c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(ix, iy); c.scale(.84, 1);
+    c.strokeStyle = rgba(shade(irisC, .55), .32); c.lineWidth = 1.3; c.beginPath();
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + .1; c.moveTo(Math.cos(a) * rr * .42, Math.sin(a) * rr * .42); c.lineTo(Math.cos(a) * rr * (.82 + (i % 3) * .05), Math.sin(a) * rr * (.82 + (i % 3) * .05)); }
+    c.stroke();
+    c.strokeStyle = rgba(shade(irisC, -.75), .55); c.lineWidth = 3.4; c.beginPath(); c.arc(0, 0, rr * .93, 0, TAU); c.stroke();
+    c.restore();
     c.beginPath(); c.ellipse(ix, iy - 1, rr * .38, rr * .46, 0, 0, TAU); c.fillStyle = '#0f0806'; c.fill();
     c.fillStyle = rgba(shade(irisC, .7), .45); c.beginPath(); c.ellipse(ix, iy + rr * .55, rr * .55, rr * .25, 0, 0, TAU); c.fill();
     // the upper lid's shadow on the eyeball
@@ -212,10 +220,17 @@ const Cine = (() => {
     c.fillStyle = P.skin; c.beginPath(); c.moveTo(-40, 90); c.lineTo(-44, 175); c.lineTo(44, 175); c.lineTo(40, 90); c.closePath(); c.fill();
     c.fillStyle = shade(P.skin, -.28); c.beginPath(); c.moveTo(-42, 100); c.quadraticCurveTo(0, 150, 42, 100); c.lineTo(42, 130); c.quadraticCurveTo(0, 170, -42, 130); c.closePath(); c.fill();
     const under = (L.top === 'hoodieP' || L.hoodie || L.over || L.cardigan) ? (L.hoodie || L.over || L.cardigan ? base : (L.collar || '#f2f2ef')) : null;
-    c.fillStyle = col; c.fill(body);
+    { const cg = c.createLinearGradient(0, 150, 0, 700); cg.addColorStop(0, shade(col, .12)); cg.addColorStop(.5, col); cg.addColorStop(1, shade(col, -.25)); c.fillStyle = cg; }
+    c.fill(body);
     c.save(); c.clip(body);
-    c.fillStyle = rgba(shade(col, -.35), .55); c.fillRect(-300, 160, 120, 600); // shadow side
-    c.fillStyle = rgba(shade(col, .3), .25); c.fillRect(200, 160, 100, 600);   // rim light
+    { const sg = c.createLinearGradient(-300, 0, -60, 0); sg.addColorStop(0, rgba(shade(col, -.45), .7)); sg.addColorStop(1, rgba(shade(col, -.45), 0)); c.fillStyle = sg; c.fillRect(-300, 160, 300, 600); } // shadow side
+    { const rg2 = c.createLinearGradient(300, 0, 150, 0); rg2.addColorStop(0, rgba(shade(col, .45), .35)); rg2.addColorStop(1, rgba(shade(col, .45), 0)); c.fillStyle = rg2; c.fillRect(150, 160, 150, 600); } // rim light
+    [[-160, 232], [165, 228]].forEach(([x, y], i) => { const hg = c.createRadialGradient(x, y, 4, x, y, 90); hg.addColorStop(0, rgba(shade(col, .35), i ? .3 : .12)); hg.addColorStop(1, rgba(shade(col, .35), 0)); c.fillStyle = hg; c.fillRect(x - 100, y - 100, 200, 200); });
+    // shoulder seams, stitched
+    c.setLineDash([7, 6]); c.strokeStyle = rgba(shade(col, .3), .35); c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-70, 176); c.quadraticCurveTo(-150, 210, -176, 330); c.moveTo(70, 176); c.quadraticCurveTo(150, 210, 176, 330); c.stroke(); c.setLineDash([]);
+    // knit/fleece texture
+    c.save(); c.globalAlpha = L.top === 'hoodieP' || L.top === 'oversized' ? .16 : .1; c.globalCompositeOperation = 'overlay'; c.fillStyle = grain(c); c.fillRect(-300, 140, 600, 600); c.restore();
     // folds
     c.strokeStyle = rgba(shade(col, -.45), .5); c.lineWidth = 3;
     [[-150, 260, -120, 420], [130, 250, 150, 420], [-60, 330, -40, 520], [70, 340, 60, 520]].forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo((a + d) / 2 + 14, (b + e) / 2, d, e); c.stroke(); });
@@ -254,8 +269,27 @@ const Cine = (() => {
     } else {
       c.strokeStyle = ink(base); c.lineWidth = 4; c.beginPath(); c.moveTo(-58, 160); c.quadraticCurveTo(0, 214, 58, 160); c.stroke();
       c.fillStyle = P.skin; c.beginPath(); c.moveTo(-56, 158); c.quadraticCurveTo(0, 208, 56, 158); c.closePath(); c.fill();
-      if (L.print) { c.fillStyle = rgba(L.print, .85); c.beginPath(); c.roundRect ? c.roundRect(-50, 290, 100, 80, 12) : c.rect(-50, 290, 100, 80); c.fill(); }
+      if (L.print) printGraphic(c, L.print, L.top === 'oversized' ? 340 : 320);
     }
+  }
+  // screen-printed tee graphic: a sun over the Sierra Madre, a rice-field arc, and a name — slightly worn
+  const PRINTS = {};
+  function printGraphic(c, col, y) {
+    let k = PRINTS[col];
+    if (!k) {
+      k = PRINTS[col] = document.createElement('canvas'); k.width = 160; k.height = 170; const x = k.getContext('2d');
+      x.translate(80, 74); x.strokeStyle = rgba(col, .92); x.fillStyle = rgba(col, .92); x.lineWidth = 4;
+      x.beginPath(); x.arc(0, -10, 44, Math.PI, 0); x.stroke();
+      x.beginPath(); x.arc(0, -10, 20, Math.PI, 0); x.fill();
+      for (let i = 0; i < 7; i++) { const a = Math.PI + (i + .5) / 7 * Math.PI; x.beginPath(); x.moveTo(Math.cos(a) * 26, -10 + Math.sin(a) * 26); x.lineTo(Math.cos(a) * 36, -10 + Math.sin(a) * 36); x.stroke(); }
+      x.beginPath(); x.moveTo(-56, -10); x.lineTo(-26, -34); x.lineTo(-8, -18); x.lineTo(14, -40); x.lineTo(56, -10); x.closePath(); x.fill();
+      for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-56, 2 + i * 9); x.quadraticCurveTo(0, -6 + i * 9, 56, 2 + i * 9); x.stroke(); }
+      x.font = '800 21px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('SAN ROQUE', 0, 58);
+      x.font = '600 11px system-ui, sans-serif'; x.fillText('NUEVA ECIJA', 0, 76);
+      // worn print: knock tiny holes out of it
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = .3; x.fillStyle = x.createPattern(A.noiseCanvas(), 'repeat'); x.fillRect(0, 0, 160, 170);
+    }
+    c.drawImage(k, -80, y - 74);
   }
   function collarPolo(c, col) {
     c.fillStyle = col || '#f6f6f2'; c.strokeStyle = '#8a8e96'; c.lineWidth = 3;
@@ -288,6 +322,13 @@ const Cine = (() => {
     // hair shadow on the forehead
     c.save(); c.translate(4, 14); c.fillStyle = rgba(shade(P.skin, -.4), .45); c.fill(hs.front); c.restore();
     c.fillStyle = rgba('#f08080', L.fem ? .16 : .08); c.beginPath(); c.ellipse(-54, 72, 24, 12, 0, 0, TAU); c.ellipse(54, 72, 24, 12, 0, 0, TAU); c.fill();
+    // painted skin: a soft key highlight on forehead + cheekbone, eye sockets, warm nose tip, cooler jaw, grain
+    { const hl = c.createRadialGradient(34, -6, 6, 34, -6, 110); hl.addColorStop(0, rgba(shade(P.skin, .28), .32)); hl.addColorStop(1, rgba(shade(P.skin, .28), 0)); c.fillStyle = hl; c.fillRect(-110, -120, 220, 270); }
+    c.fillStyle = rgba(shade(P.skin, -.3), .16); c.beginPath(); c.ellipse(-44, 16, 34, 16, 0, 0, TAU); c.ellipse(44, 16, 34, 16, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(214,104,96,.13)'; c.beginPath(); c.ellipse(5, 72, 12, 8, 0, 0, TAU); c.fill();
+    { const jg = c.createLinearGradient(0, 70, 0, 140); jg.addColorStop(0, rgba(shade(P.skin, -.3), 0)); jg.addColorStop(1, rgba(shade(P.skin, -.35), .35)); c.fillStyle = jg; c.fillRect(-110, 70, 220, 80); }
+    c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.ellipse(62, 50, 12, 6, -.4, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.ellipse(-60, 50, 10, 5, .4, 0, TAU); c.fill();
+    c.save(); c.globalAlpha = .07; c.globalCompositeOperation = 'overlay'; c.fillStyle = grain(c); c.fillRect(-110, -120, 220, 270); c.restore();
     c.restore();
     c.strokeStyle = ink(P.skin); c.lineWidth = 3.5; c.stroke(FACE);
     // nose, mouth
@@ -306,15 +347,27 @@ const Cine = (() => {
     // hair in front
     c.save(); c.lineJoin = 'round';
     c.strokeStyle = ink(hair); c.lineWidth = 7; c.stroke(hs.front); c.stroke(hs.side);
-    c.fillStyle = hair; c.fill(hs.front); c.fill(hs.side);
+    { const hg = c.createLinearGradient(0, S.top - 20, 0, 70); hg.addColorStop(0, shade(hair, .16)); hg.addColorStop(.45, hair); hg.addColorStop(1, shade(hair, -.35)); c.fillStyle = hg; }
+    c.fill(hs.front); c.fill(hs.side);
     c.save(); c.clip(hs.front);
-    c.fillStyle = shade(hair, -.2); c.fillRect(-160, -200, 70, 300);
+    { const sg = c.createLinearGradient(-160, 0, 40, 0); sg.addColorStop(0, rgba(shade(hair, -.5), .6)); sg.addColorStop(1, rgba(shade(hair, -.5), 0)); c.fillStyle = sg; c.fillRect(-160, -200, 200, 300); }
     if (S.buzz) { c.fillStyle = rgba(P.skin, S.buzz); c.fillRect(-120, -140, 240, 120); }
-    // angel ring + strand highlights
-    c.strokeStyle = rgba(hi, .38); c.lineWidth = 9; c.beginPath(); c.moveTo(-74, S.top + 50); c.quadraticCurveTo(-10, S.top + 22, 66, S.top + 44); c.stroke();
-    c.strokeStyle = rgba(hi, .3); c.lineWidth = 3; for (let i = 0; i < 9; i++) { const x = -80 + i * 20; c.beginPath(); c.moveTo(x, S.top + 26 + Math.abs(i - 4) * 4); c.quadraticCurveTo(x + 6, S.top + 44, x + 3, S.top + 66); c.stroke(); }
+    // sheen: short strokes that follow the curve of the skull, brightest toward the light
+    for (let i = 0; i < 15; i++) {
+      const u = -1 + i / 7, x = u * 82, y = S.top + 42 + u * u * 20, a = (1 - Math.abs(u) * .8) * (u > -.4 ? .5 : .22);
+      c.strokeStyle = rgba(hi, a); c.lineWidth = 5 - Math.abs(u) * 2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - 7 + u * 4, y - 10); c.quadraticCurveTo(x + 2, y + 2, x + u * 6, y + 16 + (i % 3) * 4); c.stroke();
+      if (i % 2) { c.strokeStyle = rgba('#ffffff', a * .45); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - 4, y - 6); c.quadraticCurveTo(x + 2, y + 2, x + u * 4, y + 10); c.stroke(); }
+    }
+    // fine strands
+    c.strokeStyle = rgba(hi, .1); c.lineWidth = 1.2;
+    for (let i = 0; i < 22; i++) { const x = -96 + i * 9; c.beginPath(); c.moveTo(x, S.top + 18 + Math.abs(i - 11) * 2.4); c.quadraticCurveTo(x + 5, S.top + 70, x + (i % 2 ? 8 : -4), S.top + 120); c.stroke(); }
+    c.save(); c.globalAlpha = .1; c.globalCompositeOperation = 'overlay'; c.fillStyle = grain(c); c.fillRect(-160, -220, 320, 320); c.restore();
     c.restore();
+    // rim light on the lit side of the hair
+    c.save(); c.clip(hs.front); { const rg3 = c.createLinearGradient(124, 0, 60, 0); rg3.addColorStop(0, rgba(shade(hi, .3), .4)); rg3.addColorStop(1, rgba(shade(hi, .3), 0)); c.fillStyle = rg3; c.fillRect(40, -260, 120, 320); } c.restore();
     c.strokeStyle = rgba(ink(hair), .8); c.lineWidth = 2.4; c.stroke(hs.lines);
+    c.save(); c.translate(1.5, 1.5); c.strokeStyle = rgba(hi, .25); c.lineWidth = 1.2; c.stroke(hs.lines); c.restore();
     if (S.part) { c.strokeStyle = shade(hair, -.5); c.lineWidth = 3; c.beginPath(); c.moveTo(S.part, -118); c.quadraticCurveTo(S.part + 6, -100, S.part + 2, -84); c.stroke(); }
     c.restore();
     // anime convention: the eyes and brows read through the fringe
@@ -421,6 +474,10 @@ const Cine = (() => {
     l.rotate((E.tilt || 0) * .8 + (o.tilt || 0) + Math.sin(t * .7) * .006);
     bust(l, L, E, P, t);
     l.setTransform(1, 0, 0, 1, 0, 0);
+    // ground the bust in the frame: the lower body falls off into shadow
+    l.globalCompositeOperation = 'source-atop';
+    { const fg = l.createLinearGradient(0, sy + 380 * scale, 0, 900); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.35)'); l.fillStyle = fg; l.fillRect(0, 0, 1600, 900); }
+    l.globalCompositeOperation = 'source-over';
     // light: a soft key from one side + optional colour (phone glow, window blue, sunset)
     l.globalCompositeOperation = 'source-atop';
     const li = o.light;
