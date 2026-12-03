@@ -143,9 +143,9 @@ const Chars = (() => {
     opt = opt || {}; const r = U.rng(seed * 9973 + 17), pick = a => a[Math.floor(r() * a.length)];
     const girl = opt.girl != null ? opt.girl : r() < .5;
     const L = {
-      skin: pick(['#c98f60', '#b07a4e', '#d8a77c', '#a86f47', '#e0b48c', '#c48857', '#9c6640']), hair: r() < .15 ? '#3b2a20' : '#171210',
-      hairS: girl ? pick(['long', 'pony', 'bob', 'longTied']) : pick(['crew', 'migs', 'sidepart', 'crop', 'crew', 'buzz']),
-      w: (girl ? .86 : .95) + r() * .2, h: (girl ? .88 : .93) + r() * .15, legs: .95 + r() * .1, fem: girl,
+      skin: pick(['#c98f60', '#b07a4e', '#d8a77c', '#a86f47', '#e0b48c', '#c48857', '#9c6640']), hair: pick(['#171210', '#171210', '#211611', '#2e1d14', '#3b2a20', '#4e3322', '#5e3c26']),
+      hairS: girl ? pick(['long', 'pony', 'bob', 'longTied', 'bun', 'bob', 'curly']) : pick(['crew', 'migs', 'sidepart', 'crop', 'buzz', 'migsLong', 'crew']),
+      w: (girl ? .82 : .88) + r() * .34, h: (girl ? .84 : .9) + r() * .2, legs: .93 + r() * .14, head: .95 + r() * .13, fem: girl,
       jaw: pick(girl ? ['soft', 'heart', 'round', 'long'] : ['v', 'square', 'round', 'long']),
       eyeS: pick(girl ? ['big', 'cat', 'soft', 'round'] : ['round', 'sharp', 'sleepy', 'narrow']),
       brow: pick(girl ? ['soft', 'thin', 'angled'] : ['straight', 'thick', 'thin', 'bushy']), bw: girl ? 2.4 + r() : 3 + r() * 1.8,
@@ -168,7 +168,9 @@ const Chars = (() => {
     if (opt.shield) L.shield = true;
     if (girl && r() < .5) L.clip = pick(['#ff9fb2', '#ffd24d', '#9fd7ff']);
     if (girl && L.hairS === 'pony') L.scrunchie = pick(['#ffcc33', '#ff7aa8', '#7ac8ff']);
-    if (!girl && r() < .15) L.glasses = true;
+    if (r() < .18) L.glasses = true;
+    if (L.w > 1.12 && r() < .6) { L.belly = .6 + r() * .8; L.cheeks = true; }
+    if (r() < .3) L.hairHi = shade(L.hair, .3 + r() * .25);
     if (!girl && r() < .3) L.untuck = true;
     return L;
   }

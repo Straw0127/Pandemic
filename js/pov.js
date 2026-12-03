@@ -130,6 +130,26 @@ const Pov = (() => {
     c.beginPath(); c.moveTo(-len * .55, -w * .38); c.quadraticCurveTo(-len * .6, 2, -len * .55, w * .4); c.strokeStyle = 'rgba(90,50,30,0.32)'; c.lineWidth = 1.3; c.stroke(); // knuckle crease
     c.restore();
   }
+  // the four fingertips curling round the left edge from behind, drawn as ONE soft silhouette
+  // (ink stroked under the fill, like the hair) so they read as a hand, not separate pieces
+  function fingers(c) {
+    const F = [[452, -.16, 40, 58], [510, -.05, 46, 58], [567, .06, 42, 55], [619, .17, 32, 47]];
+    const P = new Path2D(), lows = [];
+    F.forEach(([y, a, len, w]) => {
+      const ca = Math.cos(a), sa = Math.sin(a), T = (u, v) => [6 + u * ca - v * sa, y + u * sa + v * ca], r = w / 2, rt = w * .43;
+      const p0 = T(-len - 30, -r), p1 = T(-6, -r * .96), p2 = T(len * .02 + 2 - rt, -rt), tip = T(4 + rt * .3, 0), q2 = T(2 - rt, rt), q1 = T(-6, r * .98), q0 = T(-len - 30, r);
+      P.moveTo(...p0); P.lineTo(...p1); P.quadraticCurveTo(...T(4, -r * .9), ...p2); P.quadraticCurveTo(...T(6 + rt * .4, -rt * .6), ...tip); P.quadraticCurveTo(...T(6 + rt * .4, rt * .6), ...q2); P.quadraticCurveTo(...T(4, r * .95), ...q1); P.lineTo(...q0); P.closePath();
+      lows.push([T(-len, r * .92), T(-10, r * .9), T(0, rt * .9)]);
+    });
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.save(); c.translate(3, 6); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill(P); c.restore();
+    c.strokeStyle = '#5a321e'; c.lineWidth = 4.4; c.stroke(P);
+    const g = c.createLinearGradient(-40, 0, 14, 0); g.addColorStop(0, A.shade(SKIN, -.26)); g.addColorStop(1, A.shade(SKIN, -.04)); c.fillStyle = g; c.fill(P);
+    c.save(); c.clip(P); lows.forEach(([a, b, d]) => { c.strokeStyle = 'rgba(70,35,20,.28)'; c.lineWidth = 7; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d); c.stroke(); }); c.restore();
+    c.strokeStyle = 'rgba(90,50,30,.8)'; c.lineWidth = 1.8; lows.slice(0, 3).forEach(([a, b, d]) => { c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d); c.stroke(); });
+    F.forEach(([y, a]) => { c.save(); c.translate(6 + Math.cos(a) * -4, y + Math.sin(a) * -4); c.rotate(a); c.beginPath(); c.ellipse(-6, -1, 10, 14, 0, 0, TAU); c.fillStyle = 'rgba(255,226,212,.55)'; c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(-7, -6, 3.6, 2.4, 0, 0, TAU); c.fill(); c.restore(); });
+    c.restore();
+  }
   function thumb(c) {
     const tx = TH.x, ty = TH.y, bx = BASE[0], by = BASE[1];
     const dx = tx - bx, dy = ty - by, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;
@@ -154,7 +174,7 @@ const Pov = (() => {
       c.beginPath(); c.moveTo(250, 960); c.quadraticCurveTo(330, 700, 420, 600); c.quadraticCurveTo(470, 640, 460, 760); c.quadraticCurveTo(470, 880, 520, 960); c.closePath(); skinFill(c, 250, 900, 480, 640, true); ink(c);
       c.restore();
       // fingertips round the left edge: index highest and longest, little finger short and low
-      [[470, -.16, 34, 33], [534, -.06, 38, 32], [598, .04, 36, 30], [656, .14, 28, 26]].forEach(([y, a, len, w], i) => finger(c, y, a, len, w, i));
+      fingers(c);
       thumb(c);
     } else {
       c.translate(140, 60); // landscape phone 0..1180 x 0..600
