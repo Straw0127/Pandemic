@@ -83,17 +83,20 @@ const Intro = (() => {
 
 /* ---------------- main menu ---------------- */
 const Menu = (() => {
-  let sel = 0, items = [];
+  let sel = 0, items = [], readyAt = 0;
+  // keys/clicks meant for the opening narration must not fall through and start a game
+  const ready = () => performance.now() >= readyAt;
   function setStage() {
     E.setScene('house', { time: 'night', state: {} });
     Object.assign(G.cam, { cx: 1150, cy: 470, z: 1.3 });
-    E.place('migs', 'migs20', 1250, { pose: 'phoneSit', seat: 150, facing: -1, expr: 'tired' });
+    E.place('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     E.grade('night', 0); E.fadeNow(1, '#000');
     Sound.music('menu', 2.5); Sound.amb(['fan', 'crickets'], 2);
     E.fade(0, 2400).catch(() => { });
   }
   function show(first) {
     G.mode = 'menu'; G.paused = false; E.updateHud();
+    readyAt = performance.now() + (first ? 1600 : 700);
     setStage();
     render();
   }
@@ -118,7 +121,7 @@ const Menu = (() => {
       const i = +b.dataset.i;
       b.onmouseenter = () => { if (items[i].dis) return; sel = i; mark(); Sound.sfx('hover'); };
       b.onmousedown = e => e.stopPropagation();
-      b.onclick = e => { e.stopPropagation(); if (!items[i].dis) activate(i); };
+      b.onclick = e => { e.stopPropagation(); if (!items[i].dis && ready()) activate(i); };
     });
     mark();
   }
@@ -170,6 +173,7 @@ const Menu = (() => {
   }
   function key(e) {
     if (!U.$('menu').classList.contains('on')) return;
+    if (!ready()) { e.preventDefault(); return; }
     const n = items.length;
     const step = d => { let j = sel; for (let k = 0; k < n; k++) { j = (j + d + n) % n; if (!items[j].dis) break; } sel = j; mark(); Sound.sfx('hover'); };
     if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { step(1); e.preventDefault(); }
@@ -264,6 +268,7 @@ const Credits = (() => {
 
 /* ---------------- start ---------------- */
 window.addEventListener('load', () => {
+  if (typeof Props !== 'undefined') Props.load(); // reusable sprite files from assets/ (falls back to the drawn versions)
   E.init();
   Boot.show();
   // first interaction anywhere unlocks audio

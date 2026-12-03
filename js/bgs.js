@@ -185,7 +185,7 @@ const BG = (() => {
         if (time === 'night' || time === 'xmas') {
           const L = { dark: time === 'xmas' ? 'rgba(6,8,18,0.86)' : 'rgba(4,6,14,0.9)', holes: [], glows: [] };
           L.holes.push({ x: 450, y: 330, r: 260, a: .55 });
-          for (const a of actors) if (a.phoneOn && a.handX != null) { L.holes.push({ x: a.handX, y: a.handY - 30, r: 380, a: 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 260, col: '120,170,255', a: .32 }); }
+          for (const a of actors) if (a.phoneLit && a.handX != null) { L.holes.push({ x: a.handX, y: a.handY - 30, r: 380, a: 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 260, col: '120,170,255', a: .32 }); }
           if (time === 'xmas') { L.holes.push({ x: 450, y: 300, r: 340, a: .7 }); L.glows.push({ x: 450, y: 300, r: 380, col: '255,90,70', a: .22 }); }
           if (S.phoneOnBed) { L.holes.push({ x: S.phoneOnBed[0], y: S.phoneOnBed[1], r: 200, a: .8 }); L.glows.push({ x: S.phoneOnBed[0], y: S.phoneOnBed[1], r: 140, col: '140,180,255', a: .35 }); }
           return L;
@@ -482,6 +482,8 @@ const BG = (() => {
   }
   function food(c, k, x, y, t) {
     ell(c, x, y + 8, 40, 10, '#e9e6de'); ell(c, x, y + 4, 36, 8, '#f9f7f2');
+    const P = { pancit: ['pancit_bilao', 1], siopao: ['siopao', 1], turon: ['turon', 1.2], drink: ['juice_zesta', 1.1] }[k];
+    if (P && typeof Props !== 'undefined') { if (k === 'siopao') Props.draw(c, 'siopao', x - 14, y + 6, P[1]); Props.draw(c, P[0], x + (k === 'siopao' ? 14 : 0), y + 6, P[1]); return; }
     if (k === 'pancit') { for (let i = 0; i < 8; i++) { c.strokeStyle = i % 2 ? '#d6a24a' : '#c48a35'; c.lineWidth = 3; c.beginPath(); c.arc(x - 14 + i * 4, y - 2, 10, Math.PI, 0); c.stroke(); } ell(c, x - 8, y - 6, 4, 3, '#3a8a3a'); ell(c, x + 10, y - 4, 5, 3, '#e67e22'); }
     if (k === 'halo') { poly(c, [x - 20, y - 50, x + 20, y - 50, x + 14, y + 4, x - 14, y + 4], 'rgba(230,240,245,0.75)'); rect(c, x - 16, y - 18, 32, 20, '#c88ad8'); rect(c, x - 17, y - 30, 34, 12, '#f2efe4'); ell(c, x, y - 52, 20, 12, '#f4f1ea'); ell(c, x - 4, y - 60, 9, 7, '#9b59b6'); ell(c, x + 8, y - 58, 7, 5, '#f1c40f'); line(c, x + 12, y - 70, x + 20, y - 40, 3, '#e74c3c'); }
     if (k === 'siopao') { ell(c, x - 12, y - 8, 16, 13, '#fbf6ea'); ell(c, x + 12, y - 8, 16, 13, '#fbf6ea'); ell(c, x - 12, y - 16, 4, 2, '#e5d9c0'); }

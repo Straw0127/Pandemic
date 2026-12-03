@@ -169,6 +169,22 @@ const E = (() => {
     if (!actC || actC.width !== vw || actC.height !== vh) { actC = document.createElement('canvas'); actC.width = vw; actC.height = vh; }
     return actC;
   }
+  function depthList(sc, actors, t) {
+    const items = [];
+    for (const a of actors) if (!a.hidden) items.push({ z: a.z || 0, y: a.y, a });
+    if (sc.sprites) for (const sp of sc.sprites(t)) items.push({ z: sp.z || 0, y: sp.y, sp });
+    if (sc.occl) for (const o of sc.occl) items.push({ z: o.z || 0, y: o.y, o });
+    return items.sort((p, q) => p.z - q.z || p.y - q.y);
+  }
+  function occPath(c, o) { c.beginPath(); const p = o.poly; c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); }
+  function drawItem(c, it, t, stat, layer) {
+    if (it.a) Chars.draw(c, it.a, t);
+    else if (it.sp) it.sp.draw(c, t);
+    else if (it.o) {
+      if (layer) { c.save(); c.globalCompositeOperation = 'destination-out'; occPath(c, it.o); c.fillStyle = '#000'; c.fill(); c.restore(); }
+      else { c.save(); occPath(c, it.o); c.clip(); c.drawImage(stat, 0, 0); c.restore(); }
+    }
+  }
   function drawWorld(c, sc, stat, actors, cam, t, vw, vh, lc, lx) {
     clampCam(cam, sc);
     const k = vw / 1600, z = cam.z * k;
@@ -180,16 +196,18 @@ const E = (() => {
     if (sc.back) sc.back(c, t, cam);
     c.drawImage(stat, 0, 0);
     sc.anim(c, t);
-    const list = actors.slice().sort((a, b) => (a.z || 0) - (b.z || 0) || a.y - b.y);
+    // depth: characters, moving props (vehicles) and occluders cut from the plate are sorted together
+    // by layer (z) then by ground line (y). An occluder hides everything sorted before it.
+    const list = depthList(sc, actors, t);
     const AL = L && L.actor;
-    if (!AL) { for (const a of list) if (!a.hidden) Chars.draw(c, a, t); }
+    if (!AL) { for (const it of list) drawItem(c, it, t, stat, false); }
     else {
       // characters get their own light: drawn on a layer, shaded there, then composited
       c.restore();
       const ac = actorLayer(vw, vh), ax = ac.getContext('2d');
       ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalCompositeOperation = 'source-over'; ax.clearRect(0, 0, vw, vh);
       ax.translate(vw / 2, vh / 2); ax.scale(z, z); ax.translate(-cam.cx, -cam.cy);
-      for (const a of list) if (!a.hidden) Chars.draw(ax, a, t);
+      for (const it of list) drawItem(ax, it, t, stat, true);
       ax.setTransform(1, 0, 0, 1, 0, 0);
       if (AL.dark) {
         lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height); lx.fillStyle = AL.dark; lx.fillRect(0, 0, vw, vh);
@@ -359,9 +377,12 @@ const E = (() => {
     tx.textContent = LANG.cur === 'fil' ? fil : en; tx.style.fontSize = o.size ? o.size + 'px' : '';
     void tx.offsetWidth; tx.classList.add('on');
     G.history.push({ n: '', t: tx.textContent, th: true });
-    await wait(1300); chk(r);
-    hint.textContent = L(STR.narrHint); const ht = setTimeout(() => hint.classList.add('on'), 2600);
+    // the line can be advanced as soon as it starts to appear; a click that lands while it is
+    // still fading in is kept (not swallowed) and honoured once it has been readable for a moment
+    hint.textContent = L(STR.narrHint); const ht = setTimeout(() => hint.classList.add('on'), 3900);
+    const t0 = performance.now();
     await waitAdvance(tx.textContent.length * (o.autoMul || 1), null); chk(r);
+    const shown = performance.now() - t0; if (shown < 1100) { await wait(1100 - shown); chk(r); }
     clearTimeout(ht); hint.classList.remove('on'); tx.classList.remove('on');
   }
   async function narrEnd() { const r = G.run; await wait(900); chk(r); $('narration').classList.remove('on'); await wait(1000); chk(r); }
@@ -382,7 +403,7 @@ const E = (() => {
         e.addEventListener('mouseenter', () => { st.sel = i; upd(); Sound.sfx('hover'); });
         e.addEventListener('mousedown', ev => { ev.stopPropagation(); if (performance.now() - st.born < 350) return; pick(i); });
       });
-      function pick(i) { if (G.choice !== st) return; G.choice = null; Sound.sfx('pop'); res(i); }
+      function pick(i) { if (G.choice !== st) return; G.choice = null; G.lastAdv = performance.now() + 250; Sound.sfx('pop'); res(i); }
       st.pick = pick; G.choice = st;
     });
     box.classList.remove('on'); chk(r);
@@ -474,13 +495,14 @@ const E = (() => {
     if (e.key === 'Escape') { e.preventDefault(); if (G.mode === 'game') { if (Race && Race.active) Race.pause(true); Pause.open(); } return; }
     if (G.paused) return;
     if (e.key === 'Control') { G.ctrlSkip = true; return; }
-    if (Phone && Phone.key(e)) { e.preventDefault(); return; }
     if (Race && Race.active) { Race.key(e, true); return; }
+    if (Phone && Phone.key(e)) { e.preventDefault(); return; }
     if (G.choice) {
       const c = G.choice;
-      if (['ArrowUp', 'w', 'W'].includes(e.key)) { c.sel = (c.sel + c.els.length - 1) % c.els.length; c.upd(); Sound.sfx('hover'); e.preventDefault(); }
-      else if (['ArrowDown', 's', 'S'].includes(e.key)) { c.sel = (c.sel + 1) % c.els.length; c.upd(); Sound.sfx('hover'); e.preventDefault(); }
-      else if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); if (performance.now() - c.born > 350) c.pick(c.sel); }
+      if (['ArrowUp', 'ArrowLeft', 'w', 'W'].includes(e.key)) { c.sel = (c.sel + c.els.length - 1) % c.els.length; c.upd(); Sound.sfx('hover'); e.preventDefault(); }
+      else if (['ArrowDown', 'ArrowRight', 's', 'S'].includes(e.key)) { c.sel = (c.sel + 1) % c.els.length; c.upd(); Sound.sfx('hover'); e.preventDefault(); }
+      else if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); if (performance.now() - c.born > 350) c.pick(c.sel); }
+      else if (e.key === ' ') e.preventDefault(); // Space never picks a choice
       else if (/^[1-9]$/.test(e.key) && +e.key <= c.els.length) { c.sel = +e.key - 1; c.upd(); if (performance.now() - c.born > 350) c.pick(c.sel); }
       return;
     }

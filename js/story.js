@@ -95,7 +95,7 @@ STORY.push({
     const { say, think, wait, scene, put, act, cam, ex, music, amb, shot, vid } = SX;
     await SX.chapter(["CHAPTER 1", 'CHAPTER 1'], ['SCROLL', 'SCROLL']);
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
-    put('migs', 'migs20', 1250, { pose: 'phoneSit', seat: 150, facing: -1, expr: 'tired' });
+    put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     E.grade('night', 0); amb(['fan', 'crickets'], 2); music(null, 1);
     await E.fade(0, 2600);
     E.loc(['Brgy. San Roque, Maligaya', 'Brgy. San Roque, Maligaya'], ['Setyembre 15, 2020 · 11:47 PM', 'September 15, 2020 · 11:47 PM']);
@@ -114,7 +114,7 @@ STORY.push({
     const posts = [
       { who: 'page', name: 'Balitang Bayan', time: ['1 oras', '1 hr'], text: ["DOH: 3,962 new COVID-19 cases ngayong araw. Total sa buong bansa, lagpas 269,000 na.", "DOH: 3,962 new COVID-19 cases today. Over 269,000 total in the country now."], likes: 812, thought: ["Numbers na lang sila ngayon. Parang score.", "They're just numbers now. Like a score."] },
       { who: 'brgy', name: 'Brgy. San Roque · Opisyal', time: ['3 oras', '3 hrs'], text: ["📢 PAALALA: Curfew 8:00 PM – 5:00 AM.\nBawal lumabas ang 21 pababa at 60 pataas, unless may Quarantine Pass at importanteng lakad.\nSalamat po! #StaySafeSanRoque", "📢 REMINDER: Curfew 8:00 PM – 5:00 AM.\nIf you're 21 and under or 60 and up, stay home unless you have a Quarantine Pass and a real reason to go out.\nThanks, everyone! #StaySafeSanRoque"], likes: 203, thought: ['Grounded ang buong bayan. Pati ako.', 'The whole town is grounded. Me included.'] },
-      { who: 'meme', name: 'Memes Araw-Araw', time: ['5 oras', '5 hrs'], text: ["Ako nung Day 1 ng quarantine: \"New me na 'to 💪\"\nAko sa Day 184:", "Me on quarantine Day 1: \"New me, let's go 💪\"\nMe on Day 184:"], img: shot('house', { time: 'night', state: {} }, [{ look: 'migs20', x: 1250, pose: 'phoneSit', seat: 150, facing: -1, expr: 'tired' }], { cx: 1180, cy: 560, z: 1.9 }), likes: '24K', thought: ['…Personal attack ba \'to?', '…Is this a personal attack?'] },
+      { who: 'meme', name: 'Memes Araw-Araw', time: ['5 oras', '5 hrs'], text: ["Ako nung Day 1 ng quarantine: \"New me na 'to 💪\"\nAko sa Day 184:", "Me on quarantine Day 1: \"New me, let's go 💪\"\nMe on Day 184:"], img: shot('house', { time: 'night', state: {} }, [{ look: 'migs20', x: 1250, pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' }], { cx: 1250, cy: 560, z: 1.9 }), likes: '24K', thought: ['…Personal attack ba \'to?', '…Is this a personal attack?'] },
       { who: 'trixie', time: ['6 oras', '6 hrs'], text: ["Please pray for my Lola 🙏 Naka-admit siya ngayon. Bawal kami dumalaw. Lola, laban lang po.", "Please pray for my Lola 🙏 She's been admitted. We're not allowed to visit. Keep fighting, Lola."], likes: 96, comments: [{ who: 'bea', text: ['Praying, Trix ❤️', 'Praying, Trix ❤️'] }, { who: 'lance', text: ['Kapit lang, Trixie. 🙏', 'Hang in there, Trixie. 🙏'] }], thought: ["Trixie… Di ko alam sasabihin ko. Kaya wala na lang akong sinabi.", "Trixie… I didn't know what to say. So I said nothing."] },
       { who: 'bea', tag: 'mem', time: ['Setyembre 15, 2018', 'September 15, 2018'], text: ["First practice para sa Foundation Day! Sana di kami mapahiya 😅💃", "First practice for Foundation Day! Hope we don't embarrass ourselves 😅💃"], likes: 41,
         video: vid('court', {}, () => [
@@ -154,19 +154,19 @@ STORY.push({
     G.flags.race = res;
     await Phone.close();
     music('reflect', 3);
-    ex('migs', 'softsad', 'phoneSit');
+    ex('migs', 'softsad', 'liePhone');
     if (res.win) await think("Panalo. Against sa ghost data ni Caloy nung 2018.", "Won. Against Caloy's ghost data from 2018.");
     else await think("Talo. Kahit ghost data lang ni Caloy nung 2018, di ko pa rin matalo.", "Lost. Can't even beat Caloy's ghost data from 2018.");
     await think("Dati, sabay namin 'tong nilalaro sa likod ng classroom. Siya sa left, ako sa right. Isang phone, dalawang thumb.", 'We used to play this together at the back of the classroom. Him on the left, me on the right. One phone, two thumbs.');
     await think("Ngayon, may sarili na 'kong phone. Pero wala na 'kong kalaro.", "Now I have my own phone. But no one to play with.");
     await cam({ cx: 1180, z: 1.45, cy: 520 }, 3000);
-    ex('migs', 'closed');
+    ex('migs', 'closed', 'lie');
     await think("Ano kaya ginagawa nila ngayon?", 'I wonder what they\'re all doing right now.');
     await think('Naaalala pa kaya nila…', 'Do they still remember…');
     Sound.sfx('notif');
     Phone.open({ time: '12:00' });
     Phone.lockScreen({ date: ['Miyerkules, Setyembre 16', 'Wednesday, September 16'], notes: [[["KABARKADA · MEMORIES", 'KABARKADA · MEMORIES'], ["May memory ka from 2 years ago. Tingnan ang \"First Day\" 🌼", 'You have a memory from 2 years ago. See "First Day" 🌼']]] });
-    ex('migs', 'surprised');
+    ex('migs', 'surprised', 'phoneSit');
     await wait(2200);
     await think("…First day.", '…The first day.');
     await Phone.close();
@@ -306,11 +306,11 @@ STORY.push({
     await wait(600);
     /* ---- wake up in 2020 ---- */
     scene('house', { time: 'day', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
-    put('migs', 'migs20', 1250, { pose: 'sitTired', seat: 150, facing: -1, expr: 'closed' });
+    put('migs', 'migs20', 1250, { pose: 'lie', seat: 150, facing: -1, expr: 'closed' });
     amb(['fan', 'birds'], 1);
     await E.fade(0, 2600, '#fff');
     await say('mama', '', "MIGS! Tanghali na! Gising na, 'nak!", 'MIGS! It\'s almost noon! Wake up, anak!', { name: ['Mama (mula sa kusina)', 'Mom (from the kitchen)'] });
-    ex('migs', 'tired');
+    ex('migs', 'tired', 'sitTired');
     await think("…2020 na nga pala ulit.", '…Right. It\'s 2020 again.');
     await think("Panaginip lang. O memory. Di ko na alam pinagkaiba.", "Just a dream. Or a memory. I can't tell the difference anymore.");
   },
@@ -449,7 +449,7 @@ STORY.push({
         { x: st.counter - 60, y: 560, w: 160, h: 360, label: ['Counter', 'Counter'], goal: () => B.a && B.b && B.c, async act() {
           if (!(B.a && B.b && B.c)) { await think("Kulang pa 'yung nasa list ni Mama.", "I don't have everything on Mom's list yet."); return; }
           look('migs', 'cashier');
-          await say('cashier', 'smile', 'Hi po! Sa likod lang po ng plastic barrier. Cash o GCash po?', "Hi! Please stay behind the plastic barrier. Cash or e-wallet?");
+          await say('cashier', 'smile', 'Hi po! Sa likod lang po ng plastic barrier. Cash o ECASH po?', "Hi! Please stay behind the plastic barrier. Cash or ECASH?");
           await say('migs', 'neutral', 'Cash po.', 'Cash, please.');
           Sound.sfx('beep'); await wait(300); Sound.sfx('beep'); await wait(300); Sound.sfx('cash');
           await say('cashier', 'smile', "Ingat po. Balik po kayo.", 'Take care. Come again.');

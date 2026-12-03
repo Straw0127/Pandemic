@@ -68,30 +68,34 @@ const Assets = (() => {
   }
   function beam(c, pts, a, col) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(${col || '255,236,190'},${a})`; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); c.restore(); }
   function motes(c, x, y, w, h, t, n, col) { for (let i = 0; i < n; i++) { const px = x + ((i * 97.3 + Math.sin(t * .3 + i) * 30 + t * 6) % w + w) % w, py = y + ((i * 61.7 + t * (4 + i % 5)) % h); ell(c, px, py, 1.6, 1.6, `rgba(${col || '255,240,210'},${.2 + .2 * Math.sin(t * 2 + i)})`); } }
-  function phoneLights(actors, L) { for (const a of actors) if (a.phoneOn && a.handX != null) { L.holes.push({ x: a.handX, y: a.handY - 30, r: 300, a: 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 200, col: '130,175,255', a: .35 }); } }
+  function phoneLights(actors, L) { for (const a of actors) if (a.phoneLit && a.handX != null) { L.holes.push({ x: a.handX, y: a.handY - 30, r: 300, a: 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 200, col: '130,175,255', a: .35 }); } }
 
-  /* vehicles passing in front (Maharlika highway / barangay road) */
-  function jeepney(c, x, y, s, dir, t, col) {
-    c.save(); c.translate(x, y); c.scale(s * dir, s);
-    const bob = Math.sin(t * 9) * 1.5;
-    c.translate(0, bob);
-    fillRR(c, -190, -150, 380, 110, 14, col || '#d9dde0'); rect(c, -190, -60, 380, 24, '#9aa3aa');
-    fillRR(c, -200, -168, 400, 24, 8, '#c7302a'); text(c, 'MALIGAYA — CABANATUAN', 0, -150, 13, '#fff', { weight: 800 });
-    for (let i = 0; i < 6; i++) fillRR(c, -170 + i * 52, -136, 42, 40, 4, 'rgba(30,40,55,0.85)');
-    fillRR(c, 150, -136, 40, 60, 6, 'rgba(40,55,70,0.8)');
-    fillRR(c, 190, -110, 50, 70, 10, col ? A.shade(col, -.1) : '#bfc4c8'); rect(c, 236, -100, 10, 30, '#f5e6a8');
-    for (const wx of [-120, 140]) { ell(c, wx, -32, 30, 30, '#151515'); ell(c, wx, -32, 12, 12, '#999'); }
-    rect(c, -200, -40, 40, 8, '#bbb'); for (let i = 0; i < 4; i++) line(c, 200 + i * 6, -170, 206 + i * 6, -200, 2, '#ccc');
-    c.restore();
-  }
-  function traffic(c, t, W, y, opts) {
+  /* vehicles passing on the road in front (Maharlika highway / barangay road).
+     They are depth-sorted sprites: closer lanes are lower on screen and a little larger,
+     so they pass in front of anyone standing on the sidewalk. One vehicle at a time per lane. */
+  function trafficSprites(W, floor, opts) {
     opts = opts || {};
-    const lanes = [{ dir: 1, y: y, s: .9, cyc: 13, off: 0 }, { dir: -1, y: y + 18, s: .95, cyc: 17, off: 6 }];
-    lanes.forEach((l, i) => {
-      const k = ((t + l.off) % l.cyc) / l.cyc, x = l.dir > 0 ? -500 + k * (W + 1000) : W + 500 - k * (W + 1000);
-      if (opts.jeep && i === 0) jeepney(c, x, l.y, .95, l.dir, t, ['#dfe3e6', '#e8c24a', '#7fb3d5'][Math.floor(t / l.cyc) % 3]);
-      else A.tricycle(c, x, l.y, l.s, ['#2f5f9a', '#b8332f', '#2f8a5a', '#222'][Math.floor((t + l.off) / l.cyc) % 4], t, l.dir, { mask: !!opts.mask, label: 'MTODA ' + (7 + i * 5) });
-    });
+    const lanes = [
+      { dir: -1, y: floor + (opts.near ? opts.near[0] : 62), period: 23, off: 9, speed: 1050 },
+      { dir: 1, y: floor + (opts.near ? opts.near[1] : 118), period: 31, off: 0, speed: 1250 },
+    ];
+    const scaleAt = y => 1 + (y - floor) / 700;
+    return t => {
+      const out = [];
+      lanes.forEach((l, li) => {
+        const tt = t + l.off, n = Math.floor(tt / l.period), ph = tt - n * l.period;
+        const len = W + 2200, dur = len / l.speed;
+        if (ph > dur) return;
+        const d = ph * l.speed, x = l.dir > 0 ? -1100 + d : W + 1100 - d, s = scaleAt(l.y);
+        const pick = (n * 7 + li * 3) % 5, jeep = opts.jeep && li === 1 && pick < 2;
+        const v = (n + li) % 4;
+        out.push({ y: l.y, draw: (c, t2) => {
+          if (jeep) Props.jeepney(c, x, l.y, s, l.dir, t2, { v: n % 3, dist: d });
+          else Props.tricycle(c, x, l.y, s, l.dir, t2, { v, dist: d, driver: opts.mask ? 'tricyDriverMask' : 'tricyDriver', passenger: pick === 3 ? (opts.mask ? 'npcMaskW' : 'npcW') : null });
+        } });
+      });
+      return out;
+    };
   }
 
   /* --------------------------------------------------------------- HOUSE */
@@ -148,24 +152,63 @@ const Assets = (() => {
       birds(c, t, b.w, 4, 120);
       A.banner(c, 1250, 260, 520, 40, 'STAY HOME · STAY SAFE · BRGY. SAN ROQUE', '#f6f2e6', '#1d3f8a', t);
     };
-    b.fg = (c, t) => traffic(c, t, b.w, 880, { mask: true });
+    b.fg = () => { };
+    b.sprites = trafficSprites(b.w, b.floor, { mask: true });
     b.lights = () => ({ glows: [], actor: { tint: 'rgba(90,100,115,0.06)', rim: { from: 'left', col: '255,240,215', a: .1 } } });
     b.spots = { store: 715, caloy: 1090, court: 1650, tanod: 2690, home: 120 };
     return b;
   };
 
   /* --------------------------------------------------------------- STORE */
+  // Palagi Mart's shelves, fridges and counter, stocked with individual product assets
+  const SHELF_ROWS = {
+    A: { x0: 618, x1: 952, rows: [506, 587, 667, 748], stock: [
+      ['snack_hexa', 'snack_grano', 'snack_kurba', 'snack_chipsi', 'snack_hexa', 'snack_maismais'],
+      ['snack_bawangers', 'snack_hipon', 'snack_tsitsaron', 'snack_grano', 'snack_hexa', 'snack_kurba'],
+      ['noodles_kainna', 'noodles_kainna', 'sardines_isla', 'sardines_isla', 'corned_tamis', 'noodles_kainna'],
+      ['biscuit_langit', 'biscuit_pino', 'biscuit_kremosa', 'biscuit_tsokobar', 'biscuit_moka']] },
+    B: { x0: 1035, x1: 1357, rows: [506, 587, 667, 748], stock: [
+      ['alcohol_70', 'alcohol_70', 'alcohol_70', 'water_malinaw', 'water_malinaw', 'alcohol_70'],
+      ['soap_bango', 'toothpaste_ngiti', 'soap_bango', 'toothpaste_ngiti'],
+      ['milk_gatas', 'juice_zesta', 'milk_tsoko', 'juice_zesta', 'milk_tsoko', 'milk_gatas'],
+      ['malta_choco', 'corned_tamis', 'malta_choco', 'sardines_isla', 'corned_tamis', 'malta_choco']] },
+    W: { x0: 1764, x1: 2052, rows: [351, 414, 481], k: .78, stock: [
+      ['biscuit_langit', 'biscuit_kremosa', 'biscuit_pino', 'biscuit_tsokobar'],
+      ['noodles_kainna', 'sardines_isla', 'noodles_kainna', 'corned_tamis'],
+      ['snack_hexa', 'snack_chipsi', 'snack_bawangers', 'snack_grano']] },
+  };
+  function stockRow(c, x0, x1, y, list, k) {
+    let x = x0, i = 0;
+    while (x < x1 - 8) {
+      const n = list[i++ % list.length], R = Props.REG[n]; if (!R) break;
+      const w = R.w * k; if (x + w > x1 + 4) break;
+      Props.draw(c, n, x + R.ox * k, y, k); x += w - 2 * k;
+    }
+  }
+  function storeDressing(c, t) {
+    for (const key in SHELF_ROWS) { const S = SHELF_ROWS[key]; S.rows.forEach((y, r) => stockRow(c, S.x0, S.x1, y, S.stock[r], S.k || .96)); }
+    // drinks fridges: three glass doors
+    [[1350, 1470], [1486, 1614], [1628, 1690]].forEach(([x0, x1], d) => {
+      c.save(); c.beginPath(); c.rect(x0, 376, x1 - x0, 372); c.clip();
+      c.fillStyle = '#25313b'; c.fillRect(x0, 376, x1 - x0, 372);
+      const drinks = [['drink_kola', 'drink_limon', 'drink_kahel'], ['drink_tsaa', 'water_malinaw', 'drink_dagitab'], ['can_kola', 'can_dagitab', 'juice_zesta'], ['water_malinaw', 'drink_kola', 'drink_tsaa']];
+      for (let r = 0; r < 4; r++) { const y = 460 + r * 92; c.fillStyle = '#9aa3aa'; c.fillRect(x0, y, x1 - x0, 4); stockRow(c, x0 + 4, x1 - 2, y, drinks[(r + d) % 4], .9); }
+      c.fillStyle = 'rgba(230,245,255,.18)'; c.fillRect(x0, 376, x1 - x0, 372);
+      c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(x0, 376); c.lineTo(x0 + 40, 376); c.lineTo(x0, 470); c.closePath(); c.fill();
+      c.restore();
+    });
+    // brand mark beside the store name, ECASH sign on the counter, siopao in the steamer
+    Props.draw(c, 'logo_palagi_mart', 1764, 300, .42);
+    Props.draw(c, 'sign_ecash_accepted', 1760, 640, .34);
+    for (let i = 0; i < 3; i++) Props.draw(c, 'siopao', 1724 + i * 26, 548, .62);
+    c.fillStyle = `rgba(255,255,255,${.12 + .05 * Math.sin(t * 2)})`; for (let i = 0; i < 3; i++) { const y = 500 - ((t * 20 + i * 14) % 40); c.beginPath(); c.ellipse(1750 + i * 18, y, 6, 10, 0, 0, Math.PI * 2); c.fill(); }
+  }
+
   BG.store = o => {
     const b = OLD.store(o); if (!IMG.store_day) return b;
     b.build = imgBuild('store_day', b.w);
     const pj = persp(2300, 812, 12, 1.55);
-    b.anim = (c, t) => {
-      // cars passing on the highway outside the glass
-      c.save(); c.beginPath(); c.rect(0, 220, pj(1460, 3.2, 0)[0], 420); c.clip();
-      const k = (t % 9) / 9, x = -300 + k * 2200; c.globalAlpha = .9; jeepney(c, x, 545, .32, 1, t, '#e8c24a');
-      const k2 = ((t + 4) % 11) / 11; A.tricycle(c, 1700 - k2 * 2000, 552, .3, '#b8332f', t, -1, {});
-      c.restore();
-    };
+    b.anim = (c, t) => storeDressing(c, t);
     b.fg = () => { };
     b.lights = () => ({ glows: [], actor: { tint: 'rgba(225,240,255,0.05)', rim: { from: 'left', col: '255,250,235', a: .14 } } });
     b.spots = { door: 240, guard: 330, alcohol: 470, shelfA: 790, shelfB: 1200, fridge: 1600, steamer: 1840, counter: 1990, window: 900 };
@@ -183,13 +226,13 @@ const Assets = (() => {
     b.build = imgBuild(key, b.w);
     const pj = persp(4000, 832, 14, .9);
     b.anim = (c, t) => {
-      const [fx, fy] = pj(700, 4.0, .5); const ftop = 70;
-      line(c, fx, fy, fx, ftop, 7, '#d8d8d8'); ell(c, fx, ftop - 4, 7, 7, '#e2c25a');
-      A.flag(c, fx + 3, ftop + 6, t, .95, .55);
+      const [fx, fy] = pj(700, 4.0, .5);
+      Props.flagPole(c, fx, fy, fy - 70, 190, t);
       birds(c, t, b.w, sunset ? 6 : 4, sunset ? 200 : 110);
       if (sunset) motes(c, 1800, 300, 1300, 500, t, 30, '255,220,170');
     };
-    b.fg = (c, t) => traffic(c, t, b.w, 905, { jeep: true, mask: era !== 2018 });
+    b.fg = () => { };
+    b.sprites = trafficSprites(b.w, b.floor, { jeep: true, mask: era !== 2018 });
     b.lights = () => sunset ? { tint: 'rgba(255,140,80,0.05)', glows: [], actor: { tint: 'rgba(255,150,90,0.12)', rim: { from: 'right', col: '255,170,100', a: .3 } } }
       : era === 2020 ? { glows: [], actor: { tint: 'rgba(110,125,140,0.08)' } } : { glows: [], actor: { tint: 'rgba(255,240,210,0.05)', rim: { from: 'left', col: '255,240,200', a: .12 } } };
     b.spots = { hall: 520, flag: 700, bench: 1250, fountain: 1500, octagon: 2150, statues: 2900, tricycles: 2780, church: 3150 };
@@ -203,7 +246,8 @@ const Assets = (() => {
       back: sunset ? skyBack(1600, [[0, '#3b3f78'], [.4, '#9a5f8a'], [.7, '#f08a62'], [1, '#ffc98a']], 4, '#f7a98c', [1250, 420, 40, '255,214,150']) : skyBack(1600, [[0, '#5d9fdc'], [.7, '#bfe0f2'], [1, '#e8f3f2']], 5),
       build(c) { if (IMG[key]) c.drawImage(IMG[key], 0, 0, 1600, 900); },
       anim(c, t) { birds(c, t, 1600, 5, 160); },
-      fg(c, t) { traffic(c, t, 1600, 870, { jeep: true, mask: !!o.mask }); },
+      fg() { },
+      sprites: trafficSprites(1600, 800, { jeep: true, mask: !!o.mask }),
       lights() { return null; },
     };
   };
@@ -293,8 +337,9 @@ const Assets = (() => {
     b.back = skyBack(b.w, [[0, '#5a9ee0'], [.7, '#c4e2f4'], [1, '#eef5f2']], 7);
     b.build = imgBuild('gate', b.w);
     const pj = persp(2600, 836, 14, 1.2);
-    b.anim = (c, t) => { const [fx, fy] = pj(2250, 12, 9); A.flag(c, fx + 3, fy + 4, t, .7, .55); birds(c, t, b.w, 4, 120); };
-    b.fg = (c, t) => traffic(c, t, b.w, 905, { jeep: true, mask: true });
+    b.anim = (c, t) => { const [fx, fy] = pj(2250, 12, 9); Props.flagPole(c, fx, fy, 0, 120, t, { noPole: true }); birds(c, t, b.w, 4, 120); };
+    b.fg = () => { };
+    b.sprites = trafficSprites(b.w, b.floor, { jeep: true, mask: true, near: [22, 48] });
     b.lights = () => ({ glows: [], actor: { tint: 'rgba(255,245,225,0.04)', rim: { from: 'left', col: '255,245,220', a: .14 } } });
     b.spots = { guard: 1300, gate: 1795, footbath: 1680 };
     return b;

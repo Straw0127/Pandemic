@@ -211,6 +211,7 @@ const A = (() => {
     c.restore();
   }
   function tricycle(c, x, y, s, col, t, dir, o) {
+    if (typeof Props !== 'undefined') return Props.tricycle(c, x, y, s, dir || 1, t, { v: ['#2f5f9a', '#b8332f', '#2f8a5a'].indexOf(col) + 1 || 0, driver: o && o.mask ? 'tricyDriverMask' : 'tricyDriver' });
     o = o || {}; c.save(); c.translate(x, y); c.scale(s * (dir || 1), s);
     const bob = Math.sin(t * 14) * 1.2;
     // sidecar cab
@@ -235,6 +236,7 @@ const A = (() => {
   }
   function bird(c, x, y, s, t) { const f = Math.sin(t * 9) * 6 * s; c.strokeStyle = 'rgba(30,30,35,0.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 10 * s, y - f); c.quadraticCurveTo(x - 4 * s, y - 4 * s, x, y); c.quadraticCurveTo(x + 4 * s, y - 4 * s, x + 10 * s, y - f); c.stroke(); }
   function flag(c, x, ground, h, t, s) {
+    if (typeof Props !== 'undefined') return Props.flagPole(c, x, ground, h, 150 * (s || 1), t);
     s = s || 1; rect(c, x - 4, ground - h, 8, h, '#ddd'); ell(c, x, ground - h, 7, 7, '#d8b44a');
     const fx = x + 4, fy = ground - h + 10, fw = 150 * s, fh = 80 * s, N = 30;
     for (let i = 0; i < N; i++) {

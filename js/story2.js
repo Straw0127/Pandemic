@@ -218,14 +218,14 @@ STORY.push({
     E.grade('silence', 0); music('silence', 3);
     /* October — Caloy leaves */
     scene('house', { time: 'day', state: { tvOn: false } }, { cx: 1150, cy: 470, z: 1.22 });
-    put('migs', 'migs20', 1250, { pose: 'sitTired', seat: 150, facing: -1, expr: 'tired' });
+    put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     amb(['fan', 'birds'], 2);
     await E.fade(0, 2200);
     E.loc(['', ''], ['Oktubre 1, 2020 · 6:12 AM', 'October 1, 2020 · 6:12 AM']);
     Phone.open({ time: '6:12' });
     Phone.lockScreen({ date: ['Huwebes, Oktubre 1', 'Thursday, October 1'], notes: [[['Usap · Caloy', 'Usap · Caloy'], ["alis na kami pre. 4am. di na ko nakapagpaalam kasi curfew pa. salamat sa lahat 🤙", "we're leaving bro. 4am. didn't say bye 'cause of curfew. thanks for everything 🤙"]]] });
     await wait(2400);
-    ex('migs', 'teary');
+    ex('migs', 'teary', 'sitSad');
     await think("4 AM. Tulog pa 'ko.", 'Four in the morning. I was still asleep.');
     await think("Limang bahay lang layo namin. Pero di man lang ako nakapagpaalam.", "We lived five houses apart. And I didn't even get to say goodbye.");
     await Phone.close();
@@ -280,7 +280,7 @@ STORY.push({
     await E.fade(1, 1800);
     /* 2021 — the group chat goes quiet */
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.22 });
-    put('migs', 'migs20', 1250, { pose: 'phoneSit', seat: 150, facing: -1, expr: 'tired' });
+    put('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'drained' });
     amb(['fan', 'crickets', 'clock'], 2); music('silence', 2);
     await E.fade(0, 2000);
     const months = [
