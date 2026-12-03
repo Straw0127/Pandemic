@@ -217,8 +217,9 @@ const Phone = (() => {
   }
   function scrollChat() { st.chat.scrollTop = st.chat.scrollHeight + 999; }
   function addMsg(who, html, me) {
-    if (!me && who !== st.lastWho) U.el('div', 'who', st.chat, U.esc(name(who)));
+    const lab = !me && who !== st.lastWho ? U.el('div', 'who', st.chat, U.esc(name(who))) : null;
     const m = U.el('div', 'msg' + (me ? ' me' : ''), st.chat, (me ? '' : avatar(who)) + `<div class="bub">${html}</div>`);
+    m._lab = lab;
     st.lastWho = me ? 'me' : who; scrollChat(); return m;
   }
   async function msg(who, t, o) {
@@ -226,7 +227,7 @@ const Phone = (() => {
     const r = G.run;
     const typ = addMsg(who, '<i></i><i></i><i></i>'); typ.classList.add('typing'); typ.querySelector('.bub').innerHTML = '<i></i><i></i><i></i>';
     await E.wait(o.typing || Math.min(2400, 500 + L(t).length * 28)); E.chk(r);
-    typ.remove(); st.lastWho = st.lastWho === who ? null : st.lastWho;
+    if (typ._lab) typ._lab.remove(); typ.remove(); st.lastWho = typ._lab ? null : st.lastWho;
     const m = addMsg(who, U.esc(L(t)).replace(/\n/g, '<br>'));
     if (o.img) { const cv = o.img(); cv.style.width = '220px'; cv.style.borderRadius = '10px'; m.querySelector('.bub').innerHTML = ''; m.querySelector('.bub').appendChild(cv); if (L(t)) U.el('div', '', m.querySelector('.bub'), U.esc(L(t))); }
     if (o.video) { const cv = document.createElement('canvas'); cv.width = 300; cv.height = 250; cv.style.width = '220px'; cv.style.borderRadius = '10px'; cv.style.display = 'block'; const b = m.querySelector('.bub'); b.innerHTML = ''; b.appendChild(cv); startVid(cv, o.video); if (L(t)) U.el('div', '', b, U.esc(L(t))); }
@@ -235,23 +236,52 @@ const Phone = (() => {
     await E.wait(o.after == null ? 450 : o.after); E.chk(r);
   }
   function sys(t) { U.el('div', 'sys', st.chat, U.esc(L(t))); scrollChat(); }
-  /* the typing illusion: any key types the predetermined line */
-  function type(text) {
-    const full = L(text);
-    const box = st.box; box.classList.add('act'); box.innerHTML = `<span class="ph2">${U.esc(L(["Pindot lang ng kahit anong key…", 'Press any key to type…']))}</span><span class="cur"></span>`;
-    st.tip.textContent = L(['⌨ Kahit anong key para mag-type · Enter para i-send', '⌨ Any key to type · Enter to send']);
-    let i = 0;
+  /* Migs writes a message. A real text field (the phone's own keyboard comes up on touch
+     screens): type anything and Enter sends it, or send the suggested line (tap the chip, or
+     press Enter on an empty field). What you write yourself gets a friend's emoji reaction,
+     picked from simple keywords. Resolves { text, own }. */
+  const REACT = [[/haha|hehe|lol|lmao|😂|🤣|xd/i, '😂'], [/miss|na-?miss|mis kona|mis ko na/i, '🥺'], [/sorry|pasensya|patawad/i, '🤍'], [/love|mahal|❤|🤍|labyu/i, '❤️'],
+    [/salamat|thank|ty\b/i, '🙏'], [/galing|congrats|nice|astig|angas|lodi|🔥/i, '🔥'], [/kain|gutom|octagon|lomi|pancit|siopao/i, '🤤'], [/pray|dasal|laban/i, '🙏'], [/\?\s*$/, '🤔']];
+  function react(m, v) {
+    let e = '👍'; for (const [re, em] of REACT) if (re.test(v)) { e = em; break; }
+    setTimeout(() => { if (!document.body.contains(m)) return; const r = U.el('span', 'react', m.querySelector('.bub'), e); void r.offsetWidth; r.classList.add('on'); Sound.sfx('pop'); }, 900 + Math.random() * 700);
+  }
+  function type(text, o) {
+    o = o || {};
+    const full = L(text), box = st.box;
+    box.classList.add('act');
+    box.innerHTML = `<input class="ct-field" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="${U.esc(L(['Mensahe…', 'Message…']))}">`;
+    const inp = box.querySelector('input');
+    st.tip.innerHTML = `<span class="sugg" title="${U.esc(L(['I-tap para gamitin', 'Tap to use']))}">${U.esc(full)}</span><span class="hint">${U.esc(L(['Mag-type ng sarili mo, o i-tap ang suggestion · Enter = send', 'Type your own, or tap the suggestion · Enter = send']))}</span>`;
+    const chip = st.tip.querySelector('.sugg');
     return new Promise(res => {
-      const draw = () => { box.innerHTML = U.esc(full.slice(0, i)) + '<span class="cur"></span>'; st.send.classList.toggle('ok', i >= full.length); };
       st.mode = 'type';
-      st.typeKey = (n) => { if (i >= full.length) return; i = Math.min(full.length, i + (n || 1 + Math.floor(Math.random() * 3))); Sound.sfx('type'); draw(); };
-      st.sendIt = () => {
-        if (i < full.length) { st.typeKey(4); return; }
-        st.mode = null; box.classList.remove('act'); box.innerHTML = `<span class="ph2">${U.esc(L(['Mensahe…', 'Message…']))}</span>`; st.send.classList.remove('ok'); st.tip.textContent = '';
-        addMsg('migs', U.esc(full), true); Sound.sfx('send'); G.history.push({ n: name('migs') + ' (Usap)', t: full }); res();
+      let sfxT = 0, done = false;
+      const upd = () => st.send.classList.toggle('ok', true);
+      upd();
+      const send = () => {
+        if (done) return; done = true;
+        let v = inp.value.trim().replace(/\s+/g, ' '); const own = !!v && v !== full; if (!v) v = full;
+        st.mode = null; inp.blur(); box.classList.remove('act'); box.innerHTML = `<span class="ph2">${U.esc(L(['Mensahe…', 'Message…']))}</span>`; st.send.classList.remove('ok'); st.tip.innerHTML = '';
+        const m = addMsg('migs', U.esc(v), true); Sound.sfx('send'); G.history.push({ n: name('migs') + ' (Usap)', t: v });
+        if (own && o.react !== false) react(m, v);
+        res({ text: v, own });
       };
-      st.send.onclick = () => st.sendIt && st.mode === 'type' && st.sendIt();
-      box.onclick = () => st.mode === 'type' && st.typeKey();
+      st.sendIt = send;
+      // a key pressed while the field isn't focused still lands in it
+      st.typeKey = k => { inp.focus({ preventScroll: true }); if (k && k.length === 1) { inp.value += k; inp.dispatchEvent(new Event('input')); } };
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { inp.blur(); return; }
+        e.stopPropagation();
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); }
+      });
+      inp.addEventListener('keyup', e => e.stopPropagation());
+      inp.addEventListener('input', () => { const now = performance.now(); if (now - sfxT > 70) { Sound.sfx('type'); sfxT = now; } });
+      chip.onclick = e => { e.stopPropagation(); inp.value = full; inp.focus({ preventScroll: true }); Sound.sfx('type'); };
+      st.send.onclick = () => st.mode === 'type' && send();
+      box.onclick = () => inp.focus({ preventScroll: true });
+      // focus without popping the keyboard over a dialogue line on touch devices
+      setTimeout(() => { if (!done && !matchMedia('(pointer: coarse)').matches) inp.focus({ preventScroll: true }); }, 250);
     });
   }
   function notif(title, text) {
@@ -283,7 +313,8 @@ const Phone = (() => {
     if (st.mode === 'type') {
       if (k === 'Enter') { if (!e.repeat) st.sendIt(); return true; }
       if (k === 'Escape' || k === 'Tab' || k.startsWith('F')) return false;
-      if (k.length === 1 || k === 'Backspace' || k.startsWith('Arrow')) { st.typeKey(); return true; }
+      if (k.length === 1) { st.typeKey(k); return true; }
+      if (k === 'Backspace' || k.startsWith('Arrow')) { st.typeKey(); return true; }
       return false;
     }
     return false;

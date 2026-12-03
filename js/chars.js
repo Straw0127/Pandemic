@@ -454,7 +454,16 @@ const Chars = (() => {
     return [nx, ny];
   }
   // cel shading for a limb piece: shadow along the back edge, soft rim light along the front
+  let LOD = 0; // 1 = background extra: skip the fine shading nobody can see at that size
+  function softForm(c, x1, y1, x2, y2, w1, w2, nx, ny) {
+    if (LOD) return;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, W = Math.max(w1, w2) * .62;
+    const g = c.createLinearGradient(mx - nx * W, my - ny * W, mx + nx * W, my + ny * W);
+    g.addColorStop(0, 'rgba(255,250,240,0.13)'); g.addColorStop(.38, 'rgba(255,250,240,0)'); g.addColorStop(.6, 'rgba(0,0,10,0)'); g.addColorStop(1, 'rgba(0,0,10,0.14)');
+    c.fillStyle = g; c.fillRect(Math.min(x1, x2) - W * 2, Math.min(y1, y2) - W * 2, Math.abs(x2 - x1) + W * 4, Math.abs(y2 - y1) + W * 4);
+  }
   function limbShade(c, x1, y1, x2, y2, w1, w2, col, back, nx, ny) {
+    softForm(c, x1, y1, x2, y2, w1, w2, nx, ny);
     const sd = shade(col, back ? -.3 : -.2), k = .12;
     c.fillStyle = sd; c.beginPath();
     c.moveTo(x1 + nx * w1 * k, y1 + ny * w1 * k); c.lineTo(x2 + nx * w2 * k, y2 + ny * w2 * k);
@@ -483,6 +492,7 @@ const Chars = (() => {
     c.lineTo(x2 + nx * w2 * 2, y2 + ny * w2 * 2); c.lineTo(x1 + nx * w1 * 2, y1 + ny * w1 * 2); c.closePath(); c.fill();
     c.strokeStyle = rgba(shade(col, .35), .5); c.lineWidth = 2.2; c.beginPath();
     c.moveTo(x1 - nx * (w1 / 2 - 2), y1 - ny * (w1 / 2 - 2)); c.lineTo(x2 - nx * (w2 / 2 - 2), y2 - ny * (w2 / 2 - 2)); c.stroke();
+    softForm(c, x1, y1, x2, y2, w1, w2, nx, ny);
     c.restore();
     capsulePath(c, x1, y1, x2, y2, w1, w2); outline(c, inkOf(col), 2.3);
   }
@@ -666,6 +676,10 @@ const Chars = (() => {
     c.beginPath(); c.moveTo(18, -70); c.quadraticCurveTo(12, -40, 20, -10); c.stroke();
     c.beginPath(); c.moveTo(-6, hem - 14); c.quadraticCurveTo(6, hem - 22, 20, hem - 12); c.stroke();
     c.fillStyle = rgba(shade(col, .4), .35); c.fillRect(sh - 8, -150, 8, 150); // rim light
+    if (!LOD) { const g = c.createLinearGradient(-sh, 0, sh, 0); g.addColorStop(0, 'rgba(0,0,10,0.12)'); g.addColorStop(.45, 'rgba(0,0,10,0)'); g.addColorStop(.75, 'rgba(255,250,240,0.10)'); g.addColorStop(1, 'rgba(255,250,240,0)');
+      c.fillStyle = g; c.fillRect(-sh - 10, -170, sh * 2 + 20, hem + 190);
+      const v = c.createLinearGradient(0, -160, 0, hem); v.addColorStop(0, 'rgba(255,250,240,0.08)'); v.addColorStop(.35, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,10,0.12)');
+      c.fillStyle = v; c.fillRect(-sh - 10, -170, sh * 2 + 20, hem + 190); }
     if ((top === 'tee' || top === 'oversized') && L.print && !away) { A.rr(c, -2, top === 'oversized' ? -112 : -118, 30, 26, 6); c.fillStyle = rgba(L.print, .8); c.fill(); }
     if (tank && L.trim) { c.strokeStyle = L.trim; c.lineWidth = 3; c.beginPath(); c.moveTo(-waist - 3, hem - 3); c.lineTo(waist + 5, hem - 3); c.stroke(); if (!away) { c.font = 'bold 30px sans-serif'; c.fillStyle = L.trim; c.fillText('23', -6, -64); } }
     if (top === 'hoodieP') {
@@ -874,6 +888,10 @@ const Chars = (() => {
     c.strokeStyle = ink; c.lineWidth = 4.6; c.stroke(H.all);
     c.fillStyle = h; c.fill(H.all);
     c.save(); c.clip(H.all);
+    if (!LOD) { const g = c.createLinearGradient(0, H.top, 0, H.top + 150); g.addColorStop(0, rgba(shade(h, .22), .55)); g.addColorStop(.35, rgba(h, 0)); g.addColorStop(1, rgba(shade(h, -.3), .5));
+      c.fillStyle = g; c.fillRect(-90, H.top - 10, 180, 220);
+      c.strokeStyle = rgba(shade(h, .3), .16); c.lineWidth = .9;
+      for (let i = 0; i < 14; i++) { const x = -44 + i * 7; c.beginPath(); c.moveTo(x - 6, H.top + 6 + (i % 3) * 4); c.quadraticCurveTo(x + 4, H.top + 30, x + 2 + (i % 2) * 4, H.top + 62 + (i % 4) * 6); c.stroke(); } }
     if (H.buzz) { c.fillStyle = rgba(L.skin, .3); c.fillRect(-70, -80, 140, 120); }
     // cel shadow toward the back and under the crown
     c.fillStyle = shade(h, -.14); c.beginPath(); c.moveTo(-64, -84); c.quadraticCurveTo(-24, -54, -18, 26); c.lineTo(-64, 26); c.closePath(); c.fill();
@@ -1204,6 +1222,7 @@ const Chars = (() => {
   const away0 = a => !!a.away;
   const HELD = { mugLip: 1, phoneH: 1, plate: 1, broom: 1, spoonH: 1 };
   function draw(c, a, t) {
+    LOD = a._crowd ? 1 : 0;
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
     const E = EXPR[a.expr] || EXPR.neutral;
     const p = blend(a, pose(a, t, L), t);

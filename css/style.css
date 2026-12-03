@@ -358,3 +358,13 @@ body.idle, body.idle * { cursor: none !important; }
 #phone .feed.reading .post.focus { transform: scale(1.015); box-shadow: 0 6px 22px rgba(40,50,80,.18); }
 #phone .feed-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,24,32,.72); color: #fff; font-size: 11px; letter-spacing: .08em; padding: 6px 12px; border-radius: 14px; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 5; }
 #phone .feed-hint.on { opacity: 1; }
+/* chat: a real text field, the suggested line as a chip, emoji reactions on your own messages */
+#phone .ct-in .box .ct-field { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; color: #111; padding: 0; margin: 0; }
+#phone .ct-tip { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#phone .ct-tip .sugg { display: inline-block; max-width: 92%; padding: 6px 12px; border-radius: 14px; background: #e3f5f2; color: #136b60; font-size: 12.5px; cursor: pointer; line-height: 1.3; border: 1px solid #bfe7e0; transition: background .2s; }
+#phone .ct-tip .sugg:hover { background: #cdeee8; }
+#phone .ct-tip .hint { font-size: 10.5px; color: #8a9a98; }
+#phone .msg .bub { position: relative; }
+#phone .msg .react { position: absolute; right: -6px; bottom: -12px; background: #fff; border-radius: 12px; padding: 1px 5px; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.18); transform: scale(0); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+#phone .msg .react.on { transform: scale(1); }
+#phone .msg.me { margin-bottom: 6px; }

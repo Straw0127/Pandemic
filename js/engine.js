@@ -202,6 +202,48 @@ const E = (() => {
       else { c.save(); occPath(c, it.o); c.clip(); c.drawImage(stat, 0, 0); c.restore(); }
     }
   }
+  /* painted finish on the character layer (only touches pixels already drawn there):
+     one key light for the whole scene, so everyone is lit from the same side; ambient
+     occlusion toward the feet; a soft sheen on the head; fine brush grain */
+  let _grain = null;
+  function grainCanvas() {
+    if (_grain) return _grain;
+    const n = document.createElement('canvas'); n.width = n.height = 160; const x = n.getContext('2d');
+    for (let i = 0; i < 3200; i++) {
+      const v = Math.random(), px = Math.random() * 160, py = Math.random() * 160, r = .35 + Math.random() * .6;
+      x.fillStyle = v < .5 ? `rgba(0,0,0,${.018 + Math.random() * .025})` : `rgba(255,250,240,${.015 + Math.random() * .02})`;
+      x.beginPath(); x.ellipse(px, py, r * 1.6, r, Math.random() * 3, 0, Math.PI * 2); x.fill();
+    }
+    return (_grain = n);
+  }
+  function material(ax, actors, w2s, z, AL, vw, vh, cam) {
+    const fromRight = AL.rim && AL.rim.from === 'right';
+    ax.save(); ax.globalCompositeOperation = 'source-atop';
+    for (const a of actors) {
+      if (a.hidden || (a.alpha != null && a.alpha < .05)) continue;
+      const s = (a.s || 1), lying = a.pose && /^(lie|sleep|pillow)/.test(a.pose);
+      const [x0, y0] = w2s(a.x - 110 * s, a.y - (lying ? 260 : 420) * s), [x1, y1] = w2s(a.x + 110 * s, a.y + 6);
+      const W = x1 - x0, H = y1 - y0; if (x1 < 0 || x0 > vw || y1 < 0 || y0 > vh) continue;
+      // key light from one side, form shadow on the other
+      const g = ax.createLinearGradient(fromRight ? x1 : x0, 0, fromRight ? x0 : x1, 0);
+      g.addColorStop(0, 'rgba(255,246,228,0.12)'); g.addColorStop(.4, 'rgba(255,246,228,0)'); g.addColorStop(.58, 'rgba(10,14,30,0)'); g.addColorStop(1, 'rgba(10,14,30,0.17)');
+      ax.fillStyle = g; ax.fillRect(x0, y0, W, H);
+      if (!lying) { // ambient occlusion toward the floor
+        const o = ax.createLinearGradient(0, y0 + H * .55, 0, y1); o.addColorStop(0, 'rgba(12,12,26,0)'); o.addColorStop(1, 'rgba(12,12,26,0.2)');
+        ax.fillStyle = o; ax.fillRect(x0, y0 + H * .55, W, H * .45);
+      }
+      if (a.headX != null) { // soft sheen across the crown of the head
+        const [hx, hy] = w2s(a.headX, a.headY - 40 * s), r = 70 * s * z;
+        const h = ax.createRadialGradient(hx + (fromRight ? 12 : -12) * s * z, hy - 20 * s * z, 0, hx, hy, r);
+        h.addColorStop(0, 'rgba(255,244,226,0.12)'); h.addColorStop(1, 'rgba(255,244,226,0)'); ax.fillStyle = h; ax.fillRect(hx - r, hy - r, r * 2, r * 2);
+      }
+    }
+    // brush grain, anchored to the world so it doesn't swim when the camera moves
+    const pat = ax.createPattern(grainCanvas(), 'repeat');
+    if (pat.setTransform) pat.setTransform(new DOMMatrix().translateSelf((-cam.cx * z) % 160, (-cam.cy * z) % 160).scaleSelf(Math.max(.7, z * .6)));
+    ax.fillStyle = pat; ax.fillRect(0, 0, vw, vh);
+    ax.restore();
+  }
   function drawWorld(c, sc, stat, actors, cam, t, vw, vh, lc, lx) {
     clampCam(cam, sc);
     const k = vw / 1600, z = cam.z * k;
@@ -220,9 +262,9 @@ const E = (() => {
     // depth: characters, moving props (vehicles) and occluders cut from the plate are sorted together
     // by layer (z) then by ground line (y). An occluder hides everything sorted before it.
     const list = depthList(sc, actors, t, sc === G.scene ? G.furn : null);
-    const AL = L && L.actor;
-    if (!AL) { for (const it of list) drawItem(c, it, t, stat, false); }
-    else {
+    // every scene draws its people on their own layer so they can be lit and given a painted finish
+    const AL = (L && L.actor) || {};
+    {
       // characters get their own light: drawn on a layer, shaded there, then composited
       c.restore();
       const ac = actorLayer(vw, vh), ax = ac.getContext('2d');
@@ -230,6 +272,7 @@ const E = (() => {
       ax.translate(vw / 2, vh / 2); ax.scale(z, z); ax.translate(-cam.cx, -cam.cy);
       for (const it of list) drawItem(ax, it, t, stat, true);
       ax.setTransform(1, 0, 0, 1, 0, 0);
+      material(ax, actors, w2s, z, AL, vw, vh, cam);
       if (AL.dark) {
         lx.save(); lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height); lx.fillStyle = AL.dark; lx.fillRect(0, 0, vw, vh);
         lx.globalCompositeOperation = 'destination-out';

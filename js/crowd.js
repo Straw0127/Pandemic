@@ -13,7 +13,7 @@ const Crowd = (() => {
     plaza: e => ({ y: -46, s: .8, walk: e === 2020 ? 1 : 6, stand: e === 2020 ? 0 : 3, mask: e === 2020 ? 1 : e === 2022 ? .4 : 0, shield: e === 2020 ? .5 : 0, speed: e === 2020 ? 70 : 82 }),
     octagon: e => ({ y: -70, s: .74, walk: e === 2020 ? 1 : 3, stand: 0, mask: e === 2020 ? 1 : e === 2022 ? .3 : 0, speed: 66 }),
     street: () => ({ y: -38, s: .84, walk: 3, stand: 1, mask: 1, shield: .4, speed: 74 }),
-    gate: () => ({ y: -40, s: .84, walk: 5, stand: 2, mask: .9, uniform: 2022, speed: 78 }),
+    gate: () => ({ y: -40, s: .84, walk: 4, stand: 2, mask: .9, uniform: 2022, speed: 78 }),
     corridor: e => ({ y: -34, s: .86, walk: 3, stand: 2, mask: e === 2022 ? .9 : 0, uniform: e, speed: 72, spots: e === 2022 ? [520, 1500, 2400] : [480, 1420, 2350] }),
   };
   const ERA = { street: 2020, gate: 2022 };
@@ -51,7 +51,7 @@ const Crowd = (() => {
       const xs = sp.spots || [W * .18, W * .5, W * .82, W * .35];
       const x = xs[i % xs.length] + (p.r() - .5) * 120;
       const pose = ['phone', 'stand', 'cross', 'hips'][(i + seed) % 4];
-      return { id: 'crowdS' + i, look: p.look, x, y: laneY - 6, s: sp.s * .97, facing: p.r() < .5 ? 1 : -1, pose, expr: 'neutral', alpha: 1, z: -1, phase: p.r() * 6, hidden: false };
+      return { _crowd: true, id: 'crowdS' + i, look: p.look, x, y: laneY - 6, s: sp.s * .97, facing: p.r() < .5 ? 1 : -1, pose, expr: 'neutral', alpha: 1, z: -1, phase: p.r() * 6, hidden: false };
     });
     const old = sc.sprites; let lastT = null;
     sc.sprites = t => {

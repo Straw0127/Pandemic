@@ -249,6 +249,7 @@ const Race = (() => {
     for (const d of S.dust) { c.fillStyle = `rgba(236,214,166,${d.life * .5})`; c.beginPath(); c.arc(d.x, d.y, d.r, 0, 7); c.fill(); }
     const spd = S.speed / MAXS;
     if (spd > .7 && S.phase === 'race') { c.strokeStyle = `rgba(255,255,255,${(spd - .7) * 1.1})`; c.lineWidth = 2; for (let i = 0; i < 12; i++) { const a = (i * 2.399 + S.t * 2) % (Math.PI * 2), r0 = 280 + ((S.t * 900 + i * 77) % 240); const x0 = VW / 2 + Math.cos(a) * r0, y0 = HZ + 40 + Math.sin(a) * r0 * .5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(a) * 54, y0 + Math.sin(a) * 27); c.stroke(); } }
+    if (spd > .45 && S.phase === 'race') { const a = (spd - .45) * .55, g = c.createRadialGradient(VW / 2, HZ + 60, VH * .35, VW / 2, HZ + 60, VW * .7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(10,16,30,${a})`); c.fillStyle = g; c.fillRect(0, 0, VW, VH); }
     const bounce = S.phase !== 'count' ? Math.sin(S.t * 28) * spd * 1.4 + (Math.abs(S.x) > 1.02 ? Math.sin(S.t * 61) * 3 * spd : 0) : 0;
     drawKart(c, VW / 2, VH - 12 + bounce, 1.32, { col: '#2f6fb0', name: 'MIGS' }, true);
     if (S.flash > 0) { const g = c.createRadialGradient(VW / 2, VH / 2, VH * .3, VW / 2, VH / 2, VW * .62); g.addColorStop(0, 'rgba(255,40,40,0)'); g.addColorStop(1, `rgba(255,40,40,${S.flash * .45})`); c.fillStyle = g; c.fillRect(0, 0, VW, VH); }
@@ -280,6 +281,11 @@ const Race = (() => {
     quad(c, p1.x, p1.y, p1.w * 1.32, p2.x, p2.y, p2.w * 1.32, b ? '#d9bd84' : '#d3b67c');             // packed sand shoulder
     quad(c, p1.x, p1.y, p1.w * 1.12, p2.x, p2.y, p2.w * 1.12, b ? '#d23c31' : '#f5f2ea');             // rumble strips
     quad(c, p1.x, p1.y, p1.w, p2.x, p2.y, p2.w, b ? '#6d7077' : '#686b72');                           // asphalt
+    // worn tire tracks where everyone drives, and a tar seam every few metres
+    for (const u of [-.62, -.38, .38, .62]) quad(c, p1.x + u * p1.w, p1.y, p1.w * .07, p2.x + u * p2.w, p2.y, p2.w * .07, 'rgba(30,32,38,0.13)');
+    quad(c, p1.x, p1.y, p1.w * .14, p2.x, p2.y, p2.w * .14, 'rgba(255,255,255,0.025)');
+    if (sg.i % 7 === 0) { c.fillStyle = 'rgba(25,27,32,0.22)'; c.fillRect(p1.x - p1.w, p2.y, p1.w * 2, Math.max(1, (p1.y - p2.y) * .18)); }
+    if (sg.i % 23 === 5) { c.fillStyle = 'rgba(20,22,26,0.16)'; c.beginPath(); c.ellipse(p1.x + p1.w * .22, (p1.y + p2.y) / 2, p1.w * .09, Math.max(1, (p1.y - p2.y) * .5), 0, 0, 7); c.fill(); } // oil stain
     if (fin || startL) { // checkered line
       const cols = 12;
       for (let k = 0; k < cols; k++) for (let r2 = 0; r2 < 2; r2++) {
@@ -417,12 +423,21 @@ const Race = (() => {
     g = c.createRadialGradient(hx - 6, -110, 2, hx, -102, 20); g.addColorStop(0, sh(col, .55)); g.addColorStop(1, sh(col, -.15));
     c.fillStyle = g; c.beginPath(); c.arc(hx, -102, 19, 0, 7); c.fill(); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(hx - 19, -104, 38, 5);
-    if (me) { c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('MIGS', 0, -16); }
+    // visor reflection
+    c.fillStyle = 'rgba(160,210,255,.55)'; c.beginPath(); c.ellipse(hx + 6, -108, 7, 3, -.3, 0, 7); c.fill();
+    if (me) {
+      // number plate under the bumper, clear of the exhausts
+      A.rr(c, -22, -15, 44, 13, 3); c.fillStyle = '#f4f2ea'; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#1d2a44'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.fillText('MIGS', 0, -5);
+      // exhaust puffs when on the gas
+      const spd = S.speed / MAXS;
+      if (S.phase === 'race' && S.keys.u) for (let i = 0; i < 5; i++) { const k = ((S.t * 3.2 + i / 5) % 1); for (const sd of [-1, 1]) { c.fillStyle = `rgba(200,200,205,${(1 - k) * .28 * (.4 + spd)})`; c.beginPath(); c.arc(sd * 16 + sd * k * 14, -24 + k * 18, 4 + k * 14, 0, 7); c.fill(); } }
+    }
     if (!me && car.name) { A.rr(c, -42, -158, 84, 24, 12); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill(); c.fillStyle = '#fff'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.fillText(car.ghost ? '👻 ' + car.name : car.name, 0, -141); }
     c.restore();
   }
 
-  function pill(c, x, y, w, h) { A.rr(c, x, y, w, h, Math.min(18, h / 2)); c.fillStyle = 'rgba(10,20,35,.55)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1.5; c.stroke(); }
+  function pill(c, x, y, w, h) { A.rr(c, x, y, w, h, Math.min(18, h / 2)); c.fillStyle = 'rgba(10,20,35,.74)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1.5; c.stroke(); }
   function hud(c) {
     c.save();
     pill(c, 18, 16, 196, 70);

@@ -281,7 +281,7 @@ STORY.push({
     await think('Ilang beses kong sinubukang mag-type.', 'I tried to type something so many times.');
     Phone.chatOpen({ title: ['OCTAGON FOREVER 🍜', 'OCTAGON FOREVER 🍜'], icon: '🍜', sub: ["Last active: 3 weeks ago", 'Last active: 3 weeks ago'] });
     Phone.sys(['Disyembre 2021', 'December 2021']);
-    await Phone.type(['kumusta na kayo? miss ko na', 'how are you guys? i miss']);
+    await Phone.type(['kumusta na kayo? miss ko na', 'how are you guys? i miss'], { react: false }); // nobody's there to see it
     // he deletes it
     const box = document.querySelector('#phone .ct-in .box'), chat = document.querySelector('#phone .chat');
     const lastMe = chat && chat.querySelector('.msg.me:last-child');
