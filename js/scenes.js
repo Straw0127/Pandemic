@@ -68,7 +68,9 @@ const Assets = (() => {
   }
   function beam(c, pts, a, col) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(${col || '255,236,190'},${a})`; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); c.restore(); }
   function motes(c, x, y, w, h, t, n, col) { for (let i = 0; i < n; i++) { const px = x + ((i * 97.3 + Math.sin(t * .3 + i) * 30 + t * 6) % w + w) % w, py = y + ((i * 61.7 + t * (4 + i % 5)) % h); ell(c, px, py, 1.6, 1.6, `rgba(${col || '255,240,210'},${.2 + .2 * Math.sin(t * 2 + i)})`); } }
-  function phoneLights(actors, L) { for (const a of actors) if (a.phoneLit && a.handX != null) { L.holes.push({ x: a.handX, y: a.handY - 30, r: 300, a: 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 200, col: '130,175,255', a: .35 }); } }
+    function phoneLights(actors, L, onActors) { for (const a of actors) if (a.phoneLit && a.handX != null && !(onActors && a.phoneBack)) {
+    // a phone held in front of someone seen from behind lights the desk and the wall ahead, less of him
+    const k = a.phoneBack ? .55 : 1; L.holes.push({ x: a.handX, y: a.handY - 30, r: 300 * (a.phoneBack ? .85 : 1), a: a.phoneBack ? .85 : 1 }); L.glows.push({ x: a.handX, y: a.handY - 20, r: 200, col: '130,175,255', a: .35 * k }); } }
 
   /* vehicles passing on the road in front (Maharlika highway / barangay road).
      They are depth-sorted sprites: closer lanes are lower on screen and a little larger,
@@ -195,6 +197,8 @@ const Assets = (() => {
     b.chairFor = a => a.x > 2900 ? { kind: 'dining', col: '#8a5a34' } : null;
     // the coffee table stands in front of whoever sits on the sofa (its mug and plate too)
     b.occl = [
+      // the desk chair's backrest, rail and back legs: whoever sits at the desk sits behind them
+      { y: 734, poly: [741, 539, 838, 539, 839, 541, 839, 636, 842, 637, 842, 640, 832, 733, 825, 733, 835, 641, 745, 641, 755, 733, 748, 733, 737, 641, 736, 637, 739, 636, 739, 541] },
       { y: 752, poly: [1724, 633, 1937, 633, 1937, 673, 1929, 673, 1929, 761, 1913, 761, 1913, 673, 1746, 673, 1746, 761, 1730, 761, 1730, 673, 1724, 673] },
       { y: 752, poly: [1786, 636, 1873, 636, 1873, 656, 1786, 656] }, { y: 752, poly: [1815, 596, 1845, 596, 1845, 640, 1815, 640] },
     ];
@@ -202,14 +206,15 @@ const Assets = (() => {
       if (time === 'night') {
         const L = { dark: 'rgba(3,5,12,0.42)', holes: [{ x: 450, y: 330, r: 300, a: .5 }], glows: [] };
         const AL = { dark: 'rgba(8,12,30,0.8)', holes: [{ x: 450, y: 420, r: 420, a: .45 }], glows: [{ x: 450, y: 420, r: 500, col: '90,120,200', a: .12 }] };
-        phoneLights(actors, L); phoneLights(actors, AL);
+        phoneLights(actors, L); phoneLights(actors, AL, true);
+        if (actors.some(a => a.phoneBack && a.phoneLit)) AL.dark = 'rgba(6,9,22,0.86)'; // the phone lights the desk in front of him; his back stays in shadow
         if (S.phoneOnBed) { L.holes.push({ x: S.phoneOnBed[0], y: S.phoneOnBed[1], r: 200, a: .8 }); L.glows.push({ x: S.phoneOnBed[0], y: S.phoneOnBed[1], r: 140, col: '140,180,255', a: .3 }); }
         L.actor = AL; return L;
       }
       if (time === 'xmas') {
         const L = { dark: 'rgba(5,6,14,0.18)', holes: [], glows: [{ x: 2150, y: 230, r: 260, col: '255,120,60', a: .12 }, { x: 450, y: 330, r: 220, col: '255,120,60', a: .1 }] };
         const AL = { dark: 'rgba(20,14,20,0.35)', holes: [{ x: 760, y: 300, r: 600, a: .7 }, { x: 2150, y: 300, r: 700, a: .7 }, { x: 3300, y: 300, r: 500, a: .7 }], tint: 'rgba(255,170,90,0.08)', glows: [] };
-        phoneLights(actors, AL); L.actor = AL; return L;
+        phoneLights(actors, AL, true); L.actor = AL; return L;
       }
       if (time === 'rain') return { tint: 'rgba(30,45,70,0.10)', glows: [], actor: { tint: 'rgba(60,80,110,0.16)' } };
       return { glows: [], actor: { tint: 'rgba(255,236,210,0.05)', rim: { from: 'left', col: '255,230,190', a: .12 } } };

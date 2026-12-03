@@ -1236,11 +1236,137 @@ const Chars = (() => {
   /* ---------------- main draw ---------------- */
   const HEAD = .84, TS = .9;
   const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1, mugLip: 1, phoneH: 1, plate: 1, spoonH: 1 };
+  /* ---------------- seated at a desk, seen from behind ----------------
+     The camera is behind the chair: his back faces us, the chair's backrest (part of the
+     room plate, cut out as an occluder) hides his lower back, his shins and heels show
+     under the seat. Origin = the floor line under the chair's back legs.
+     deskPhone: phone held in front of the chest, head bowed to it, thumbs tapping
+     deskWrite: writing on the desk, right elbow out and sliding; deskIdle: leaning back a little
+     deskLook: head up (looking at the wall / window above the desk) */
+  const DESK = { deskPhone: { bow: .7, el: [10, 8] }, deskWrite: { bow: .85, el: [6, 18] }, deskIdle: { bow: .25, el: [4, 4] }, deskLook: { bow: -.25, el: [4, 4] } };
+  function backHair(L) {
+    const st = L.hairS || '';
+    const p = new Path2D();
+    if (['long', 'longTied', 'pony', 'bob', 'bobTeacher', 'bun'].includes(st)) {
+      const len = st === 'bob' || st === 'bobTeacher' ? 40 : st === 'bun' || st === 'pony' || st === 'longTied' ? 30 : 92;
+      p.moveTo(-44, 18); p.bezierCurveTo(-56, -40, -30, -62, 0, -62); p.bezierCurveTo(30, -62, 56, -40, 44, 18);
+      p.quadraticCurveTo(46, len - 6, 34, len); p.quadraticCurveTo(0, len + 10, -34, len); p.quadraticCurveTo(-46, len - 6, -44, 18); p.closePath();
+      return p;
+    }
+    // short, messy, layered (Migs): a rounded crown, locks falling down at the sides and the nape
+    const T = [[-50, -24], [-46, -44], [-30, -59], [-12, -66], [6, -66], [24, -61], [40, -48], [50, -26]];
+    const J = [[53, -10], [47, -6], [53, 7], [45, 9], [47, 22], [39, 19], [36, 33], [28, 26], [22, 43], [14, 32], [6, 47], [-2, 34], [-10, 46], [-17, 32], [-24, 42], [-30, 26], [-37, 32], [-40, 18], [-48, 21], [-45, 8], [-53, 5], [-47, -7], [-52, -12]];
+    p.moveTo(-52, -12); p.quadraticCurveTo(-53, -18, T[0][0], T[0][1]);
+    for (let i = 1; i < T.length; i++) { const m = T[i - 1], q = T[i]; p.quadraticCurveTo(m[0] + (q[0] - m[0]) * .5 + (m[0] + q[0]) * .03, m[1] + (q[1] - m[1]) * .5 - 5, q[0], q[1]); }
+    for (const q of J) p.lineTo(q[0], q[1]);
+    p.closePath();
+    return p;
+  }
+  function drawDeskBack(c, a, L, t) {
+    const D = DESK[a.pose], E = EXPR[a.expr] || EXPR.neutral, ph = a.phase || 0;
+    const s = (a.s || 1) * (L.h || 1), w = L.w || 1, col = L.topC || '#555', pc = L.bottomC || '#333', sk = L.skin, ink = inkOf(col);
+    const br = Math.sin(t * 1.6 + ph);
+    // the bow eases between poses so a change of pose never snaps the head
+    const bowT = D.bow + (E.nod || 0) * 1.4 + (a.talking ? -.15 : 0);
+    a._bow = a._bow == null ? bowT : a._bow + (bowT - a._bow) * .08; const bow = a._bow;
+    const typing = a.pose === 'deskPhone' ? (a.typing ? 1 : .2) : 0;
+    const tapL = Math.max(0, Math.sin(t * 10 + ph)) * typing, tapR = Math.max(0, Math.sin(t * 10 + ph + 2.2)) * typing;
+    const wr = a.pose === 'deskWrite' ? Math.sin(t * 1.7 + ph) * .5 + Math.sin(t * 7.3 + ph) * .15 : 0;
+    const shY = -232 + bow * 9 - br * .9, hipY = -108;
+    c.save(); c.globalAlpha = a.alpha == null ? 1 : a.alpha;
+    c.translate(a.x, a.y); c.scale(s, s);
+    if (a.dim) c.filter = `brightness(${a.dim})`;
+    // contact shadow of the feet under the desk
+    { const g = c.createRadialGradient(0, -14, 2, 0, -14, 56); g.addColorStop(0, 'rgba(0,0,0,0.32)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(0, -14, 56, 9, 0, 0, TAU); c.fill(); }
+    // shins (under the desk, in its shade) and heels
+    const shin = (x, foot, lift) => {
+      const top = -100, bot = -20 + foot;
+      c.beginPath(); c.moveTo(x - 10, top); c.quadraticCurveTo(x - 12.5, (top + bot) / 2 - 8, x - 7, bot); c.lineTo(x + 7, bot); c.quadraticCurveTo(x + 12, (top + bot) / 2 - 8, x + 10, top); c.closePath();
+      const g = c.createLinearGradient(x - 12, 0, x + 12, 0); g.addColorStop(0, shade(pc, -.5)); g.addColorStop(.5, shade(pc, -.3)); g.addColorStop(1, shade(pc, -.5));
+      c.fillStyle = g; c.fill(); outline(c, inkOf(pc), 1.8);
+      if (L.shoe === 'slippers') {
+        c.beginPath(); c.ellipse(x, bot + 4 - lift, 8.5, 6.5, 0, 0, TAU); c.fillStyle = shade(sk, -.25); c.fill(); outline(c, inkOf(sk), 1.6);   // heel
+        c.fillStyle = shade(sk, -.05); c.beginPath(); c.ellipse(x - 2, bot + 2 - lift, 3.5, 3, 0, 0, TAU); c.fill();
+        fillRR(c, x - 11, bot + 9, 22, 5, 2.5, '#2f5fa8'); A.rr(c, x - 11, bot + 9, 22, 5, 2.5); outline(c, inkOf('#2f5fa8'), 1.4);       // slipper sole
+      } else {
+        const sc = L.shoe || '#ddd'; fillRR(c, x - 10, bot - 1 - lift, 20, 15, 6, shade(sc, -.15)); A.rr(c, x - 10, bot - 1 - lift, 20, 15, 6); outline(c, inkOf(sc), 1.6);
+        rect(c, x - 9, bot + 10 - lift, 18, 3, shade(sc, -.4));
+      }
+    };
+    shin(-16 * w, 2, 0); shin(14 * w, -3, 6);
+    // the seat of the trousers on the chair (mostly hidden by the backrest)
+    fillRR(c, -36 * w, hipY - 16, 72 * w, 22, 10, shade(pc, -.2));
+    // elbows: from behind only the upper arms show, bent forward toward the phone / desk
+    const elbow = sd => { // sd = -1 his left (screen left), +1 his right
+      const ex = sd * (38 * w + (sd > 0 ? D.el[1] + wr * 6 : D.el[0])), ey = shY + 72 + (sd < 0 ? -tapL : -tapR) * 1.4 + (sd > 0 ? -wr * 2 : 0);
+      return [ex, ey];
+    };
+    const torso = new Path2D();
+    torso.moveTo(-33 * w, hipY + 4); torso.quadraticCurveTo(-31 * w, -150, -36 * w, shY + 34); torso.quadraticCurveTo(-42 * w, shY + 2, -26 * w, shY - 4);
+    torso.quadraticCurveTo(-14, shY - 8, 0, shY - 8); torso.quadraticCurveTo(14, shY - 8, 26 * w, shY - 4); torso.quadraticCurveTo(42 * w, shY + 2, 36 * w, shY + 34);
+    torso.quadraticCurveTo(31 * w, -150, 33 * w, hipY + 4); torso.closePath();
+    c.fillStyle = col; c.fill(torso); c.strokeStyle = ink; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke(torso);
+    c.save(); c.clip(torso);
+    { const g = c.createLinearGradient(-44, 0, 44, 0); g.addColorStop(0, 'rgba(0,0,10,0.22)'); g.addColorStop(.3, 'rgba(0,0,10,0.02)'); g.addColorStop(.62, 'rgba(255,250,240,0.07)'); g.addColorStop(1, 'rgba(0,0,10,0.2)'); c.fillStyle = g; c.fillRect(-60, shY - 20, 120, 160); }
+    { const g = c.createLinearGradient(0, shY, 0, hipY); g.addColorStop(0, 'rgba(255,250,240,0.06)'); g.addColorStop(1, 'rgba(0,0,10,0.25)'); c.fillStyle = g; c.fillRect(-60, shY - 20, 120, 160); }
+    // shoulder blades and the spine groove, folds where the hoodie bunches at the waist
+    c.fillStyle = rgba(shade(col, .25), .18); ell(c, -17 * w, shY + 34, 15, 20); ell(c, 17 * w, shY + 34, 15, 20);
+    c.strokeStyle = rgba(shade(col, -.4), .45); c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(1, shY + 30); c.quadraticCurveTo(-1, shY + 70, 1, hipY); c.stroke();
+    [[-28, -138, -6, -132], [8, -134, 28, -140], [-20, -124, 18, -122]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, y0 + 6, x1, y1); c.stroke(); });
+    c.restore();
+    // upper arms (sleeves) with the elbow pointing back at us
+    for (const sd of [-1, 1]) {
+      const [ex, ey] = elbow(sd), sx = sd * 34 * w, sy = shY + 12;
+      const nx = (ey - sy), ny = -(ex - sx), nl = Math.hypot(nx, ny) || 1, r0 = 11, r1 = 9.5;
+      const arm = new Path2D();
+      arm.moveTo(sx + nx / nl * r0, sy + ny / nl * r0); arm.lineTo(ex + nx / nl * r1, ey + ny / nl * r1);
+      arm.arc(ex, ey, r1, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI * (sd > 0 ? -1 : 1), sd > 0);
+      arm.lineTo(sx - nx / nl * r0, sy - ny / nl * r0); arm.closePath();
+      c.fillStyle = shade(col, sd < 0 ? -.16 : -.08); c.fill(arm); c.strokeStyle = ink; c.lineWidth = 2.2; c.stroke(arm);
+      c.save(); c.clip(arm); const ga = c.createLinearGradient(sx, 0, sx + sd * 22, 0); ga.addColorStop(0, 'rgba(0,0,10,0.3)'); ga.addColorStop(.5, 'rgba(0,0,0,0)'); ga.addColorStop(1, 'rgba(255,250,240,0.08)'); c.fillStyle = ga; c.fillRect(sx - 30, sy - 20, 60, 120); c.restore();
+      c.save(); c.clip(arm); c.fillStyle = rgba(shade(col, -.4), .35); c.beginPath(); c.ellipse(ex + sd * 5, ey, 8, 12, 0, 0, TAU); c.fill();
+      c.strokeStyle = rgba(shade(col, -.45), .5); c.lineWidth = 1.3; c.beginPath(); c.moveTo(ex - 8, ey - 14); c.quadraticCurveTo(ex, ey - 9, ex + 8, ey - 15); c.stroke(); c.restore();
+    }
+    // the hood lying on the upper back, or a collar
+    if (L.top === 'hoodieP') {
+      const hood = new Path2D(); hood.moveTo(-27, shY - 4); hood.bezierCurveTo(-34, shY + 22, -14, shY + 46, 0, shY + 48); hood.bezierCurveTo(14, shY + 46, 34, shY + 22, 27, shY - 4); hood.quadraticCurveTo(0, shY + 4, -27, shY - 4); hood.closePath();
+      c.fillStyle = shade(col, -.05); c.fill(hood); c.strokeStyle = ink; c.lineWidth = 2; c.stroke(hood);
+      c.save(); c.clip(hood); c.fillStyle = rgba(shade(col, -.5), .5); c.beginPath(); c.ellipse(0, shY - 2, 22, 10, 0, 0, TAU); c.fill();
+      c.strokeStyle = rgba(shade(col, -.4), .5); c.lineWidth = 1.4; c.beginPath(); c.moveTo(-18, shY + 12); c.quadraticCurveTo(-4, shY + 34, 0, shY + 46); c.stroke(); c.beginPath(); c.moveTo(18, shY + 12); c.quadraticCurveTo(6, shY + 30, 4, shY + 44); c.stroke(); c.restore();
+    } else { c.strokeStyle = shade(col, -.3); c.lineWidth = 3; c.beginPath(); c.moveTo(-14, shY - 6); c.quadraticCurveTo(0, shY - 1, 14, shY - 6); c.stroke(); }
+    // neck: more of the nape shows as the head bows
+    const nTop = shY - 14 - Math.max(0, bow) * 7;
+    c.beginPath(); c.moveTo(-10, shY - 3); c.lineTo(-9, nTop); c.lineTo(9, nTop); c.lineTo(10, shY - 3); c.closePath(); c.fillStyle = shade(sk, -.1); c.fill(); outline(c, inkOf(sk), 1.8);
+    c.fillStyle = rgba(shade(sk, -.4), .4); c.fillRect(-9, nTop, 18, 6);
+    // head from behind, bowing forward (the back of the skull tips toward us and drops)
+    const hs = (L.head || 1) * HEAD, look = (a._gz || 0) * .05;
+    c.save(); c.translate(0, nTop - 34 * hs + Math.max(0, bow) * 8); c.rotate(look + (E.tilt || 0) * .6); c.scale(hs, hs * (1 - Math.max(0, bow) * .07));
+    for (const sd of [-1, 1]) { c.save(); c.translate(sd * 39, 10); c.beginPath(); c.ellipse(0, 0, 6.5, 11, sd * .2, 0, TAU); c.fillStyle = sk; c.fill(); outline(c, inkOf(sk), 2); c.beginPath(); c.ellipse(sd * -1.5, 1, 2.6, 6, sd * .2, 0, TAU); c.fillStyle = shade(sk, -.25); c.fill(); c.restore(); }
+    c.beginPath(); c.ellipse(0, 4, 38, 42, 0, 0, TAU); c.fillStyle = shade(sk, -.08); c.fill();
+    const h = L.hair || '#1a1411', hp = backHair(L);
+    c.lineJoin = 'round'; c.strokeStyle = inkOf(h); c.lineWidth = 4.4; c.stroke(hp); c.fillStyle = h; c.fill(hp);
+    c.save(); c.clip(hp);
+    { const g = c.createLinearGradient(0, -70, 0, 50); g.addColorStop(0, rgba(L.hairHi || shade(h, .35), .3)); g.addColorStop(.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.3)'); c.fillStyle = g; c.fillRect(-60, -80, 120, 140); }
+    // strands run from the crown down into each lock; a soft sheen across the top
+    c.lineCap = 'round'; c.strokeStyle = rgba(shade(h, -.55), .55); c.lineWidth = 1.5;
+    [[-50, -8], [-46, 20], [-36, 32], [-22, 42], [-8, 46], [6, 47], [20, 43], [34, 33], [46, 22], [52, -6]].forEach(([x, y]) => { const x0 = x * .3, y0 = -48 + Math.abs(x) * .2; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x * .75, (y0 + y) / 2 - 6, x * .9, y - 6); c.stroke(); });
+    c.strokeStyle = rgba(L.hairHi || shade(h, .45), .3); c.lineWidth = 4; c.beginPath(); c.moveTo(-34, -42); c.quadraticCurveTo(-4, -60, 30, -44); c.stroke();
+    c.restore();
+    c.restore();
+    // the phone's glow wraps round his silhouette (it is in his hands, in front of his chest)
+    const lit = a.pose === 'deskPhone' && a.phoneOn !== false; a.phoneBack = true;
+    const m = c.getTransform(); c.restore();
+    const base = c.getTransform().inverse().multiply(m);
+    const hp2 = base.transformPoint(new DOMPoint(0, nTop - 40)), hd = base.transformPoint(new DOMPoint(0, shY + 40));
+    a.headX = hp2.x; a.headY = hp2.y; a.handX = hd.x; a.handY = hd.y; a.phoneLit = lit;
+  }
   const away0 = a => !!a.away;
   const HELD = { mugLip: 1, phoneH: 1, phoneLie: 1, plate: 1, broom: 1, spoonH: 1 };
   function draw(c, a, t) {
     LOD = a._crowd ? 1 : 0;
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
+    if (DESK[a.pose]) return drawDeskBack(c, a, L, t);
     const E = EXPR[a.expr] || EXPR.neutral;
     const p = blend(a, pose(a, t, L), t);
     const s = (a.s || 1) * (L.h || 1), ph = a.phase || 0;
@@ -1338,6 +1464,7 @@ const Chars = (() => {
     const pm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(af[0], af[1]));
     c.restore();
     a.handX = pm.x; a.handY = pm.y; a.headX = hm.x; a.headY = hm.y;
+    a.phoneBack = false;
     a.phoneLit = (p.prop === 'phone' || p.prop === 'phoneH' || p.prop === 'phoneLie' || p.lapProp === 'laptop') && a.phoneOn !== false;
   }
 

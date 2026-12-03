@@ -103,9 +103,10 @@ const Furn = (() => {
     const out = [];
     for (const a of actors) {
       const kind = chairFor(sc, a);
+      if (!kind) a._stood = true; // a chair only slides in for someone who sits down; anyone placed seated already has theirs
       if (kind) {
         const k = typeof kind === 'string' ? { kind } : kind;
-        if (!a._chair || Math.abs(a._chair.x - a.x) > 40) a._chair = { kind: k.kind, col: k.col || '#efefe9', x: a.x - (a.facing || 1) * 4, y: a.y, s: a.s || 1, facing: a.facing || 1, top: (a.seat || 104) - 14, born: a._chair ? t : (t > 1 ? t : null) };
+        if (!a._chair || Math.abs(a._chair.x - a.x) > 40) a._chair = { kind: k.kind, col: k.col || '#efefe9', x: a.x - (a.facing || 1) * 4, y: a.y, s: a.s || 1, facing: a.facing || 1, top: (a.seat || 104) - 14, born: a._chair || a._stood ? t : null };
       }
       if (a._chair) { const ch = a._chair; out.push({ z: a.z || 0, y: ch.y - .5, sp: { draw: (c, t2) => drawChair(c, ch, t2) } }); }
     }

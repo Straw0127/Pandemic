@@ -376,6 +376,77 @@ const Cine = (() => {
     if (L.clip && (S.back === 'long' || S.back === 'bob')) { c.save(); c.translate(70, -70); c.rotate(-.4); c.fillStyle = L.clip; c.fillRect(-20, -6, 40, 12); c.restore(); }
     if (L.glasses) { c.strokeStyle = '#2a2a2e'; c.lineWidth = 4; c.beginPath(); c.roundRect ? (c.roundRect(-82, 8, 70, 54, 14), c.roundRect(12, 8, 70, 54, 14)) : (c.rect(-82, 8, 70, 54), c.rect(12, 8, 70, 54)); c.moveTo(-12, 26); c.lineTo(12, 26); c.stroke(); c.fillStyle = 'rgba(200,225,255,.14)'; c.fill(); }
   }
+  /* ---------------- hands holding a phone, seen from the front ----------------
+     Seated at the desk, the phone held low in both hands, screen toward his face: we see the
+     back of the phone, his fingers wrapped round it (backs of the fingers, nails toward the
+     middle), the sides of his palms and his thumbs working on the screen behind it. */
+  function phoneHands(c, L, P, t) {
+    const sk = P.skin, ik = ink(sk), col = L.top === 'hoodieP' ? L.topC : (L.hoodie || L.over || L.cardigan || L.topC || '#777');
+    const tp = st && st.tapT != null ? Math.max(0, 1 - (G.t - st.tapT) * 6) : 0, side = st ? st.tapSide || 1 : 1;
+    const idle = Math.sin(t * 1.3) * 3, PX = 0, PY = 352 + idle * .4, PW = 92, PH = 174, WY = PY + 78;
+    // forearms come toward us from the elbows at his sides, sleeves bunched at the wrists
+    for (const s of [-1, 1]) {
+      const bob = (s === side ? tp : 0) * 4;
+      const arm = new Path2D();
+      // cast shadow of the forearm on the hoodie
+      c.fillStyle = 'rgba(0,0,8,.28)'; c.beginPath(); c.moveTo(s * 250, 560); c.bezierCurveTo(s * 230, 470, s * 150, WY - 10, s * 96, WY + 6); c.lineTo(s * 70, WY + 50); c.bezierCurveTo(s * 120, 500, s * 160, 540, s * 150, 600); c.closePath(); c.fill();
+      arm.moveTo(s * 250, 580); arm.bezierCurveTo(s * 236, 480, s * 150, WY - 30, s * (PW / 2 + 40), WY - 22 + bob); arm.lineTo(s * (PW / 2 + 4), WY + 22 + bob); arm.bezierCurveTo(s * 90, 470, s * 120, 520, s * 112, 580); arm.closePath();
+      const g = c.createLinearGradient(s * 240, 0, s * 60, 0); g.addColorStop(0, shade(col, -.2)); g.addColorStop(1, shade(col, .3));
+      c.fillStyle = g; c.fill(arm); c.strokeStyle = ink(col); c.lineWidth = 4; c.stroke(arm);
+      c.strokeStyle = rgba(shade(col, -.45), .55); c.lineWidth = 2.6;
+      [[150, WY + 30], [190, WY + 70]].forEach(([x, y]) => { c.beginPath(); c.moveTo(s * x, y - 26); c.quadraticCurveTo(s * (x - 22), y - 8, s * (x - 30), y + 14); c.stroke(); });
+      // ribbed cuff
+      c.save(); c.translate(s * (PW / 2 + 22), WY + bob); c.rotate(s * .9);
+      c.fillStyle = shade(col, -.12); c.beginPath(); c.roundRect(-26, -11, 52, 22, 8); c.fill(); c.strokeStyle = ink(col); c.lineWidth = 3; c.stroke();
+      c.strokeStyle = rgba(shade(col, -.45), .5); c.lineWidth = 1.4; for (let x = -20; x <= 20; x += 6) { c.beginPath(); c.moveTo(x, -10); c.lineTo(x, 10); c.stroke(); }
+      c.restore();
+    }
+    // the side of each palm and the thumb's root, hugging the phone's edges
+    for (const s of [-1, 1]) {
+      const bob = (s === side ? tp : 0) * 4;
+      const palm = new Path2D();
+      palm.moveTo(s * (PW / 2 + 30), WY - 6 + bob); palm.bezierCurveTo(s * (PW / 2 + 26), WY - 40, s * (PW / 2 + 16), PY - 10, s * (PW / 2 + 6), PY - 40 + bob); palm.bezierCurveTo(s * (PW / 2 - 6), PY - 62 + bob, s * (PW / 2 - 18), PY - 40 + bob, s * (PW / 2 - 12), PY - 10 + bob);
+      palm.lineTo(s * (PW / 2 - 6), PY + 70 + bob); palm.bezierCurveTo(s * (PW / 2 - 4), WY + 6, s * (PW / 2 + 4), WY + 18, s * (PW / 2 + 14), WY + 18 + bob); palm.closePath();
+      const g = c.createLinearGradient(s * (PW / 2 + 30), 0, s * (PW / 2 - 10), 0); g.addColorStop(0, shade(sk, -.22)); g.addColorStop(1, shade(sk, .04));
+      c.fillStyle = g; c.fill(palm); c.strokeStyle = ik; c.lineWidth = 3.2; c.lineJoin = 'round'; c.stroke(palm);
+    }
+    // the phone (its back to us; the screen's light leaks round the top edge onto his face)
+    c.save(); c.translate(PX, PY); c.rotate(Math.sin(t * .9) * .012);
+    c.fillStyle = '#20232a'; c.beginPath(); c.roundRect(-PW / 2, -PH / 2, PW, PH, 18); c.fill(); c.strokeStyle = '#0b0c10'; c.lineWidth = 3.5; c.stroke();
+    { const g = c.createLinearGradient(-PW / 2, 0, PW / 2, 0); g.addColorStop(0, 'rgba(255,255,255,.02)'); g.addColorStop(.7, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.02)'); c.fillStyle = g; c.beginPath(); c.roundRect(-PW / 2 + 4, -PH / 2 + 4, PW - 8, PH - 8, 15); c.fill(); }
+    c.fillStyle = '#15171c'; c.beginPath(); c.roundRect(PW / 2 - 50, -PH / 2 + 10, 40, 46, 10); c.fill(); c.strokeStyle = '#2c3038'; c.lineWidth = 2; c.stroke();
+    [[PW / 2 - 38, -PH / 2 + 22], [PW / 2 - 22, -PH / 2 + 22], [PW / 2 - 30, -PH / 2 + 42]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fillStyle = '#0a0b0e'; c.fill(); c.strokeStyle = '#3a3f48'; c.lineWidth = 1.6; c.stroke(); c.fillStyle = 'rgba(130,160,220,.5)'; c.beginPath(); c.arc(x - 1.5, y - 1.5, 1.6, 0, TAU); c.fill(); });
+    c.strokeStyle = 'rgba(170,205,255,.75)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-PW / 2 + 16, -PH / 2 - 1); c.lineTo(PW / 2 - 16, -PH / 2 - 1); c.stroke(); // screen light over the top edge
+    c.restore();
+    // fingers wrapped round the back: backs of the fingers, knuckle creases, nails pointing in
+    const F = [[-22, 27, 21], [2, 30, 22], [26, 28, 21], [48, 23, 18]];
+    for (const s of [-1, 1]) {
+      const bob = (s === side ? tp : 0) * 4;
+      F.forEach(([dy, len, wd], i) => {
+        const y0 = PY + dy + bob + i * 2, x0 = s * (PW / 2 + 4), x1 = s * (PW / 2 + 4 - len - (i === 1 ? 4 : 0)), r = wd / 2;
+        c.save(); c.translate(0, 0);
+        c.beginPath(); c.moveTo(x0, y0 - r); c.lineTo(x1, y0 - r + 2); c.arc(x1, y0 + 1, r - 1, -Math.PI / 2, Math.PI / 2, s > 0); c.lineTo(x0, y0 + r); c.closePath();
+        const g = c.createLinearGradient(0, y0 - r, 0, y0 + r); g.addColorStop(0, shade(sk, .06)); g.addColorStop(1, shade(sk, -.2));
+        c.fillStyle = g; c.fill(); c.strokeStyle = ik; c.lineWidth = 2.8; c.stroke();
+        // nail
+        const nx = x1 + s * 2; c.beginPath(); c.ellipse(nx, y0, 6.5, r - 4, 0, 0, TAU); c.fillStyle = shade(sk, .2); c.fill(); c.strokeStyle = rgba(ik, .5); c.lineWidth = 1.4; c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(nx - s * 1, y0 - 3, 2.5, 2, 0, 0, TAU); c.fill();
+        // knuckle creases
+        c.strokeStyle = rgba(shade(sk, -.45), .55); c.lineWidth = 1.5;
+        const kx = x0 - s * len * .42; c.beginPath(); c.moveTo(kx, y0 - r + 4); c.quadraticCurveTo(kx - s * 3, y0, kx, y0 + r - 4); c.stroke();
+        c.restore();
+      });
+    }
+    // thumb tips show over the top corners now and then as they reach for the keys
+    for (const s of [-1, 1]) {
+      const up = (s === side ? tp : 0);
+      if (up < .05) continue;
+      c.save(); c.translate(s * (PW / 2 - 26), PY - PH / 2 + 8 - up * 14); c.rotate(-s * .5);
+      c.beginPath(); c.ellipse(0, 0, 13, 17, 0, Math.PI, TAU); c.fillStyle = sk; c.fill(); c.strokeStyle = ik; c.lineWidth = 2.6; c.stroke(); c.restore();
+    }
+    // the screen glow on the fingers nearest it
+    c.save(); c.globalCompositeOperation = 'source-atop'; const gl = c.createRadialGradient(0, PY - PH / 2, 10, 0, PY - PH / 2, 260); gl.addColorStop(0, 'rgba(160,200,255,.16)'); gl.addColorStop(1, 'rgba(160,200,255,0)'); c.fillStyle = gl; c.fillRect(-300, PY - PH, 600, PH * 2); c.restore();
+  }
   // the back of someone's head and shoulder, close to the camera (over-the-shoulder shots)
   function backOf(c, L, t) {
     const hair = L.hair || '#1a1412', col = L.top === 'hoodieP' ? L.topC : (L.hoodie || L.over || L.cardigan || L.topC || '#555');
@@ -447,6 +518,7 @@ const Cine = (() => {
     void cv.offsetWidth; cv.classList.add('on');
     draw(G.t);
   }
+  addEventListener('phone-typing', () => { if (st) { st.tapT = G.t; st.tapSide = -(st.tapSide || 1); } });
   function expr(e) { if (st) st.expr = e; }
   function talk(on) { if (st) st.talk = !!on; }
   function set(k) { if (st) Object.assign(st.o, k); }
@@ -467,12 +539,13 @@ const Cine = (() => {
     if (o.rain) rainBehind(c, t);
     // the character on its own layer so light can be painted on just them
     const l = lx; l.setTransform(1, 0, 0, 1, 0, 0); l.clearRect(0, 0, 1600, 900);
-    const scale = (o.shot === 'medium' ? 1.18 : o.shot === 'wide' ? .9 : 1.75) * z;
+    const scale = (o.shot === 'desk' ? 1.12 : o.shot === 'medium' ? 1.18 : o.shot === 'wide' ? .9 : 1.75) * z;
     const sx = 800 + (o.side || 0) * 330 + (o.pan ? (o.pan[0] + (o.pan[1] - o.pan[0]) * ke) : 0);
-    const sy = (o.shot === 'medium' ? 330 : o.shot === 'wide' ? 380 : 400) + Math.sin(t * 1.5) * 2.5 + (E.nod || 0) * 60;
+    const sy = (o.shot === 'desk' ? 300 : o.shot === 'medium' ? 330 : o.shot === 'wide' ? 380 : 400) + Math.sin(t * 1.5) * 2.5 + (E.nod || 0) * 60;
     l.translate(sx, sy); l.scale(scale, scale);
     l.rotate((E.tilt || 0) * .8 + (o.tilt || 0) + Math.sin(t * .7) * .006);
     bust(l, L, E, P, t);
+    if (o.hands === 'phone') { if (o.tapAuto && (st.tapT == null || G.t - st.tapT > .28 + (Math.sin(G.t * 7.1) + 1) * .2)) { st.tapT = G.t; st.tapSide = -(st.tapSide || 1); } phoneHands(l, L, P, t); }
     l.setTransform(1, 0, 0, 1, 0, 0);
     // ground the bust in the frame: the lower body falls off into shadow
     l.globalCompositeOperation = 'source-atop';
@@ -500,6 +573,9 @@ const Cine = (() => {
       c.save(); c.filter = 'blur(9px) brightness(.55)'; c.drawImage(layer, 0, 0); c.restore();
     }
     if (o.glass) glass(c, t, dt);
+    if (o.desk) { // the edge of the desk he sits at, close to the lens and soft
+      c.save(); c.filter = 'blur(3px)'; const dg = c.createLinearGradient(0, 836, 0, 900); dg.addColorStop(0, '#5a3d26'); dg.addColorStop(.18, '#3a2718'); dg.addColorStop(1, '#1c130c'); c.fillStyle = dg; c.fillRect(-20, 840, 1640, 80);
+      c.fillStyle = 'rgba(255,220,170,.12)'; c.fillRect(-20, 840, 1640, 5); c.restore(); }
     // letterbox + soft vignette for the cinematic frame
     const vg = c.createRadialGradient(800, 430, 300, 800, 450, 980); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = vg; c.fillRect(0, 0, 1600, 900);
   }

@@ -90,7 +90,7 @@ const SX = (() => {
   }
   /* animated video from a scene: background rendered once, characters animated on top */
   function vid(bg, opts, actorsFn, camO, extra) {
-    let base = null, list = null;
+    let base = null, list = null, sc = null;
     return (c, t, cv) => {
       const vw = cv.width, vh = cv.height, k = vw / 1600;
       let z = (camO && camO.z) || 1; if (vh / k > 900) z = Math.max(z, (vh / k) / 900);
@@ -100,7 +100,13 @@ const SX = (() => {
       const cx = U.clamp((camO && camO.cx) || 800, hw, W - hw), cy = U.clamp((camO && camO.cy) || 450, hh, 900 - hh);
       c.drawImage(base, 0, 0);
       c.save(); c.translate(vw / 2, vh / 2); c.scale(zz, zz); c.translate(-cx, -cy);
-      for (const a of list) { if (a.upd) a.upd(a, t); if (a.y == null) a.y = BG[bg](opts || {}).floor; Chars.draw(c, a, t); }
+      if (!sc) sc = BG[bg](opts || {});
+      for (const a of list) { if (a.upd) a.upd(a, t); if (a.y == null) a.y = sc.floor; }
+      // the people sit on real chairs and stay behind the table, as in the live scene
+      const items = (typeof Furn !== 'undefined' ? Furn.items(sc, list, t, null) : []).concat(list.map(a => ({ y: a.y, a })));
+      items.sort((p, q) => p.y - q.y);
+      for (const it of items) { if (it.a) Chars.draw(c, it.a, t); else it.sp.draw(c, t); }
+      if (sc.fg) sc.fg(c, t, { cx, cy, z: zz });
       c.restore();
       if (extra) extra(c, t, vw, vh);
       // little video chrome
@@ -184,7 +190,7 @@ STORY.push({
       { who: 'caloy', time: ['2 araw', '2 days'], text: ["Miss ko na mag-basketball. Kahit 1-on-1 lang. Kahit matalo pa 'ko kay Migs 🏀", "I miss basketball. Even just 1-on-1. Even if I lose to Migs 🏀"], likes: 22, comments: [{ who: 'migs', text: ['Kailan ka ba nanalo sa\'kin? 😂', 'When have you ever beaten me? 😂'] }], thought: ["Sarado pa rin 'yung court. May lubid pa nga.", "The court's still closed. There's even rope around it now."] },
       { who: 'kuya', name: 'Kuya Jun (pinsan)', time: ['3 araw', '3 days'], text: ["OFW life. 7 months na 'kong di makauwi. Miss ko na kayo, Ma. Konting tiis na lang. 🇵🇭✈️", 'OFW life. Seven months without being able to go home. Miss you, Ma. Just a little longer. 🇵🇭✈️'], likes: 140, thought: ["Pati si Kuya Jun, stuck sa malayo.", 'Even Kuya Jun is stuck far away.'] },
       { who: 'migs', tag: 'mem', time: ['Hulyo 16, 2018', 'July 16, 2018'], text: ['Grade 8 na kami! SAMPAGUITA represent 🌼', 'Grade 8, here we go! SAMPAGUITA represent 🌼'], likes: 38,
-        img: shot('corridor', { era: 2018 }, [{ look: 'caloy18', x: 1180, pose: 'cheer', expr: 'laugh' }, { look: 'migs18', x: 1300, pose: 'wave', expr: 'happy' }, { look: 'bogs18', x: 1430, pose: 'stand', expr: 'laugh' }, { look: 'lance18', x: 1050, pose: 'stand', expr: 'smile' }, { look: 'trixie18', x: 1560, pose: 'cheer', expr: 'teasing', facing: -1 }, { look: 'bea18', x: 1680, pose: 'stand', expr: 'smile', facing: -1 }], { cx: 1360, cy: 520, z: 1.1 }),
+        img: shot('corridor', { era: 2018 }, [{ look: 'caloy18', x: 1220, pose: 'cheer', expr: 'laugh' }, { look: 'migs18', x: 1335, pose: 'wave', expr: 'happy' }, { look: 'bogs18', x: 1455, pose: 'stand', expr: 'laugh' }, { look: 'lance18', x: 1110, pose: 'stand', expr: 'smile' }, { look: 'trixie18', x: 1575, pose: 'cheer', expr: 'teasing', facing: -1 }, { look: 'bea18', x: 1690, pose: 'stand', expr: 'smile', facing: -1 }], { cx: 1420, cy: 520, z: 1.1 }),
         thought: ["Ang bata ko pa dito. Two years lang… pero parang ang tagal na.", 'I look so young here. Only two years… but it feels like forever.'] },
       { who: 'bea', time: ['Ngayon lang', 'Just now'], text: ["Sino pa gising? Di ako makatulog. 🌙", "Who's still awake? Can't sleep. 🌙"], likes: 7, thought: ["…Si Bea. Gising pa rin pala siya.", '…Bea. She\'s still awake too.'] },
     ];

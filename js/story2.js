@@ -63,15 +63,17 @@ STORY.push({
     const { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, v, music, amb, vid, shot } = SX;
     await SX.chapter(["CHAPTER 3", 'CHAPTER 3'], ['USAP', 'THE CHAT']);
     await SX.part(1, 'ANG GC', 'THE GROUP CHAT');
-    scene('house', { time: 'night', state: {} }, { cx: 820, cy: 470, z: 1.25 });
-    put('migs', 'migs20', 800, { pose: 'sitTable', seat: 104, facing: -1, expr: 'tired' });
+    scene('house', { time: 'night', state: {} }, { cx: 790, cy: 480, z: 1.3 });
+    // at the desk, on the desk chair, his back to us (the chair's backrest is in front of him)
+    put('migs', 'migs20', 790, { pose: 'deskWrite', y: 733, s: 1, expr: 'tired' });
     E.grade('night', 0); amb(['fan', 'crickets', 'clock'], 1.5); music('home', 2);
     await E.fade(0, 2000);
     E.loc(['Bahay', 'Home'], ['Setyembre 16, 2020 · 9:03 PM', 'September 16, 2020 · 9:03 PM']);
     await think("Module 1, Activity 3: \"Describe your community ngayong may krisis.\"", 'Module 1, Activity 3: "Describe your community during a time of crisis."');
     await think("Tahimik. 'Yun lang naiisip ko. Tahimik.", 'Quiet. That\'s all I can think of. Quiet.');
+    cam({ cx: 790, cy: 520, z: 1.7 }, 5000);
     Sound.sfx('buzz'); await wait(500); Sound.sfx('buzz');
-    ex('migs', 'surprised', 'phoneSit');
+    ex('migs', 'surprised', 'deskLook'); await wait(500); ex('migs', 'surprised', 'deskPhone');
     await think("…'Yung GC namin? Buhay pa pala 'yon?", '…Our group chat? It\'s still alive?');
     E.clearText();
     Phone.open({ time: '9:04' });
@@ -107,10 +109,14 @@ STORY.push({
     await wait(1200);
     await Phone.close();
     E.clearText();
-    ex('migs', 'softsad', 'phoneSit');
+    // the camera comes round the desk: his face, lit by the phone, still in the same chair
+    Cine.show({ who: 'migs', look: 'migs20', expr: 'softsad', shot: 'desk', bg: 'room', light: 'phone', hands: 'phone', desk: true, tapAuto: true, lookY: 8, zoom: [1, 1.05], ms: 12000, fade: 1100 });
+    await wait(1200);
     await think("Ang init nung araw na 'yon. Ang ingay ng speaker. Ang tigas ng ulo ko.", 'It was so hot that day. The speaker was so loud. And I was so stubborn.');
+    Cine.set({ tapAuto: false }); Cine.expr('tired');
     await think("Ang tagal na pala. Parang kahapon lang.", 'It was so long ago. It feels like yesterday.');
     E.clearText();
+    await Cine.hide(1000);
     await E.fade(1, 1200);
     await SX.part(2, 'ANG BALITA', 'THE NEWS');
     scene('house', { time: 'night', state: {} }, { cx: 1150, cy: 470, z: 1.25 });
