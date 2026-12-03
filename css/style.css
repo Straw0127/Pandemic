@@ -291,3 +291,20 @@ button { font-family: inherit; }
 #phone .post { border-radius: 18px; margin: 0 0 10px; box-shadow: 0 2px 8px rgba(40,50,80,.08); overflow: hidden; }
 #phone .stories { border-radius: 18px; margin: 8px 0 10px; }
 #phone .fd-top { background: linear-gradient(180deg, #fff, #fbfbfd); }
+/* chapter select */
+#panel .pn.wide { width: 1240px; max-height: 870px; padding: 30px 50px 34px; }
+#panel .pn.wide h2 { margin-bottom: 20px; }
+#panel .ch-hint { margin: -14px 0 22px; font-size: 16px; color: rgba(255,255,255,.5); letter-spacing: .05em; }
+#panel .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 14px; }
+#panel .btn.ch-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 14px; text-align: left; text-transform: none; letter-spacing: 0; overflow: hidden; border-color: rgba(255,255,255,.16); transition: border-color .25s, transform .25s; }
+#panel .btn.ch-card:hover, #panel .btn.ch-card.sel { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.85); transform: translateY(-3px); }
+#panel .ch-card .ch-img { display: block; width: 100%; aspect-ratio: 16 / 9; background: #111; overflow: hidden; margin-bottom: 12px; }
+#panel .ch-card .ch-img img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85) brightness(.85); transition: filter .3s, transform .6s; }
+#panel .ch-card:hover .ch-img img, #panel .ch-card.sel .ch-img img { filter: none; transform: scale(1.04); }
+#panel .ch-card .ch-n { padding: 0 16px; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+#panel .ch-card .ch-t { padding: 4px 16px 2px; font-size: 24px; font-weight: 300; }
+#panel .ch-card .ch-y { padding: 0 16px; font-size: 14px; color: rgba(255,255,255,.42); letter-spacing: .1em; }
+#panel .ch-card.locked { cursor: default; opacity: .55; }
+#panel .ch-card.locked .ch-img img { filter: grayscale(1) blur(6px) brightness(.4); }
+#panel .ch-card.locked .ch-img::after { content: "🔒"; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; font-size: 34px; opacity: .8; }
+.credits-roll .cr-inner .maker { font-size: 54px; font-weight: 200; letter-spacing: .25em; text-indent: .25em; margin: 10px 0 40px; }

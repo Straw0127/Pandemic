@@ -4,6 +4,14 @@
    main menu (dark bedroom lit by a phone), story runner, credits.
    ========================================================================== */
 const Game = (() => {
+  const PROG_KEY = 'pandemic.chapters.v1';
+  function reached() {
+    let n = 0;
+    try { n = +(localStorage.getItem(PROG_KEY) || 0) || 0; } catch (e) { }
+    const s = E.getSave(); if (s) n = Math.max(n, STORY.findIndex(x => x.id === s.scene));
+    return Math.max(0, Math.min(STORY.length - 1, n));
+  }
+  function reach(i) { if (i <= reached()) return; try { localStorage.setItem(PROG_KEY, String(i)); } catch (e) { } }
   async function play(startId, fresh) {
     E.abortAll(); const r = G.run;
     Menu.hide(); Credits.hide();
@@ -14,17 +22,18 @@ const Game = (() => {
     try {
       for (; i < STORY.length; i++) {
         const st = STORY[i];
-        E.writeSave(st.id); G.sceneId = st.id;
+        E.writeSave(st.id); reach(i); G.sceneId = st.id;
         E.fadeNow(1, '#000'); E.objective(null); E.bars(false); G.follow = null;
         await st.run(); E.chk(r);
         E.clearText(); E.objective(null);
       }
       try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+      reach(STORY.length - 1);
       await Credits.roll(true);
     } catch (e) { if (e !== ABORT) { console.error(e); E.toast('Error: ' + e.message); } }
   }
   function toMenu() { E.abortAll(); Credits.hide(); Menu.show(); }
-  return { play, toMenu };
+  return { play, toMenu, reached };
 })();
 
 /* ---------------- boot ---------------- */
@@ -94,6 +103,7 @@ const Menu = (() => {
     items = [
       { k: 'cont', label: STR.cont, dis: !save },
       { k: 'new', label: STR.newGame },
+      { k: 'chapters', label: STR.chapters, dis: !save && Game.reached() < 1 },
       { k: 'settings', label: STR.settings },
       { k: 'lang', label: STR.language },
       { k: 'credits', label: STR.credits },
@@ -124,9 +134,34 @@ const Menu = (() => {
         p.querySelector('[data-n]').onclick = () => Panel.close();
       } else { hide(); fadeOutThen(() => Game.play('ch1', true)); }
     }
+    if (k === 'chapters') chapters();
     if (k === 'settings') Panel.settings(() => render());
     if (k === 'lang') { LANG.cur = LANG.cur === 'fil' ? 'en' : 'fil'; E.saveSettings(); render(); }
     if (k === 'credits') { hide(); Credits.roll(false); }
+  }
+  // Chapter select, like the title screen of Until Then: one card per chapter,
+  // a still from where it begins, and a lock on the ones not reached yet.
+  const THUMB = { ch1: 'house_night', ch2: 'corridor_2018', ch3: 'octagon_2018', ch4: 'plaza_2018', ch5: 'house_xmas', ch6: 'gate' };
+  const YEAR = { ch1: '2020', ch2: '2018', ch3: '2020', ch4: '2018 · 2020', ch5: '2020 – 2022', ch6: '2022' };
+  function chapters() {
+    const top = Game.reached();
+    const cards = STORY.map((st, i) => {
+      const open = i <= top, t = L(st.title).split(' · '), k = THUMB[st.id];
+      const img = k && Assets.LIST[k] ? `<img src="assets/bg/${k}.${Assets.LIST[k]}" alt="">` : '';
+      return `<button class="btn ch-card ${open ? '' : 'locked'}" data-c="${st.id}" ${open ? '' : 'disabled'}>
+        <span class="ch-img">${img}</span>
+        <span class="ch-n">${U.esc(t[0] || '')}</span>
+        <span class="ch-t">${open ? U.esc(t[1] || '') : '· · ·'}</span>
+        <span class="ch-y">${open ? (YEAR[st.id] || '') : U.esc(L(STR.chapLocked))}</span></button>`;
+    }).join('');
+    const p = Panel.show(`<h2>${U.esc(L(STR.chapters).toUpperCase())}</h2><p class="ch-hint">${U.esc(L(STR.chapHint))}</p>
+      <div class="ch-grid">${cards}</div><div class="btns"><button class="btn" data-back="1">${L(STR.back)}</button></div>`, () => render());
+    p.querySelector('.pn').classList.add('wide');
+    p.querySelectorAll('[data-c]').forEach(b => b.onclick = e => {
+      e.stopPropagation(); if (b.disabled) return; Sound.sfx('click');
+      const id = b.dataset.c; Panel.close(); hide(); fadeOutThen(() => Game.play(id, true));
+    });
+    p.querySelector('[data-back]').onclick = () => { Sound.sfx('click'); Panel.close(); };
   }
   function fadeOutThen(fn) {
     const f = U.$('fade'); f.style.transition = 'opacity 1.2s'; f.style.background = '#000'; f.style.opacity = 1;
@@ -155,22 +190,41 @@ const Credits = (() => {
     el = U.el('div', 'credits-roll', U.$('game'));
     el.id = 'credits';
     const T = (a) => U.esc(L(a));
+    const tool = (name, what) => `<p>${name}</p><p class="small" style="margin-bottom:22px">${T(what)}</p>`;
     el.innerHTML = `<div class="cr-inner">
       <div class="big">PANDEMIC</div>
       <p class="small">${T(["Isang kwento ng pagbibinata noong pandemic", "A coming-of-age story from the years the world hit pause"])}</p>
+      <h3 style="margin-top:140px">${T(['ISANG LARO NI', 'A GAME BY'])}</h3>
+      <p class="maker">Straw0127</p>
       <h3>${T(['GINAWA NI', 'CREATED BY'])}</h3><p>Straw0127</p>
-      <h3>${T(['KWENTO, DISENYO AT PROGRAMMING', 'STORY, DESIGN & PROGRAMMING'])}</h3><p>Straw0127 ${T(['kasama si', 'with'])} Claude (Anthropic)</p>
-      <h3>${T(['MGA BACKGROUND', 'BACKGROUNDS'])}</h3><p>${T(["3D scenes na ginawa at ni-render sa Blender", '3D scenes modelled and rendered in Blender'])}</p><p class="small">${T(["Inspired sa vibe ng isang bayan sa Nueva Ecija — palayan, highway, plaza, brick na simbahan, at ang Sierra Madre.", 'Inspired by the feel of a Nueva Ecija town — rice fields, the highway, the plaza, a red-brick church, and the Sierra Madre.'])}</p>
-      <h3>${T(['MUSIKA AT TUNOG', 'MUSIC & SOUND'])}</h3><p>${T(["Original music, ginawa live gamit ang Web Audio API", 'Original music, synthesized live with the Web Audio API'])}</p>
+      <h3>${T(['KWENTO AT SCRIPT', 'STORY & SCRIPT'])}</h3><p>Straw0127</p>
+      <h3>${T(['GAME DESIGN', 'GAME DESIGN'])}</h3><p>Straw0127</p>
+      <h3>${T(['DIRECTION AT ART DIRECTION', 'DIRECTION & ART DIRECTION'])}</h3><p>Straw0127</p>
+      <h3>${T(['PROGRAMMING', 'PROGRAMMING'])}</h3><p>Straw0127</p>
+      <p class="small">${T(['katulong si Claude (Anthropic) bilang AI coding assistant', 'with Claude (Anthropic) as AI coding assistant'])}</p>
+      <h3>${T(['MGA BACKGROUND AT 3D', 'BACKGROUNDS & 3D'])}</h3><p>Straw0127</p>
+      <p class="small">${T(["Inspired sa vibe ng isang bayan sa Nueva Ecija — palayan, highway, plaza, brick na simbahan, at ang Sierra Madre.", 'Inspired by the feel of a Nueva Ecija town — rice fields, the highway, the plaza, a red-brick church, and the Sierra Madre.'])}</p>
+      <h3>${T(['CHARACTERS AT ANIMATION', 'CHARACTERS & ANIMATION'])}</h3><p>Straw0127</p>
+      <h3>${T(['MUSIKA AT TUNOG', 'MUSIC & SOUND'])}</h3><p>Straw0127</p>
       <h3>${T(['MGA TAUHAN', 'CAST'])}</h3>
       <p>Migs</p><p>Caloy</p><p>Bogs</p><p>Lance</p><p>Trixie</p><p>Bea</p><p>Mama</p><p>Ma'am Dizon</p><p>Ate Weng</p>
       <h3>${T(['MGA APP SA LARO', 'IN-GAME APPS'])}</h3><p>Kabarkada · Usap · Buhangin Rush</p>
+      <h3 style="margin-top:120px">${T(['MGA GINAMIT SA PAGGAWA', 'MADE WITH'])}</h3>
+      ${tool('Blender', ['3D na mga lugar — ginawa gamit ang Python (bpy) at ni-render sa Cycles', '3D locations — built with Python (bpy) and rendered in Cycles'])}
+      ${tool('HTML5 · CSS · JavaScript', ['Ang buong game engine, walang framework', 'The whole game engine, no framework'])}
+      ${tool('Canvas 2D', ['Mga character, animation, ilaw, ulan at phone screen', 'Characters, animation, lighting, rain and the phone screen'])}
+      ${tool('Web Audio API', ['Music at sound effects na ginagawa live habang naglalaro', 'Music and sound effects made live while you play'])}
+      ${tool('Playwright · Node.js', ['Automated playtesting mula Chapter 1 hanggang credits', 'Automated playtesting from Chapter 1 to the credits'])}
+      ${tool('Claude Code (Anthropic)', ['AI coding assistant', 'AI coding assistant'])}
+      ${tool('Git · GitHub', ['Source code at version control', 'Source code and version control'])}
+      ${tool('itch.io', ['Kung saan pwedeng laruin ang game', 'Where the game is published'])}
       <h3>${T(['PAALALA', 'NOTE'])}</h3>
       <p class="small">${T(["Gawa-gawa lang lahat ng characters, school, negosyo, app at pangalan ng lugar sa game na 'to. Kung may kahawig man sa totoong tao o lugar, di 'yon sinasadya.", "All characters, schools, businesses, apps and place names in this game are made up. Any match with real people or places is just a coincidence."])}</p>
       <p class="small">${T(["'Yung mga petsa at quarantine rules ay base sa naranasan ng maraming Pinoy nung 2020–2022.", 'Dates and quarantine rules reflect what many Filipinos lived through in 2020–2022.'])}</p>
       <h3>${T(['PARA SA', 'DEDICATED TO'])}</h3>
       <p class="small">${T(["Sa lahat ng nag-aral sa harap ng module at screen. Sa mga frontliner. Sa mga di na nakauwi. At sa mga barkadang naghintay.", 'To everyone who studied in front of modules and screens. To the frontliners. To those who never made it home. And to every group of friends who waited.'])}</p>
       <div class="big" style="font-size:40px;margin-top:120px">${T(['Salamat sa paglalaro.', 'Thank you for playing.'])}</div>
+      <p class="small" style="margin-top:30px">© 2026 Straw0127</p>
       </div>
       <div class="cr-end"><button data-a="again">${T(STR.restart)}</button><button data-a="menu">${T(STR.returnMenu)}</button></div>
       <div class="cr-skip">${T(STR.skipCredits)}</div>`;

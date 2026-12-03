@@ -32,30 +32,30 @@ const Chars = (() => {
   const shsBoy = Object.assign({}, uniBoy, { lace: '#7b2b3f', bottomC: '#2a2a2e' });
   const shsGirl = Object.assign({}, uniGirl, { lace: '#7b2b3f', bottomC: '#5b2333', plaid: '#a85068', bow: '#5b2333' });
   const LOOKS = {
-    migs18: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, hoodie: '#3d4b63', h: 1.03 }, uniBoy),
-    migs18nohood: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, h: 1.03 }, uniBoy),
-    migs20: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, top: 'tee', topC: '#56677a', print: '#c9d4df', bottom: 'shorts', bottomC: '#34383f', shoe: 'slippers' },
-    migs20out: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea', shield: true },
-    migs20mask: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea' },
-    migs22: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, mask: '#e8eef2', h: 1.05 }, shsBoy),
-    migs22nomask: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, h: 1.05 }, shsBoy),
-    caloy18: Object.assign({ skin: '#a8714a', hair: '#120e0c', hairS: 'crew', w: 1.06 }, uniBoy),
-    bogs18: Object.assign({ skin: '#c48857', hair: '#1a1410', hairS: 'crop', w: 1.22, head: 1.07 }, uniBoy),
-    bogs22: { skin: '#b97f50', hair: '#1a1410', hairS: 'buzz', w: 1.12, head: 1.05, h: 1.06, top: 'tee', topC: '#5f6468', print: '#4a4e52', stains: true, bottom: 'pants', bottomC: '#3e4a5c', shoe: '#3b3026' },
-    lance18: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .92, h: 1.03 }, uniBoy),
-    lance22: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .94, h: 1.12, mask: '#2b2f36' }, shsBoy),
-    trixie18: Object.assign({ skin: '#d4a075', hair: '#21150f', hairS: 'pony', scrunchie: '#ffcc33', w: .92, h: .96 }, uniGirl),
-    trixie22: Object.assign({ skin: '#d4a075', hair: '#21150f', hairS: 'bob', w: .92, h: .98, mask: '#f4c6d6' }, shsGirl),
-    bea18: Object.assign({ skin: '#ddaf86', hair: '#2a1a13', hairS: 'long', clip: '#ff9fb2', w: .9, h: .95 }, uniGirl),
-    bea22: Object.assign({ skin: '#ddaf86', hair: '#2a1a13', hairS: 'longTied', clip: '#ff9fb2', w: .9, h: .97, mask: '#ffffff' }, shsGirl),
-    bea22nomask: Object.assign({ skin: '#ddaf86', hair: '#2a1a13', hairS: 'longTied', clip: '#ff9fb2', w: .9, h: .97 }, shsGirl),
-    trixie22nomask: Object.assign({ skin: '#d4a075', hair: '#21150f', hairS: 'bob', w: .92, h: .98 }, shsGirl),
-    lance22nomask: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .94, h: 1.12 }, shsBoy),
-    mama: { skin: '#c78f66', hair: '#1d1612', hairS: 'bun', top: 'daster', topC: '#b8577a', print: '#f6d6e2', bottom: 'none', shoe: 'slippers', w: 1.02, h: .95 },
-    dizon: { skin: '#d6a37a', hair: '#1b1410', hairS: 'bobTeacher', top: 'blouseL', topC: '#e9e2f4', bottom: 'skirtLong', bottomC: '#3c3f58', shoe: '#2a2a2a', glasses: true, h: .97 },
-    dizon22: { skin: '#d6a37a', hair: '#3a3230', hairS: 'bobTeacher', top: 'blouseL', topC: '#d8ecf0', bottom: 'skirtLong', bottomC: '#3c3f58', shoe: '#2a2a2a', glasses: true, h: .97, mask: '#a9d3e6' },
-    weng: { skin: '#c48a5f', hair: '#1c1512', hairS: 'bun', top: 'tee', topC: '#d8643a', apron: '#f2e7d0', bottom: 'pants', bottomC: '#3a3a40', shoe: 'slippers', w: 1.08, h: .95 },
-    weng20: { skin: '#c48a5f', hair: '#1c1512', hairS: 'bun', top: 'tee', topC: '#d8643a', apron: '#f2e7d0', bottom: 'pants', bottomC: '#3a3a40', shoe: 'slippers', w: 1.08, h: .95, mask: '#ffffff', shield: true },
+    migs18: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, hoodie: '#3d4b63', h: 1.03, legs: 1.06, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a' }, uniBoy),
+    migs18nohood: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, h: 1.03, legs: 1.06, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a' }, uniBoy),
+    migs20: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, h: 1.04, legs: 1.06, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a', top: 'tee', topC: '#56677a', print: '#c9d4df', bottom: 'shorts', bottomC: '#34383f', shoe: 'slippers' },
+    migs20out: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, h: 1.04, legs: 1.06, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a', top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea', shield: true },
+    migs20mask: { skin: '#c98f60', hair: '#17120f', hairS: 'taperLong', cool: true, h: 1.04, legs: 1.06, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a', top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea' },
+    migs22: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, mask: '#e8eef2', h: 1.06, legs: 1.07, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a' }, shsBoy),
+    migs22nomask: Object.assign({ skin: '#c98f60', hair: '#17120f', hairS: 'taper', cool: true, h: 1.06, legs: 1.07, face: 'sharp', eyeS: 'sharp', eye: '#4a2a1a' }, shsBoy),
+    caloy18: Object.assign({ skin: '#a8714a', hair: '#120e0c', hairS: 'crew', w: 1.04, h: .95, legs: .98, face: 'default', eyeS: 'round', eye: '#3e2414' }, uniBoy),
+    bogs18: Object.assign({ skin: '#c48857', hair: '#1a1410', hairS: 'crop', w: 1.24, head: 1.08, h: 1.06, legs: .95, face: 'round', eyeS: 'sleepy', eye: '#3a2416' }, uniBoy),
+    bogs22: { skin: '#b97f50', hair: '#1a1410', hairS: 'buzz', w: 1.14, head: 1.06, h: 1.08, legs: .97, face: 'round', eyeS: 'sleepy', eye: '#3a2416', top: 'tee', topC: '#5f6468', print: '#4a4e52', stains: true, bottom: 'pants', bottomC: '#3e4a5c', shoe: '#3b3026' },
+    lance18: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .9, h: .99, legs: 1.05, face: 'sharp', eyeS: 'narrow', eye: '#3a2a22' }, uniBoy),
+    lance22: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .92, h: 1.12, legs: 1.1, face: 'sharp', eyeS: 'narrow', eye: '#3a2a22', mask: '#2b2f36' }, shsBoy),
+    trixie18: Object.assign({ skin: '#d4a075', hair: '#2a1810', hairS: 'pony', scrunchie: '#ffcc33', w: .9, h: .9, legs: 1.0, face: 'default', eyeS: 'cat', eye: '#5a3418', fem: true }, uniGirl),
+    trixie22: Object.assign({ skin: '#d4a075', hair: '#21150f', hairS: 'bob', w: .9, h: .93, legs: 1.02, face: 'default', eyeS: 'cat', eye: '#5a3418', fem: true, mask: '#f4c6d6' }, shsGirl),
+    bea18: Object.assign({ skin: '#ddaf86', hair: '#2e1c14', hairS: 'long', clip: '#ff9fb2', w: .88, h: .96, legs: 1.05, face: 'soft', eyeS: 'big', eye: '#6a3e22', fem: true }, uniGirl),
+    bea22: Object.assign({ skin: '#ddaf86', hair: '#2a1a13', hairS: 'longTied', clip: '#ff9fb2', w: .88, h: .98, legs: 1.06, face: 'soft', eyeS: 'big', eye: '#6a3e22', fem: true, mask: '#ffffff' }, shsGirl),
+    bea22nomask: Object.assign({ skin: '#ddaf86', hair: '#2a1a13', hairS: 'longTied', clip: '#ff9fb2', w: .88, h: .98, legs: 1.06, face: 'soft', eyeS: 'big', eye: '#6a3e22', fem: true }, shsGirl),
+    trixie22nomask: Object.assign({ skin: '#d4a075', hair: '#21150f', hairS: 'bob', w: .9, h: .93, legs: 1.02, face: 'default', eyeS: 'cat', eye: '#5a3418', fem: true }, shsGirl),
+    lance22nomask: Object.assign({ skin: '#e0b48c', hair: '#1c1714', hairS: 'sidepart', glasses: true, w: .92, h: 1.12, legs: 1.1, face: 'sharp', eyeS: 'narrow', eye: '#3a2a22' }, shsBoy),
+    mama: { skin: '#c78f66', hair: '#1d1612', hairS: 'bun', fem: true, eyeS: 'soft', face: 'soft', top: 'daster', topC: '#b8577a', print: '#f6d6e2', bottom: 'none', shoe: 'slippers', w: 1.02, h: .95 },
+    dizon: { skin: '#d6a37a', hair: '#1b1410', hairS: 'bobTeacher', fem: true, eyeS: 'soft', top: 'blouseL', topC: '#e9e2f4', bottom: 'skirtLong', bottomC: '#3c3f58', shoe: '#2a2a2a', glasses: true, h: .97 },
+    dizon22: { skin: '#d6a37a', hair: '#3a3230', hairS: 'bobTeacher', fem: true, eyeS: 'soft', top: 'blouseL', topC: '#d8ecf0', bottom: 'skirtLong', bottomC: '#3c3f58', shoe: '#2a2a2a', glasses: true, h: .97, mask: '#a9d3e6' },
+    weng: { skin: '#c48a5f', hair: '#1c1512', hairS: 'bun', fem: true, face: 'round', eyeS: 'soft', top: 'tee', topC: '#d8643a', apron: '#f2e7d0', bottom: 'pants', bottomC: '#3a3a40', shoe: 'slippers', w: 1.08, h: .95 },
+    weng20: { skin: '#c48a5f', hair: '#1c1512', hairS: 'bun', fem: true, face: 'round', eyeS: 'soft', top: 'tee', topC: '#d8643a', apron: '#f2e7d0', bottom: 'pants', bottomC: '#3a3a40', shoe: 'slippers', w: 1.08, h: .95, mask: '#ffffff', shield: true },
     guard: { skin: '#b67f55', hair: '#151110', hairS: 'buzz', top: 'guard', topC: '#2f3f5f', bottom: 'pants', bottomC: '#1f2533', shoe: '#111', mask: '#3a5070', cap: '#1f2a40', w: 1.05 },
     tanod: { skin: '#a87048', hair: '#151110', hairS: 'buzz', top: 'tee', topC: '#d9b13a', print: '#1d3f8a', bottom: 'pants', bottomC: '#2c2f38', shoe: '#222', mask: '#9fd2ea', cap: '#1d3f8a', w: 1.05 },
     cashier: { skin: '#d2a07a', hair: '#221814', hairS: 'pony', scrunchie: '#2a6fb0', top: 'polo', topC: '#2a6fb0', bottom: 'pants', bottomC: '#222', shoe: '#111', mask: '#ffffff', shield: true, w: .92, h: .95 },
@@ -67,7 +67,8 @@ const Chars = (() => {
     const girl = o.girl != null ? o.girl : r() < .5;
     const skins = ['#c98f60', '#b07a4e', '#d8a77c', '#a86f47', '#e0b48c', '#c48857'];
     const hairsB = ['crew', 'taper', 'sidepart', 'crop', 'crew'], hairsG = ['long', 'pony', 'bob', 'longTied'];
-    const L = { skin: skins[Math.floor(r() * skins.length)], hair: r() < .15 ? '#3b2a20' : '#171210', hairS: girl ? hairsG[Math.floor(r() * hairsG.length)] : hairsB[Math.floor(r() * hairsB.length)], w: (girl ? .88 : .98) + r() * .14, h: .92 + r() * .1 };
+    const L = { skin: skins[Math.floor(r() * skins.length)], hair: r() < .15 ? '#3b2a20' : '#171210', hairS: girl ? hairsG[Math.floor(r() * hairsG.length)] : hairsB[Math.floor(r() * hairsB.length)], w: (girl ? .86 : .96) + r() * .16, h: (girl ? .88 : .93) + r() * .14, legs: .96 + r() * .1, fem: girl,
+      face: ['default', 'soft', 'round', 'sharp'][Math.floor(r() * 4)], eyeS: (girl ? ['big', 'cat', 'soft', 'round'] : ['round', 'sharp', 'sleepy', 'narrow'])[Math.floor(r() * 4)], eye: ['#3e2414', '#4a2a1a', '#5a3418', '#2e1c12'][Math.floor(r() * 4)] };
     if (o.uniform) Object.assign(L, o.era === 2022 ? (girl ? shsGirl : shsBoy) : (girl ? uniGirl : uniBoy));
     else {
       const tops = ['#c94a3a', '#3a6fb0', '#f0f0ea', '#2e8b6a', '#e0a030', '#6b4c9a', '#444b55', '#e86f8a'];
@@ -112,7 +113,7 @@ const Chars = (() => {
     p.bob = br;
     switch (a.pose) {
       case 'stand': default:
-        p.armB = [-.06 + Math.sin(t * 1.9 + ph) * .02, .18]; p.armF = [.08, .22]; break;
+        p.armB = [-.07 + Math.sin(t * 1.9 + ph) * .015, .14]; p.armF = [.02 + Math.sin(t * 1.9 + ph + 1) * .015, .16]; p.lean = -.015; p.tilt = -.03; p.legB = [-.05, .02]; p.legF = [.06, .03]; break;
       case 'walk': {
         const w = (a.walkT || 0) * 7;
         const s = Math.sin(w);
@@ -204,8 +205,8 @@ const Chars = (() => {
   function seg(c, x, y, ang, len) { return [x + Math.sin(ang) * len, y + Math.cos(ang) * len]; }
   const THIGH = 100, SHIN = 98, UPARM = 76, FOREARM = 68;
   function drawLeg(c, L, hx, hy, leg, back, sitting) {
-    const thighA = leg[0], shinA = leg[0] - leg[1];
-    const [kx, ky] = seg(c, hx, hy, thighA, THIGH), [fx, fy] = seg(c, kx, ky, shinA, SHIN);
+    const thighA = leg[0], shinA = leg[0] - leg[1], lf = sitting ? 1 : (L.legs || 1);
+    const [kx, ky] = seg(c, hx, hy, thighA, THIGH * lf), [fx, fy] = seg(c, kx, ky, shinA, SHIN * lf);
     const dk = back ? -.14 : 0, w = L.w || 1;
     const pantsC = shade(L.bottomC || '#333', dk), skin = shade(L.skin, dk);
     const bt = L.bottom;
@@ -338,9 +339,11 @@ const Chars = (() => {
     // face-framing locks for girls
     if (H.side === 'frame' || H.side === 'bob' || H.side === 'wisp') {
       const len = H.side === 'frame' ? 46 : H.side === 'bob' ? 36 : 14, sw = Math.sin(t * 1.5) * 1.2;
-      c.beginPath(); c.moveTo(0, -30); c.quadraticCurveTo(-2, 10, -10 + sw, len); c.quadraticCurveTo(-18, 10, -30, -24); c.closePath();
-      c.fillStyle = shade(h, -.04); c.fill(); outline(c, ink, 2);
-      c.strokeStyle = rgba(shade(h, -.45), .5); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-12, -20); c.quadraticCurveTo(-10, 10, -10 + sw, len - 8); c.stroke();
+      // a slim lock that falls in front of the ear and curls toward the jaw
+      c.beginPath(); c.moveTo(-4, -26); c.quadraticCurveTo(-1, 4, -6 + sw, len); c.quadraticCurveTo(-9 + sw, len - 2, -11, len - 12); c.quadraticCurveTo(-15, 6, -20, -22); c.closePath();
+      c.fillStyle = h; c.fill(); outline(c, ink, 2);
+      c.strokeStyle = rgba(shade(h, -.45), .45); c.lineWidth = 1.2; c.beginPath(); c.moveTo(-11, -14); c.quadraticCurveTo(-8, 12, -7 + sw, len - 6); c.stroke();
+      c.strokeStyle = rgba(hi, .3); c.lineWidth = 1.6; c.beginPath(); c.moveTo(-8, -18); c.quadraticCurveTo(-5, 0, -6, 14); c.stroke();
     }
     c.restore();
     if ((st === 'long' || st === 'longTied' || st === 'bob') && L.clip) { c.save(); c.translate(24, H.top + 22); c.rotate(-.25); fillRR(c, -8, -3, 16, 6, 3, L.clip); A.rr(c, -8, -3, 16, 6, 3); outline(c, inkOf(L.clip), 1.5); c.restore(); }
@@ -352,8 +355,15 @@ const Chars = (() => {
   }
 
   /* ---------------- face ---------------- */
-  function facePath(c) {
-    c.beginPath(); c.moveTo(-32, 18); c.quadraticCurveTo(-44, -46, 2, -48); c.quadraticCurveTo(40, -46, 37, -6); c.quadraticCurveTo(36, 16, 27, 32); c.quadraticCurveTo(18, 46, 8, 45); c.quadraticCurveTo(-12, 40, -32, 18); c.closePath();
+  const FACES = {
+    default: [36, 16, 27, 32, 18, 46, 8, 45, -12, 40],
+    sharp: [37, 13, 25, 35, 15, 49, 8, 49, -12, 41],
+    soft: [37, 18, 28, 33, 19, 45, 8, 44, -12, 40],
+    round: [40, 20, 30, 34, 21, 47, 7, 46, -16, 42],
+  };
+  function facePath(c, shape) {
+    const f = FACES[shape] || FACES.default;
+    c.beginPath(); c.moveTo(-32, 18); c.quadraticCurveTo(-44, -46, 2, -48); c.quadraticCurveTo(40, -46, 37, -6); c.quadraticCurveTo(f[0], f[1], f[2], f[3]); c.quadraticCurveTo(f[4], f[5], f[6], f[7]); c.quadraticCurveTo(f[8], f[9], -32, 18); c.closePath();
   }
   function drawHead(c, L, E, a, t) {
     const skin = L.skin, ink = inkOf(skin);
@@ -361,15 +371,15 @@ const Chars = (() => {
     c.beginPath(); c.ellipse(-14, 8, 7, 10, -.2, 0, TAU); c.fillStyle = skin; c.fill(); outline(c, ink, 2);
     c.beginPath(); c.ellipse(-14, 8, 3, 5.5, -.2, 0, TAU); c.fillStyle = shade(skin, -.22); c.fill();
     // face
-    facePath(c); c.fillStyle = skin; c.fill();
-    c.save(); facePath(c); c.clip();
+    facePath(c, L.face); c.fillStyle = skin; c.fill();
+    c.save(); facePath(c, L.face); c.clip();
     // cel shadow on the far/back side of the face and under the jaw
     c.fillStyle = shade(skin, -.16); c.beginPath(); c.moveTo(-50, -60); c.lineTo(-10, -60); c.quadraticCurveTo(-18, 10, -2, 50); c.lineTo(-50, 50); c.closePath(); c.fill();
     hairShadow(c, L);
     // warm cheek light
     c.fillStyle = rgba(shade(skin, .25), .35); c.beginPath(); c.ellipse(24, 14, 12, 9, 0, 0, TAU); c.fill();
     c.restore();
-    facePath(c); outline(c, ink, 2.4);
+    facePath(c, L.face); outline(c, ink, 2.4);
     drawFace(c, L, E, a, t);
   }
   function drawFace(c, L, E, a, t) {
@@ -384,9 +394,10 @@ const Chars = (() => {
         case 'happy': c.strokeStyle = ink; c.lineWidth = 3.2; c.beginPath(); c.arc(0, 4, 7, Math.PI * 1.12, Math.PI * 1.88); c.stroke(); break;
         case 'closed': case 'closedSad': c.strokeStyle = ink; c.lineWidth = 3; c.beginPath(); c.arc(0, -3, 7, Math.PI * .12, Math.PI * .88); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(6, 1); c.lineTo(9, 3); c.stroke(); break;
         default: {
-          let ry = L.cool ? 9 : 10, rx = L.cool ? 7.4 : 7, ox = look * 1.4 + 1.2, oy = 1, lid = 0, ir = 1;
+          const ES = { sharp: [9.6, 7.6, 0], round: [11.6, 8, 0], sleepy: [10, 7.6, .3], narrow: [9, 7.4, .08], cat: [11, 7.8, 0], big: [12.4, 8.2, 0], soft: [11, 7.6, .12] }[L.eyeS] || [11, 7.6, 0];
+          let ry = ES[0], rx = ES[1], ox = look * 1.4 + 1.2, oy = 1, lid = ES[2], ir = 1;
           if (eyes === 'wide') { ry = 11; rx = 7.6; ir = .78; }
-          if (eyes === 'half') lid = .45; if (eyes === 'soft') lid = .22; if (eyes === 'down') { lid = .42; oy = 3; }
+          if (eyes === 'half') lid = Math.max(lid, .45); if (eyes === 'soft') lid = Math.max(lid, .22); if (eyes === 'down') { lid = Math.max(lid, .42); oy = 3; }
           if (eyes === 'side') { ox = -2.2; oy = 2; lid = .18; } if (eyes === 'up') { ox = 2; oy = -2.5; }
           // white
           c.beginPath(); c.moveTo(-rx, -2); c.quadraticCurveTo(-rx + 1, -ry, 1, -ry); c.quadraticCurveTo(rx + 1, -ry + 1, rx + 1, -1); c.quadraticCurveTo(rx, ry - 1, 0, ry); c.quadraticCurveTo(-rx, ry - 1, -rx, -2); c.closePath();
@@ -396,7 +407,8 @@ const Chars = (() => {
           const g = c.createLinearGradient(0, -ry, 0, ry); g.addColorStop(0, shade(iris, -.55)); g.addColorStop(.55, iris); g.addColorStop(1, shade(iris, .45));
           c.beginPath(); c.ellipse(ox, oy, rx * .82 * ir, ry * .86 * ir, 0, 0, TAU); c.fillStyle = g; c.fill();
           c.beginPath(); c.ellipse(ox, oy - 1, rx * .38 * ir, ry * .42 * ir, 0, 0, TAU); c.fillStyle = '#140b08'; c.fill();
-          c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ox - 2.4, oy - 4.5, 2.4, 3, -.3, 0, TAU); c.fill();
+          c.fillStyle = rgba(shade(iris, .55), .38); c.beginPath(); c.ellipse(ox, oy + ry * .5, rx * .5, ry * .24, 0, 0, TAU); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ox - 2.6, oy - ry * .45, 2.9, 3.6, -.3, 0, TAU); c.fill();
           c.beginPath(); c.ellipse(ox + 2.6, oy + 4.6, 1.3, 1.3, 0, 0, TAU); c.fill();
           c.fillStyle = rgba(shade(iris, -.6), .35); c.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, ry * .45); // upper-lid shadow
           if (lid > 0) { c.fillStyle = skin; c.fillRect(-rx - 3, -ry - 3, rx * 2 + 6, (ry * 2 + 2) * lid + 1); }
@@ -404,10 +416,13 @@ const Chars = (() => {
           // lashes (thick upper line with a flick), soft lower line
           const ly = -ry + (ry * 2) * lid;
           c.strokeStyle = ink; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-rx - 1, ly * .6 + (lid ? 2 : 1)); c.quadraticCurveTo(0, ly - 3, rx + 2, ly * .85 + 2); c.stroke();
-          if (near) { c.lineWidth = 2.2; c.beginPath(); c.moveTo(rx + 1, ly * .85 + 2); c.lineTo(rx + 5, ly * .85 - 1); c.stroke(); }
+          // outer-corner flick (the outer corner faces the ear, i.e. -x)
+          // (near eye: the ear side, -x; far eye: past the nose, +x)
+          { const d = near ? -1 : 1, fx = d * (rx + 1), fy = (near ? ly * .6 : ly * .85) + (lid ? 2 : 1), cat = L.eyeS === 'cat', k = L.fem ? 1.3 : .8;
+            c.lineWidth = L.fem ? 2.6 : 2; c.beginPath(); c.moveTo(fx - d * 3, fy - 1.5); c.quadraticCurveTo(fx + d * 2 * k, fy - .5, fx + d * (cat ? 7 : 4) * k, fy - (cat ? 4 : 2.5) * k); c.stroke();
+            if (L.fem && near) { c.lineWidth = 1.6; c.beginPath(); c.moveTo(fx - d * 4, fy - 3.5); c.quadraticCurveTo(fx, fy - 5, fx + d * 3, fy - 7.5); c.stroke(); } }
           c.lineWidth = 1.4; c.strokeStyle = rgba(ink, .55); c.beginPath(); c.moveTo(-rx * .6, ry - 1); c.quadraticCurveTo(0, ry + 1.5, rx * .7, ry - 2); c.stroke();
           if (L.cool && near && !lid) { c.lineWidth = 1.2; c.strokeStyle = rgba(ink, .45); c.beginPath(); c.moveTo(-rx + 1, -ry - 1); c.quadraticCurveTo(0, -ry - 5, rx + 1, -ry + 1); c.stroke(); }
-          if (eyes === 'soft') { c.lineWidth = 1.3; c.beginPath(); c.arc(0, ry + 5, rx * .8, Math.PI * 1.2, Math.PI * 1.8); c.stroke(); }
         }
       }
       if (E.bags) { c.strokeStyle = 'rgba(90,50,70,0.35)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 9, 6, .25, Math.PI - .25); c.stroke(); }
@@ -418,7 +433,7 @@ const Chars = (() => {
     // brows (thin, hair-coloured)
     const by = -12 - (E.brow || 0) * .6;
     c.strokeStyle = shade(L.hair, .05); c.lineWidth = L.cool ? 3.6 : 2.6; c.lineCap = 'round';
-    const brow = (x, w, inner) => { c.beginPath(); let iy = by, oy = by; if (E.worried) { iy = by - 4; oy = by + 1; } if (E.angry) { iy = by + 4; oy = by - 2; } c.moveTo(x - w, inner === 'r' ? oy : iy); c.quadraticCurveTo(x, by - 2.5, x + w, inner === 'r' ? iy : oy); c.stroke(); };
+    const brow = (x, w, inner) => { c.beginPath(); let iy = by - 1.6, oy = by + .6; if (E.worried) { iy = by - 4; oy = by + 1; } if (E.angry) { iy = by + 4; oy = by - 2; } c.moveTo(x - w, inner === 'r' ? oy : iy); c.quadraticCurveTo(x, by - 2.5, x + w, inner === 'r' ? iy : oy); c.stroke(); };
     brow(4, 8, 'r');
     if (E.browUp) { c.beginPath(); c.moveTo(20, by - 4); c.quadraticCurveTo(26, by - 10, 32, by - 5); c.stroke(); } else brow(26, 5.5, 'l');
     // blush (soft + hatch)
@@ -561,7 +576,7 @@ const Chars = (() => {
   }
 
   /* ---------------- main draw ---------------- */
-  const HEAD = .97, TS = .88;
+  const HEAD = 1.04, TS = .85;
   function draw(c, a, t) {
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
     const E = EXPR[a.expr] || EXPR.neutral;
@@ -573,7 +588,7 @@ const Chars = (() => {
     if (!a.noShadow) { const g = c.createRadialGradient(p.sit ? 20 * s : 0, 2, 2, p.sit ? 20 * s : 0, 2, 64 * s); g.addColorStop(0, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(p.sit ? 20 * s : 0, 2, (p.sit ? 74 : 58) * s * (L.w || 1), 11 * s, 0, 0, TAU); c.fill(); }
     c.scale(s * (a.facing || 1), s);
     if (a.dim) c.filter = `brightness(${a.dim})`;
-    const hipY = p.hipY + p.bob;
+    const hipY = p.hipY * (p.sit ? 1 : (L.legs || 1)) + p.bob;
     if (!a.hideLegs) {
       drawLeg(c, L, -6, hipY, p.legB, true, p.sit);
       drawLeg(c, L, 8, hipY, p.legF, false, p.sit);
@@ -581,7 +596,7 @@ const Chars = (() => {
     }
     c.save(); c.translate(0, hipY); c.rotate(p.lean);
     const w = L.w || 1;
-    const shB = [-16 * w, -140 * TS], shF = [12 * w, -140 * TS];
+    const shB = [-13 * w, -141 * TS], shF = [4 * w, -141 * TS];
     const hs = (L.head || 1) * HEAD;
     const headT = () => { c.translate(5, -156 * TS); c.rotate(p.tilt + p.nod); c.translate(0, -40 * hs); c.scale(hs, hs); };
     drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, a, p);

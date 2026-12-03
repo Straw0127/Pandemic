@@ -536,7 +536,8 @@ const Panel = (() => {
   function el() { return U.$('panel'); }
   function show(html, close) {
     const p = el(); p.innerHTML = `<div class="pn">${html}</div>`; p.classList.add('on'); open = true; onClose = close || null;
-    btns = [...p.querySelectorAll('.btn')]; sel = 0; mark();
+    btns = [...p.querySelectorAll('.btn:not([disabled])')]; sel = 0; mark();
+    btns.forEach((b, i) => b.addEventListener('mouseenter', () => { sel = i; mark(); }));
     p.onmousedown = e => { e.stopPropagation(); if (e.target === p) close_(); };
     return p;
   }
@@ -545,8 +546,8 @@ const Panel = (() => {
   function key(e) {
     if (e.key === 'Escape') { e.preventDefault(); Sound.sfx('click'); close_(); return; }
     if (!btns.length) return;
-    if (e.key === 'ArrowDown') { sel = (sel + 1) % btns.length; mark(); Sound.sfx('hover'); e.preventDefault(); }
-    if (e.key === 'ArrowUp') { sel = (sel + btns.length - 1) % btns.length; mark(); Sound.sfx('hover'); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { sel = (sel + 1) % btns.length; mark(); Sound.sfx('hover'); e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { sel = (sel + btns.length - 1) % btns.length; mark(); Sound.sfx('hover'); e.preventDefault(); }
     if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); btns[sel].click(); }
   }
   function settings(back) {
