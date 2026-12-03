@@ -1,0 +1,31 @@
+# Uploads the HTML5 build to itch.io with butler.
+# Runs only when started by hand (Actions tab -> "Deploy to itch.io" -> Run workflow).
+# Needs a repository secret named BUTLER_API_KEY (an itch.io API key: itch.io -> Settings -> API keys).
+# The itch.io project (straw0127/pandemic, kind: HTML) must already exist.
+name: Deploy to itch.io
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "itch.io target (user/game)"
+        default: "straw0127/pandemic"
+        required: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package the HTML5 build
+        run: bash tools/package.sh
+      - name: Install butler
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler && ./butler/butler -V
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: ./butler/butler push dist/pandemic "${{ github.event.inputs.target }}:html5" --userversion "${GITHUB_SHA::7}"
+      - name: Show build status
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: ./butler/butler status "${{ github.event.inputs.target }}:html5"
