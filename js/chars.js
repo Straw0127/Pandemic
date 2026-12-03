@@ -39,7 +39,7 @@ const Chars = (() => {
      idle:  default standing body language           gest: how much they talk with their hands */
   const PEOPLE = {
     // protagonist: tall, lean, sharp jaw, textured low-taper hair, quiet slouch with a hand in his pocket
-    migs: { skin: '#c98f60', hair: '#141013', hairHi: '#4a4256', hairS: 'migsRef', eye: '#3a2418', h: 1.04, legs: 1.13, w: .92, head: .95,
+    migs: { skin: '#c98f60', hair: '#141013', hairHi: '#4a4256', hairS: 'migsRef', eye: '#3a2418', h: 1.04, legs: 1.1, w: .92, head: 1.03,
       jaw: 'v', eyeS: 'anime', brow: 'straight', bw: 3.2, nose: 'bridge', mw: .95, ear: 1, idle: 'pocket', gest: .7 },
     // best friend: shorter, athletic, square jaw, big round eyes, thick brows, always moving
     caloy: { skin: '#a8714a', hair: '#120e0c', hairHi: '#5a3a26', hairS: 'crew', eye: '#3e2414', h: .95, legs: .98, w: 1.06,
@@ -72,7 +72,7 @@ const Chars = (() => {
   const shsGirl = Object.assign({}, uniGirl, { lace: '#7b2b3f', bottomC: '#5b2333', plaid: '#a85068', bow: '#5b2333' });
   const o = (...xs) => Object.assign({}, ...xs);
   // ages: 15 in 2018, 17 in 2020, 19 in 2022 — he grows taller and his face gets longer
-  const AGE15 = { h: .97, legs: 1.07, head: 1.0, w: .9 }, AGE17 = { h: 1.04, legs: 1.13, head: .95 }, AGE19 = { h: 1.08, legs: 1.15, head: .93, w: .95 };
+  const AGE15 = { h: .97, legs: 1.06, head: 1.08, w: .9 }, AGE17 = { h: 1.04, legs: 1.1, head: 1.03 }, AGE19 = { h: 1.08, legs: 1.12, head: 1.0, w: .95 };
   const SIG = { top: 'hoodieP', topC: '#2b2c33', collar: '#f2f2ef', underHem: '#f2f2ef', bottom: 'pants', bottomC: '#1b1c21', shoe: '#ededea' };
   const LOOKS = {
     // Migs — 2018: the charcoal hoodie already over his uniform; 2020: whatever he picks from his cabinet; 2022: SHS
@@ -219,25 +219,28 @@ const Chars = (() => {
   function idle(p, L, a, t, ph) {
     const sway = wob(t * .5, ph), br = sn(t, 1.6, ph);
     p.lean = -.012 + sway * .012; p.legB = [-.05 - sway * .02, .03]; p.legF = [.06 + sway * .02, .04];
+    const R = (sd, x, y) => reach(p, sd, x, y, L);
     switch (L.idle) {
-      case 'pocket': // one hand in the pocket, weight on the back leg, a slight slouch
-        p.armF = [-.1 + br * .01, .46]; p.handF = 'pocket'; p.armB = [-.06 + br * .012, .2]; p.lean = .01 + sway * .01; p.tilt = -.03; p.legF = [.12, .1]; break;
+      case 'pocket': // one hand in the side pocket, weight on the back leg, a slight slouch
+        p.lean = .01 + sway * .01; p.tilt = -.03; p.legF = [.12, .1];
+        if (L.top === 'hoodieP') { p.lean = .025 + sway * .01; p.nod = .04; R('F', 24, 4 + br * .6); p.handF = 'pocket'; R('B', 14, 2 + br * .6); p.handB = 'hidden'; if (a.away) { p.armFBehind = true; p.handF = 'hidden'; } break; }
+        R('F', 10, 14 + br * .6); p.handF = 'pocket'; R('B', -16, 64 + br); p.handB = 'relax'; break;
       case 'pocket2':
-        p.armF = [-.1, .46]; p.handF = 'pocket'; p.armB = [-.16, .5]; p.handB = 'pocket'; p.lean = .005; break;
+        p.lean = .005; R('F', 10, 14); p.handF = 'pocket'; R('B', -20, 12); p.handB = 'pocket'; break;
       case 'cross': // arms folded, upright
         p.armF = [.2 + br * .01, -1.82]; p.foreF = .62; p.armB = [-.12, .5]; p.handF = 'hidden'; p.handB = 'hidden'; p.lean = -.02; p.tilt = -.02; break;
       case 'hip': // hand on the hip, chin up, weight on one leg
-        p.armF = [-.55, 1.28]; p.handF = 'hip'; p.armB = [-.04 + br * .01, .18]; p.lean = -.03 + sway * .015; p.tilt = -.06; p.legF = [.16, .05]; p.legB = [-.08, .04]; break;
-      case 'clasp': // hands together in front
-        p.armF = [.14, .32]; p.armB = [.22, .46]; p.handF = 'relax'; p.handB = 'relax'; p.lean = -.005; p.tilt = .04; p.legF = [.03, .02]; p.legB = [-.02, .02]; break;
+        p.armF = [-.55, 1.28]; p.handF = 'hip'; p.lean = -.03 + sway * .015; p.tilt = -.06; p.legF = [.16, .05]; p.legB = [-.08, .04]; R('B', -12, 66 + br); break;
+      case 'clasp': // hands together in front of the hips
+        p.lean = -.005; p.tilt = .04; p.legF = [.03, .02]; p.legB = [-.02, .02]; R('F', 22, 16 + br * .5); R('B', 18, 18 + br * .5); p.handF = 'relax'; p.handB = 'relax'; break;
       case 'belly': // big guy, arms a little out, leaning back
-        p.armF = [.07 + br * .015, .2]; p.armB = [-.1 + br * .015, .2]; p.lean = -.04 + sway * .01; p.legF = [.09, .03]; p.legB = [-.09, .03]; break;
-      case 'strap': // holding a backpack strap
-        p.armF = [-.1, 2.9]; p.handF = 'fist'; p.armB = [-.05, .2]; p.bag = true; break;
+        p.lean = -.04 + sway * .01; p.legF = [.09, .03]; p.legB = [-.09, .03]; R('F', 12 + br, 58); R('B', -18, 56); break;
+      case 'strap': // holding a backpack strap at the chest
+        R('F', 14, -84); p.handF = 'fist'; R('B', -14, 62); p.bag = true; break;
       case 'behind':
         p.armF = [-.28, .22]; p.handF = 'hidden'; p.armFBehind = true; p.armB = [-.3, .3]; p.handB = 'hidden'; p.lean = -.025; break;
-      default: // loose: arms hanging, restless
-        p.armF = [.03 + sway * .04, .18 + br * .02]; p.armB = [-.08 - sway * .03, .16]; break;
+      default: // loose: arms hang beside the thighs, a little restless
+        R('F', 2 + sway * 4, 66 + br); R('B', -16 - sway * 3, 62 + br);
     }
   }
   // two-bone IK for an arm: angles that put the hand at (dx, dy) from the shoulder, elbow bending down
@@ -246,6 +249,14 @@ const Chars = (() => {
     const base = Math.atan2(dx, dy), inner = Math.acos(U.clamp((A1 * A1 + A2 * A2 - d * d) / (2 * A1 * A2), -1, 1));
     const off = Math.asin(U.clamp(A2 * Math.sin(inner) / d, -1, 1));
     return [base - off, Math.PI - inner];
+  }
+  // put a hand at (x, y) measured from the hip; the elbow bends down/back like a real arm
+  function reach(p, side, x, y, L) {
+    const w = (L && L.w) || 1, sx = side === 'F' ? 4 * w : -13 * w, sy = -127;
+    const r = Math.hypot(x - sx, y - sy), [u, b] = ik(x - sx, y - sy);
+    p['arm' + side] = [u + p.lean, b];
+    if (side === 'F') p.foreF = 1; else p.foreB = 1;
+    return r;
   }
   function pose(a, t, L) {
     const p = { hipY: -200, hipX: 0, lean: 0, bob: 0, legB: [-.04, 0], legF: [.05, 0], armB: [-.08, .15], armF: [.1, .2], tilt: 0, nod: 0, prop: null, sit: false, lie: 0, handF: 'relax', handB: 'relax' };
@@ -260,7 +271,7 @@ const Chars = (() => {
         p.legF = [s * .4, Math.max(0, -Math.sin(w + .9)) * .75 + .06]; p.legB = [-s * .4, Math.max(0, Math.sin(w + .9)) * .75 + .06];
         p.armF = [-s * .32, .28 + Math.max(0, -s) * .2]; p.armB = [s * .32, .28 + Math.max(0, s) * .2];
         p.bob = -Math.abs(Math.cos(w)) * 5 + 2; p.lean = .035; p.tilt = Math.sin(w * 2) * .01;
-        if (L.idle === 'pocket') { p.armF = [-.1, .46]; p.handF = 'pocket'; }
+        if (L.idle === 'pocket') { if (L.top === 'hoodieP') { reach(p, 'F', 14, -12, L); p.armF[0] += p.lean; reach(p, 'B', 8, -14, L); p.handB = 'hidden'; } else p.armF = [-.1, .46]; p.handF = 'pocket'; }
         break;
       }
       case 'run': {
@@ -271,14 +282,14 @@ const Chars = (() => {
       }
       case 'lookUp': idle(p, L, a, t, ph); p.tilt = -.3; p.nod = -.12; p.lean = -.04; break;
       case 'lookDown': idle(p, L, a, t, ph); p.nod = .32; p.lean = .03; p.tilt = .04; break;
-      case 'drink': { const [u, b] = ik(30, -20); p.armF = [u, b]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [-.06, .2]; p.tilt = -.12; break; }
-      case 'mug': p.armF = [.3, 1.5]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [.25, 1.3]; p.handB = 'relax'; p.nod = .08; break;
-      case 'cook': p.armF = [1.0 + sn(t, 3.2, ph) * .14, .85 + sn(t, 3.2, ph + 1.2) * .12]; p.handF = 'hold'; p.prop = a.prop || 'spatula'; p.armB = [.9, .75]; p.handB = 'relax'; p.nod = .2; p.lean = .05; break;
-      case 'wash': p.armF = [.95 + sn(t, 5, ph) * .08, 1.0 + sn(t, 5, ph + 1) * .16]; p.armB = [.85, .95]; p.handF = 'open'; p.handB = 'hold'; p.prop = 'plate'; p.nod = .22; p.lean = .07; break;
-      case 'sweep': p.armF = [.45 + sn(t, 3.6, ph) * .28, .55]; p.armB = [.7 + sn(t, 3.6, ph) * .28, .95]; p.handF = p.handB = 'fist'; p.prop = 'broom'; p.nod = .16; p.lean = .08; break;
-      case 'type': p.armF = [.42, 1.85 + sn(t, 14, ph) * .05]; p.handF = 'hold'; p.armB = [.36, 1.82 + sn(t, 12.5, ph + 1) * .05]; p.handB = 'hold'; p.nod = .22; p.prop = 'phone'; p.lean = .02; break;
-      case 'photo': p.armF = [1.7, .45]; p.armB = [1.58, .52]; p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; p.tilt = -.04; p.lean = -.01; break;
-      case 'hug': p.armF = [1.25, 1.65]; p.armB = [1.15, 1.55]; p.handF = p.handB = 'open'; p.lean = .07; p.nod = .12; p.tilt = .08; break;
+      case 'drink': p.tilt = -.12; reach(p, 'F', 42, -124, L); p.handF = 'hold'; p.prop = 'mugLip'; reach(p, 'B', -16, 62, L); break;
+      case 'mug': p.nod = .08; reach(p, 'F', 34, -64, L); p.handF = 'hold'; p.prop = 'mug'; reach(p, 'B', 26, -60, L); p.handB = 'relax'; break;
+      case 'cook': p.nod = .2; p.lean = .05; reach(p, 'F', 62 + sn(t, 3.2, ph) * 8, -14 + sn(t, 3.2, ph + 1.4) * 5, L); p.handF = 'hold'; p.prop = a.prop || 'spatula'; reach(p, 'B', 52, -8, L); p.handB = 'fist'; break;
+      case 'wash': p.nod = .24; p.lean = .07; reach(p, 'F', 54, -10, L); p.handF = 'hold'; p.prop = 'plate'; reach(p, 'B', 62 + sn(t, 5, ph) * 7, -2 + sn(t, 5, ph + 1) * 4, L); p.handB = 'open'; break;
+      case 'sweep': p.nod = .16; p.lean = .08; { const k = sn(t, 3.6, ph) * 10; reach(p, 'F', 16 + k * .5, -74, L); reach(p, 'B', 40 + k, -4, L); } p.handF = p.handB = 'hold'; p.prop = 'broom'; break;
+      case 'type': p.nod = .26; p.lean = .02; reach(p, 'F', 30, -96 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 24, -94 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; break;
+      case 'photo': p.tilt = -.04; reach(p, 'F', 74, -150, L); reach(p, 'B', 66, -146, L); p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; break;
+      case 'hug': p.lean = .07; p.nod = .12; p.tilt = .08; reach(p, 'F', 56, -96, L); reach(p, 'B', 48, -90, L); p.handF = p.handB = 'open'; break;
       case 'wave': p.armF = [2.55 + sn(t, 6, ph) * .22, .3 + sn(t, 6, ph + .6) * .25]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
       case 'laugh': { // bend forward a little, shoulders shaking, hand on the belly
         const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; p.armF = [.3, -1.6]; p.foreF = .72; p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
@@ -294,7 +305,7 @@ const Chars = (() => {
       case 'raise': p.armF = [3.0, .1]; p.handF = 'open'; break;
       case 'cheer': p.armF = [2.7 + sn(t, 8, ph) * .1, .25]; p.armB = [2.5 + sn(t, 8, ph + 1) * .1, .25]; p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
       case 'hold': p.armF = [.3, 1.55]; p.handF = 'hold'; p.armB = [-.06, .2]; p.prop = a.prop || 'cup'; break;
-      case 'phone': p.armF = [.42, 1.85]; p.handF = 'hold'; p.armB = [.3, 1.62]; p.handB = 'relax'; p.nod = .22; p.prop = 'phone'; p.lean = .02; break;
+      case 'phone': p.nod = .24; p.lean = .02; reach(p, 'F', 30, -98, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 22, -90, L); p.handB = 'relax'; break;
       case 'thermo': p.armF = [1.35, .15]; p.handF = 'hold'; p.prop = 'thermo'; break;
       case 'stretch': p.armF = [2.9, .2]; p.armB = [2.8, .2]; p.handF = p.handB = 'open'; p.tilt = -.15; p.lean = -.05; break;
       case 'dance': case 'danceWrong': {
@@ -321,21 +332,24 @@ const Chars = (() => {
       case 'sit': case 'sitTable': case 'eat': case 'phoneSit': case 'sitSad': case 'sitTired': case 'sitLaugh': case 'sitHappy':
       case 'sitDrink': case 'sitMug': case 'laptop': case 'typeSit': case 'sitTalk': case 'sitLookDown': case 'sitCry': {
         p.sit = true; p.hipY = -(a.seat || 104); p.legF = [1.5, 1.42]; p.legB = [1.42, 1.38];
-        p.armF = [.32, .95]; p.armB = [.2, .95]; p.lean = .03;
-        if (a.pose === 'sitTable') { p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; }
-        if (a.pose === 'eat') { const k = (Math.sin(t * 1.7 + ph) + 1) / 2; p.armF = [.7 + k * .35, .9 + k * 1.3]; p.armB = [.8, .8]; p.handF = 'hold'; p.handB = 'flat'; p.prop = 'spoon'; p.nod = .06 - k * .06; }
-        if (a.pose === 'phoneSit') { p.armF = [.5, 1.72]; p.armB = [.38, 1.55]; p.handF = 'hold'; p.nod = .24; p.prop = 'phone'; p.lean = .1; }
+        p.lean = .03; reach(p, 'F', 58, -14, L); reach(p, 'B', 44, -16, L); p.handF = p.handB = 'flat';
+        const TY = -(a.table || 44); // forearms rest on the table top
+        if (a.pose === 'sitTable') { p.lean = .06; reach(p, 'F', 50, TY - 4, L); reach(p, 'B', 42, TY - 2, L); p.handF = 'flat'; p.handB = 'relax'; }
+        if (a.pose === 'eat') { // scoop from the plate, lift to the mouth, chew
+          const cy = (t * .55 + ph * .1) % 1, E2 = U.ease.inOut, k = cy < .35 ? E2(cy / .35) : cy < .55 ? 1 : 1 - E2(Math.min(1, (cy - .55) / .3));
+          p.lean = .1 - k * .04; p.nod = .14 - k * .16; reach(p, 'F', 58 - k * 16, TY - 6 - k * 70, L); p.handF = 'hold'; p.prop = 'spoonH'; reach(p, 'B', 46, TY - 2, L); p.handB = 'hold'; }
+        if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 30, -70, L); p.handB = 'relax'; }
         if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; p.armF = [.55, .28]; p.armB = [.45, .28]; }
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
         if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; p.armF = [.4, -1.5]; p.foreF = .72; p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
-        if (a.pose === 'sitDrink') { const [u, b] = ik(30, -20); p.armF = [u, b]; p.handF = 'hold'; p.prop = 'mug'; p.tilt = -.12; p.armB = [.78, .82]; p.handB = 'flat'; }
-        if (a.pose === 'sitMug') { p.armF = [.75, 1.1]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [.8, .95]; p.handB = 'relax'; p.nod = .06; }
-        if (a.pose === 'laptop') { p.armF = [.95, .58 + sn(t, 11, ph) * .05]; p.armB = [.88, .62 + sn(t, 9.5, ph + 2) * .05]; p.handF = p.handB = 'flat'; p.nod = .14; p.lean = .06; }
-        if (a.pose === 'typeSit') { p.armF = [.5, 1.72 + sn(t, 14, ph) * .05]; p.armB = [.44, 1.68 + sn(t, 12.5, ph + 1) * .05]; p.handF = p.handB = 'hold'; p.nod = .24; p.prop = 'phone'; p.lean = .1; }
-        if (a.pose === 'sitTalk') { const n1 = (wob(t * 1.4, ph) + 1) / 2; p.armF = [.8 + n1 * .35, 1.2 + n1 * .5]; p.handF = 'open'; p.armB = [.78, .82]; p.handB = 'flat'; }
-        if (a.pose === 'sitLookDown') { p.nod = .3; p.lean = .1; p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; }
-        if (a.pose === 'sitCry') { p.nod = .26; p.lean = .2; const [u, b] = ik(34, -6); p.armF = [u, b]; p.handF = 'flat'; p.armB = [.6, .5]; p.bob = sn(t, 3.4, ph) * 1.4; }
-        if (a.pose === 'sitHappy') { p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; p.tilt = Math.sin(t * 1.3 + ph) * .04; }
+        if (a.pose === 'sitDrink') { p.tilt = -.12; reach(p, 'F', 42, -124, L); p.handF = 'hold'; p.prop = 'mugLip'; }
+        if (a.pose === 'sitMug') { p.nod = .08; reach(p, 'F', 46, -40, L); p.handF = 'hold'; p.prop = 'mug'; reach(p, 'B', 38, -38, L); p.handB = 'relax'; }
+        if (a.pose === 'laptop') { p.nod = .16; p.lean = .07; reach(p, 'F', 64, -30 + sn(t, 11, ph) * 1.5, L); reach(p, 'B', 52, -28 + sn(t, 9.5, ph + 2) * 1.5, L); p.handF = p.handB = 'flat'; p.lapProp = 'laptop'; }
+        if (a.pose === 'typeSit') { p.lean = .1; p.nod = .28; reach(p, 'F', 38, -76 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 32, -74 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; }
+        if (a.pose === 'sitTalk') { const n1 = (wob(t * 1.4, ph) + 1) / 2; reach(p, 'F', 52 + n1 * 14, -56 - n1 * 26, L); p.handF = 'open'; }
+        if (a.pose === 'sitLookDown') { p.nod = .3; p.lean = .1; reach(p, 'F', 50, -12, L); reach(p, 'B', 46, -10, L); p.handF = p.handB = 'relax'; }
+        if (a.pose === 'sitCry') { p.nod = .26; p.lean = .2; p.bob = sn(t, 3.4, ph) * 1.4; reach(p, 'F', 40, -168, L); p.handF = 'flat'; reach(p, 'B', 44, -12, L); }
+        if (a.pose === 'sitHappy') { p.lean = .05; reach(p, 'F', 50, -(a.table || 44) - 4, L); reach(p, 'B', 42, -(a.table || 44) - 2, L); p.handF = 'flat'; p.handB = 'relax'; p.tilt = Math.sin(t * 1.3 + ph) * .04; }
         break;
       }
       case 'floorPhone': case 'floor': case 'floorSad': {
@@ -579,8 +593,8 @@ const Chars = (() => {
       // bare shoulder: a little deltoid shading where the strap ends
       c.fillStyle = rgba(shade(L.skin, -.25), .35); c.beginPath(); c.ellipse(sx + 2, sy + 8, 9 * w, 13 * w, upA, 0, TAU); c.fill();
     } else {
-      const ov = L.top === 'oversized', sl = ov ? .92 : .58, sw = ov ? 1.22 : 1;
-      limb2(c, sx, sy, sx + (ex - sx) * sl, sy + (ey - sy) * sl, 25 * w * sw, 22.5 * w * sw, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
+      const ov = L.top === 'oversized', sl = ov ? .9 : .56, sw = ov ? 1.18 : 1;
+      limb2(c, sx, sy, sx + (ex - sx) * sl, sy + (ey - sy) * sl, 21 * w * sw, 18.5 * w * sw, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
       if (L.top === 'polo' || L.top === 'blouse') { const mx = sx + (ex - sx) * .58, my = sy + (ey - sy) * .58; c.strokeStyle = rgba(inkOf(sleeve), .35); c.lineWidth = 1.3; c.beginPath(); c.moveTo(mx - 9 * w, my - 3); c.lineTo(mx + 9 * w, my + 2); c.stroke(); }
     }
     if (!back && L.band) drawWristThing(c, ex, ey, hx, hy, L.band, w);
@@ -588,7 +602,7 @@ const Chars = (() => {
     if (back && L.watch) drawWristThing(c, ex, ey, hx, hy, null, w, 'watch');
     drawHand(c, L, hx, hy, foA, hand, dk);
     // a hand in the pocket disappears behind the pocket's edge
-    if (hand === 'pocket' && L.bottom !== 'none') {
+    if (hand === 'pocket' && L.bottom !== 'none' && L.top !== 'hoodieP') {
       const pc = shade(L.top === 'hoodieP' ? L.topC : (L.bottom === 'skirt' || L.bottom === 'skirtLong' || (jacket && L.hoodie) ? (L.hoodie || L.bottomC) : (L.bottomC || '#333')), dk);
       c.save(); c.translate(hx, hy); c.rotate(-foA * .4);
       c.beginPath(); c.moveTo(-11 * w, -4); c.quadraticCurveTo(0, -9, 11 * w, -6); c.lineTo(10 * w, 14); c.lineTo(-10 * w, 14); c.closePath();
@@ -604,7 +618,7 @@ const Chars = (() => {
   function torsoPath(c, w, top, p, L, tankCut) {
     const big = top === 'oversized' ? 1.16 : top === 'hoodieP' ? 1.08 : 1;
     const waist = (top === 'daster' ? 34 : 22) * w * big, sh = 30 * w * (top === 'oversized' ? 1.12 : big);
-    const hem = top === 'daster' ? (p.sit ? 30 : 108) : top === 'hoodieP' ? 30 : top === 'oversized' ? 44 : top === 'tank' ? 26 : (L.untuck ? 34 : 14);
+    const hem = top === 'daster' ? (p.sit ? 30 : 108) : top === 'hoodieP' ? 22 : top === 'oversized' ? 44 : top === 'tank' ? 26 : (L.untuck ? 34 : 14);
     c.beginPath(); c.moveTo(-waist - 3, hem);
     if (tankCut) { // sando: deep armholes, thin straps, a scooped neck
       c.quadraticCurveTo(-waist - 6, -70, -sh + 4, -104); c.quadraticCurveTo(-sh + 14, -112, -16, -152); c.lineTo(-7, -152); c.quadraticCurveTo(2, -126, 12, -152); c.lineTo(20, -152); c.quadraticCurveTo(sh - 8, -112, sh - 1, -102); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem);
@@ -612,6 +626,14 @@ const Chars = (() => {
     if ((L.untuck || LOOSE[top]) && top !== 'daster') c.quadraticCurveTo(4, hem + 4, -waist - 3, hem);
     c.closePath();
     return { waist, sh, hem };
+  }
+  // the hoodie's front pocket (also redrawn over a forearm whose hand is tucked inside it)
+  function kangaroo(c, L) {
+    const col = L.topC || '#888', w = L.w || 1;
+    c.beginPath(); c.moveTo(-12, -40); c.lineTo(22, -40); c.quadraticCurveTo(28, -18, 33 * w, 8); c.lineTo(-18, 8); c.quadraticCurveTo(-18, -18, -12, -40); c.closePath();
+    c.fillStyle = shade(col, -.04); c.fill(); c.strokeStyle = rgba(inkOf(col), .7); c.lineWidth = 1.6; c.stroke();
+    c.strokeStyle = rgba(shade(col, .25), .35); c.beginPath(); c.moveTo(-10, -37); c.lineTo(20, -37); c.stroke();
+    c.strokeStyle = rgba(shade(col, -.35), .45); c.lineWidth = 1.3; c.beginPath(); c.moveTo(18, -26); c.quadraticCurveTo(8, -14, 22, -2); c.stroke(); // the bulge of a hand inside
   }
   function drawTorso(c, L, a, p) {
     const w = L.w || 1, col = L.topC || '#888', top = L.top, light = col === '#f6f6f2' || col === '#f8f8f4' || col === '#f0f0ea' || col === '#f4f4f0' || col === '#fbf8f2';
@@ -635,11 +657,7 @@ const Chars = (() => {
     if (top === 'hoodieP') {
       c.fillStyle = shade(col, -.12); c.fillRect(-80, hem - 11, 170, 11); // ribbed waistband
       c.strokeStyle = rgba(shade(col, -.35), .5); c.lineWidth = 1; for (let x = -waist; x < waist + 6; x += 5) { c.beginPath(); c.moveTo(x, hem - 10); c.lineTo(x, hem); c.stroke(); }
-      if (!away) { // kangaroo pocket
-        c.beginPath(); c.moveTo(-12, -32); c.lineTo(24, -32); c.quadraticCurveTo(30, -10, 34 * w, 18); c.lineTo(-18, 18); c.quadraticCurveTo(-18, -10, -12, -32); c.closePath();
-        c.fillStyle = shade(col, -.04); c.fill(); c.strokeStyle = rgba(inkOf(col), .7); c.lineWidth = 1.6; c.stroke();
-        c.strokeStyle = rgba(shade(col, .25), .35); c.beginPath(); c.moveTo(-10, -29); c.lineTo(22, -29); c.stroke();
-      } else { c.strokeStyle = rgba(shade(col, -.3), .4); c.lineWidth = 1.4; c.beginPath(); c.moveTo(4, -146); c.lineTo(4, hem - 12); c.stroke(); }
+      if (!away) kangaroo(c, L); else { c.strokeStyle = rgba(shade(col, -.3), .4); c.lineWidth = 1.4; c.beginPath(); c.moveTo(4, -146); c.lineTo(4, hem - 12); c.stroke(); }
     }
     if (L.stains) { ell(c, 10, -60, 10, 6, 'rgba(40,30,20,0.25)'); ell(c, -14, -90, 6, 4, 'rgba(40,30,20,0.2)'); }
     if (top === 'guard') { rect(c, 14, -126, 14, 16, '#d9b13a'); rect(c, -32 * w, -152, 22, 8, '#d9b13a'); line(c, 4, -150, 4, 0, 2, 'rgba(0,0,0,0.25)'); }
@@ -1115,9 +1133,62 @@ const Chars = (() => {
     c.restore();
   }
 
+  // things held IN the grip: drawn upright around the fist's centre, then the fingers close over them
+  function gripC(h, L) { const k = (L.fem ? 1.08 : 1.24) * Math.pow(L.w || 1, .35); return [h[0] + Math.sin(h[2]) * 15 * k, h[1] + Math.cos(h[2]) * 15 * k]; }
+  function drawHeld(c, kind, af, ab, L, a, t) {
+    const [gx, gy] = gripC(af, L);
+    c.save(); c.translate(gx, gy); c.lineJoin = 'round';
+    if (kind === 'mugLip') { // tipped toward the lips, handle on the far side
+      c.translate(4, -4); c.rotate(-.95);
+      fillRR(c, -11, -15, 23, 28, 4, '#f3efe6'); c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(-11, -15, 6, 28);
+      rect(c, -11, -5, 23, 7, '#c0503c'); A.rr(c, -11, -15, 23, 28, 4); outline(c, '#8a857c', 1.6);
+      ell(c, .5, -15, 11.5, 3.2, '#e6e0d4'); c.strokeStyle = '#8a857c'; c.lineWidth = 1.3; c.beginPath(); c.ellipse(.5, -15, 11.5, 3.2, 0, 0, TAU); c.stroke();
+      ell(c, .5, -14.4, 9, 2, '#5a3a24');
+    } else if (kind === 'phoneH') { // held low in front of the chest, top tipped away, screen up toward the face
+      c.rotate(.55); c.translate(0, -18);
+      const glow = c.createRadialGradient(-6, -4, 2, -6, -4, 60); glow.addColorStop(0, 'rgba(190,220,255,.28)'); glow.addColorStop(1, 'rgba(190,220,255,0)');
+      if (a.phoneOn !== false) { c.save(); c.rotate(-.55); c.fillStyle = glow; c.beginPath(); c.ellipse(-16, -20, 46, 34, -.5, 0, TAU); c.fill(); c.restore(); }
+      fillRR(c, -5, -25, 10, 50, 3, '#1a1a20'); A.rr(c, -5, -25, 10, 50, 3); outline(c, '#000', 1.4);
+      rect(c, -5, -23, 3, 46, a.phoneOn !== false ? '#d4e6ff' : '#2a2c33');
+      rect(c, 1, -21, 2, 6, '#3a3c44'); // camera bump on the back
+    } else if (kind === 'plate') { // gripped by the rim, tipped toward the faucet
+      c.translate(16, 0); c.rotate(-.45);
+      ell(c, 0, 0, 22, 7, '#f2f2f2'); c.strokeStyle = '#8f9aa0'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 0, 22, 7, 0, 0, TAU); c.stroke();
+      ell(c, 0, -1, 13, 3.6, '#e2e6e8'); ell(c, 6, -2, 5, 1.6, 'rgba(255,255,255,.9)');
+      c.fillStyle = 'rgba(255,255,255,.75)'; [[-8, -6], [3, -9], [12, -5]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 2.4, 0, TAU); c.fill(); }); // suds
+    } else if (kind === 'spoonH') { // spoon pointing forward out of the fist, bowl tipped up
+      c.rotate(-1.25); line(c, 0, 6, 0, -30, 3, '#c9ced4'); ell(c, 0, -34, 5, 7.5, '#dfe3e8'); c.strokeStyle = '#8a9098'; c.lineWidth = 1; c.beginPath(); c.ellipse(0, -34, 5, 7.5, 0, 0, TAU); c.stroke(); ell(c, 0, -35, 3, 4, '#f2eee4');
+    } else if (kind === 'broom' && ab) { // the stick runs through both fists
+      const [bx, by] = gripC(ab, L); let dx = bx - gx, dy = by - gy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const ang = Math.atan2(dx, dy);
+      c.rotate(-ang);
+      line(c, 0, -40, 0, 150, 5, '#a4793f'); line(c, 1.5, -40, 1.5, 150, 1.2, 'rgba(255,255,255,.25)');
+      c.beginPath(); c.moveTo(-6, 146); c.lineTo(6, 146); c.lineTo(24, 214); c.quadraticCurveTo(0, 220, -24, 214); c.closePath(); c.fillStyle = '#c9a85a'; c.fill(); outline(c, '#8a6a2a', 1.6);
+      c.strokeStyle = '#8a6a2a'; c.lineWidth = 1.1; for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(i * 1.4, 150); c.lineTo(i * 5.6, 212); c.stroke(); }
+      rect(c, -7, 142, 14, 8, '#c0503c');
+    }
+    c.restore();
+  }
+  // laptop resting on the thighs: keyboard deck near the belly, lid up at the far end, glow on the face
+  function drawLap(c, p, a, t) {
+    c.save(); c.lineJoin = 'round';
+    const y = -15, x0 = 14, x1 = 98;
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x0, y + 4, x1 - x0, 5);
+    c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y - 2); c.lineTo(x1, y + 5); c.lineTo(x0 + 2, y + 6); c.closePath(); c.fillStyle = '#a9afb8'; c.fill(); outline(c, '#4c5260', 1.6);
+    line(c, x0 + 4, y + 1, x1 - 6, y - 1, 1.2, 'rgba(255,255,255,.6)');
+    // lid: back of the screen faces us, the lit panel faces him
+    c.save(); c.translate(x1 - 2, y - 2); c.rotate(-.24);
+    if (a.phoneOn !== false) { const g = c.createLinearGradient(-6, -40, -70, -40); g.addColorStop(0, 'rgba(190,215,255,.3)'); g.addColorStop(1, 'rgba(190,215,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(-4, 0); c.lineTo(-4, -86); c.lineTo(-80, -110); c.lineTo(-80, 10); c.closePath(); c.fill(); }
+    fillRR(c, -5, -86, 7, 88, 2.5, '#8d939e'); A.rr(c, -5, -86, 7, 88, 2.5); outline(c, '#3e4350', 1.6);
+    rect(c, -5, -82, 2, 80, a.phoneOn !== false ? '#cfe0ff' : '#2a2c33');
+    c.restore(); c.restore();
+  }
+
   /* ---------------- main draw ---------------- */
   const HEAD = .84, TS = .9;
-  const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1 };
+  const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1, mugLip: 1, phoneH: 1, plate: 1, spoonH: 1 };
+  const away0 = a => !!a.away;
+  const HELD = { mugLip: 1, phoneH: 1, plate: 1, broom: 1, spoonH: 1 };
   function draw(c, a, t) {
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
     const E = EXPR[a.expr] || EXPR.neutral;
@@ -1145,6 +1216,7 @@ const Chars = (() => {
       drawLeg(c, L, 8, 0, p.legF, false, sitting);
       if (L.bottom === 'skirt' || L.bottom === 'skirtLong') drawSkirt(c, L, Object.assign({}, p, { hipY: 0 }));
     }
+    if (p.lapProp && !away0(a)) drawLap(c, p, a, t);
     c.rotate(p.lean);
     const w = L.w || 1, br = Math.sin(t * 1.6 + ph);
     const shY = -141 * TS - br * .9 * (1 - p.lie);
@@ -1156,7 +1228,7 @@ const Chars = (() => {
     // a backpack hangs behind the shoulders (seen whole from behind)
     const pack = () => { if (!L.backpack) return; const bc = L.backpack; c.save(); c.scale(1, TS); c.translate(away ? -2 : -38 * w, -150); fillRR(c, -22, 6, 44, 80, 12, bc); A.rr(c, -22, 6, 44, 80, 12); outline(c, inkOf(bc), 2.2); fillRR(c, -16, 46, 32, 32, 8, shade(bc, -.12)); A.rr(c, -16, 46, 32, 32, 8); outline(c, inkOf(bc), 1.4); line(c, -14, 50, 14, 50, 1.6, '#8a8f99'); c.fillStyle = rgba(shade(bc, .4), .35); c.fillRect(14, 6, 8, 70); c.restore(); };
     if (p.armFBehind) drawArm(c, L, shF[0] - 6, shF[1], [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
-    drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
+    const ab = drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
     if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS) && !away) { c.save(); headT(); hairBack(c, L, t); c.restore(); }
     if (!away) pack();
     c.save(); c.scale(1, TS * (1 + br * .005)); drawTorso(c, L, a, p); c.restore();
@@ -1182,7 +1254,12 @@ const Chars = (() => {
     let af = [0, 0, 0];
     if (!p.armFBehind) {
       af = drawArm(c, L, shF[0], shF[1], [p.armF[0] - p.lean, p.armF[1]], false, p.handF, p);
-      if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
+      if (p.handF === 'pocket' && L.top === 'hoodieP' && !away) { c.save(); c.scale(1, TS); kangaroo(c, L); c.restore(); }
+      if (p.prop && HELD[p.prop]) {
+        drawHeld(c, p.prop, af, ab, L, a, t);
+        if (p.prop === 'broom' && ab) drawHand(c, L, ab[0], ab[1], ab[2], 'hold', -.14);
+        if (p.handF === 'hold' || p.prop === 'broom') drawHand(c, L, af[0], af[1], af[2], 'hold', 0);
+      } else if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
     }
     if (a.blanket && p.lie > .5) { // a thin kumot pulled up to the chest, with a few soft folds
       const bc = a.blanket, sway = Math.sin(t * 1.6 + ph) * 1.5;
@@ -1196,7 +1273,7 @@ const Chars = (() => {
     const pm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(af[0], af[1]));
     c.restore();
     a.handX = pm.x; a.handY = pm.y; a.headX = hm.x; a.headY = hm.y;
-    a.phoneLit = p.prop === 'phone' && a.phoneOn !== false;
+    a.phoneLit = (p.prop === 'phone' || p.prop === 'phoneH' || p.lapProp === 'laptop') && a.phoneOn !== false;
   }
 
   /* blinking, glancing around, easing the head into each expression */
