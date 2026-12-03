@@ -1,0 +1,18 @@
+# local test output and build artefacts
+tools/test/shots/
+dist/
+*.zip
+node_modules/
+# Blender temp files
+*.blend1
+*.png.tmp
+__pycache__/
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# never commit secrets
+.env
+*.key
+butler_creds*
