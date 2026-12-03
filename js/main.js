@@ -91,7 +91,7 @@ const Menu = (() => {
     Object.assign(G.cam, { cx: 1150, cy: 470, z: 1.3 });
     E.place('migs', 'migs20', 1250, { pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' });
     E.grade('night', 0); E.fadeNow(1, '#000');
-    Sound.music('menu', 2.5); Sound.amb(['fan', 'crickets'], 2);
+    Sound.music('theme', 2.5); Sound.amb(['fan', 'crickets'], 2);
     E.fade(0, 2400).catch(() => { });
   }
   function show(first) {
@@ -129,6 +129,7 @@ const Menu = (() => {
   function activate(i) {
     Sound.init(); Sound.sfx('click');
     const k = items[i].k;
+    if ((k === 'cont' || k === 'new') && G.settings.autoFs !== false) FS.enter(); // still inside the click / key press
     if (k === 'cont') { const s = E.getSave(); if (!s) return; G.choices = s.choices || {}; G.flags = s.flags || {}; G.history = []; hide(); fadeOutThen(() => Game.play(s.scene)); }
     if (k === 'new') {
       if (E.getSave()) {
@@ -162,7 +163,7 @@ const Menu = (() => {
     p.querySelector('.pn').classList.add('wide');
     p.querySelectorAll('[data-c]').forEach(b => b.onclick = e => {
       e.stopPropagation(); if (b.disabled) return; Sound.sfx('click');
-      const id = b.dataset.c; Panel.close(); hide(); fadeOutThen(() => Game.play(id, true));
+      const id = b.dataset.c; if (G.settings.autoFs !== false) FS.enter(); Panel.close(); hide(); fadeOutThen(() => Game.play(id, true));
     });
     p.querySelector('[data-back]').onclick = () => { Sound.sfx('click'); Panel.close(); };
   }
@@ -200,16 +201,11 @@ const Credits = (() => {
       <p class="small">${T(["Isang kwento ng pagbibinata noong pandemic", "A coming-of-age story from the years the world hit pause"])}</p>
       <h3 style="margin-top:140px">${T(['ISANG LARO NI', 'A GAME BY'])}</h3>
       <p class="maker">Straw0127</p>
-      <h3>${T(['GINAWA NI', 'CREATED BY'])}</h3><p>Straw0127</p>
-      <h3>${T(['KWENTO AT SCRIPT', 'STORY & SCRIPT'])}</h3><p>Straw0127</p>
-      <h3>${T(['GAME DESIGN', 'GAME DESIGN'])}</h3><p>Straw0127</p>
-      <h3>${T(['DIRECTION AT ART DIRECTION', 'DIRECTION & ART DIRECTION'])}</h3><p>Straw0127</p>
-      <h3>${T(['PROGRAMMING', 'PROGRAMMING'])}</h3><p>Straw0127</p>
-      <p class="small">${T(['katulong si Claude (Anthropic) bilang AI coding assistant', 'with Claude (Anthropic) as AI coding assistant'])}</p>
-      <h3>${T(['MGA BACKGROUND AT 3D', 'BACKGROUNDS & 3D'])}</h3><p>Straw0127</p>
+      <p class="small">${T(['Konsepto, direksyon at lahat ng creative na desisyon', 'Concept, direction and every creative decision'])}</p>
+      <h3>${T(['GINAWA KASAMA ANG', 'MADE WITH'])}</h3><p>Claude Code (Anthropic)</p>
+      <p class="small">${T(["Ang pagsulat ng kwento, programming, characters, animation, mga background at ang musika ay ginawa gamit ang Claude Code, isang AI coding assistant, sa direksyon ng creator.", "The story writing, programming, characters, animation, backgrounds and music were produced with Claude Code, an AI coding assistant, under the creator's direction."])}</p>
+      <h3>${T(['ANG LUGAR', 'THE SETTING'])}</h3>
       <p class="small">${T(["Inspired sa vibe ng isang bayan sa Nueva Ecija — palayan, highway, plaza, brick na simbahan, at ang Sierra Madre.", 'Inspired by the feel of a Nueva Ecija town — rice fields, the highway, the plaza, a red-brick church, and the Sierra Madre.'])}</p>
-      <h3>${T(['CHARACTERS AT ANIMATION', 'CHARACTERS & ANIMATION'])}</h3><p>Straw0127</p>
-      <h3>${T(['MUSIKA AT TUNOG', 'MUSIC & SOUND'])}</h3><p>Straw0127</p>
       <h3>${T(['MGA TAUHAN', 'CAST'])}</h3>
       <p>Migs</p><p>Caloy</p><p>Bogs</p><p>Lance</p><p>Trixie</p><p>Bea</p><p>Mama</p><p>Ma'am Dizon</p><p>Ate Weng</p>
       <h3>${T(['MGA APP SA LARO', 'IN-GAME APPS'])}</h3><p>Kabarkada · Usap · Buhangin Rush</p>
@@ -219,7 +215,6 @@ const Credits = (() => {
       ${tool('Canvas 2D', ['Mga character, animation, ilaw, ulan at phone screen', 'Characters, animation, lighting, rain and the phone screen'])}
       ${tool('Web Audio API', ['Music at sound effects na ginagawa live habang naglalaro', 'Music and sound effects made live while you play'])}
       ${tool('Playwright · Node.js', ['Automated playtesting mula Chapter 1 hanggang credits', 'Automated playtesting from Chapter 1 to the credits'])}
-      ${tool('Claude Code (Anthropic)', ['AI coding assistant', 'AI coding assistant'])}
       ${tool('Git · GitHub', ['Source code at version control', 'Source code and version control'])}
       ${tool('itch.io', ['Kung saan pwedeng laruin ang game', 'Where the game is published'])}
       <h3>${T(['PAALALA', 'NOTE'])}</h3>
@@ -228,7 +223,7 @@ const Credits = (() => {
       <h3>${T(['PARA SA', 'DEDICATED TO'])}</h3>
       <p class="small">${T(["Sa lahat ng nag-aral sa harap ng module at screen. Sa mga frontliner. Sa mga di na nakauwi. At sa mga barkadang naghintay.", 'To everyone who studied in front of modules and screens. To the frontliners. To those who never made it home. And to every group of friends who waited.'])}</p>
       <div class="big" style="font-size:40px;margin-top:120px">${T(['Salamat sa paglalaro.', 'Thank you for playing.'])}</div>
-      <p class="small" style="margin-top:30px">© 2026 Straw0127</p>
+      <p class="small" style="margin-top:30px">PANDEMIC · 2026</p>
       </div>
       <div class="cr-end"><button data-a="again">${T(STR.restart)}</button><button data-a="menu">${T(STR.returnMenu)}</button></div>
       <div class="cr-skip">${T(STR.skipCredits)}</div>`;

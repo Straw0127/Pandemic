@@ -73,6 +73,8 @@ const Assets = (() => {
   /* vehicles passing on the road in front (Maharlika highway / barangay road).
      They are depth-sorted sprites: closer lanes are lower on screen and a little larger,
      so they pass in front of anyone standing on the sidewalk. One vehicle at a time per lane. */
+  let _ghost = null;
+  function ghostLayer(w, h) { if (!_ghost || _ghost.width !== w || _ghost.height !== h) { _ghost = document.createElement('canvas'); _ghost.width = w; _ghost.height = h; } return _ghost; }
   function trafficSprites(W, floor, opts) {
     opts = opts || {};
     const lanes = [
@@ -89,9 +91,19 @@ const Assets = (() => {
         const d = ph * l.speed, x = l.dir > 0 ? -1100 + d : W + 1100 - d, s = scaleAt(l.y);
         const pick = (n * 7 + li * 3) % 5, jeep = opts.jeep && li === 1 && pick < 2;
         const v = (n + li) % 4;
-        out.push({ y: l.y, draw: (c, t2) => {
+        const half = (jeep ? 560 : 320) * s;
+        const paint = (c, t2) => {
           if (jeep) Props.jeepney(c, x, l.y, s, l.dir, t2, { v: n % 3, dist: d });
           else Props.tricycle(c, x, l.y, s, l.dir, t2, { v, dist: d, driver: opts.mask ? 'tricyDriverMask' : 'tricyDriver', passenger: pick === 3 ? (opts.mask ? 'npcMaskW' : 'npcW') : null });
+        };
+        out.push({ y: l.y, draw: (c, t2) => {
+          // a vehicle passing in front of someone in the scene turns see-through, so the player is never lost behind it
+          let dmin = 1e9; for (const k in G.actors) { const a = G.actors[k]; if (!a.hidden) dmin = Math.min(dmin, Math.abs(a.x - x)); }
+          const alpha = .38 + .62 * U.clamp((dmin - half) / 220, 0, 1);
+          if (alpha > .99) return paint(c, t2);
+          const L2 = ghostLayer(c.canvas.width, c.canvas.height), g = L2.getContext('2d');
+          g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L2.width, L2.height); g.setTransform(c.getTransform()); paint(g, t2);
+          c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= alpha; c.drawImage(L2, 0, 0); c.restore();
         } });
       });
       return out;

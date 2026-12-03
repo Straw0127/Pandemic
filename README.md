@@ -82,8 +82,9 @@ This plays the whole game with a bot in headless Chromium (Playwright), saves sc
 
 ## Credits and notes
 
-- Story, design and programming: Straw0127, with Claude (Anthropic).
+- A game by Straw0127 (concept, direction and creative decisions). The story writing, programming, characters, animation, backgrounds and music were produced with Claude Code (Anthropic), an AI coding assistant, under that direction.
 - Backgrounds: original 3D scenes modelled with scripts and rendered in Blender. They are inspired by the feel of a Nueva Ecija town: rice fields, the Maharlika highway, the plaza, a red-brick church and the Sierra Madre.
 - Music and sound: original, synthesized live with the Web Audio API. No audio files.
-- No third-party assets, fonts or libraries are used in the game.
+- No third-party assets, fonts or libraries are used in the game. Vehicles, products, store signs, the ECASH logo and the flag are original drawings in `js/props.js`, exported one file per item to `assets/<category>/` by `node tools/export_assets.js`.
+- All brands in the game (PALAGI MART, ECASH, Botika San Roque, Panaderia Maligaya, the snack and drink names) are fictional.
 - All characters, schools, businesses, apps and place names are fictional.

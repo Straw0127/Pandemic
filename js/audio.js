@@ -175,13 +175,27 @@ const Sound = (() => {
   }
   function voicing(ch, base) { return ch.tones.map(pc => up(pc, base)).sort((a, b) => a - b); }
 
+  /* The PANDEMIC motif: a five-note piano phrase (A–C–E… D–C, then B–A) that every
+     quiet moment of the soundtrack comes back to. Two bars, written over Am → F. */
+  const MOTIF = [[[0, 69, 2], [2, 72, 2], [4, 76, 6], [10, 74, 2], [12, 72, 4]], [[0, 71, 4], [4, 69, 12]]];
   const SONGS = {
+    // main theme: felt piano, a slow pad and the motif; opens bare, then the left hand and strings join
+    theme: { bpm: 66, bars: ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm7', 'E'],
+      play(tr, bar, s, t, spb, ch) {
+        const v = voicing(ch, 57), pat = [0, 1, 2, 1, 3 % v.length, 2, 1, 2];
+        if (s % 2 === 0) INST.piano(tr.out, t, v[pat[s / 2] % v.length], spb * 3, .16 + (s === 0 ? .06 : 0));
+        if (s === 0) { INST.piano(tr.out, t, up(ch.bass, 33), spb * 16, .32); INST.pad(tr.out, t, up(ch.root, 45), spb * 16, .42); }
+        if (tr.loop > 0 && s === 0) voicing(ch, 60).forEach(n => INST.strings(tr.out, t, n, spb * 15, .32));
+        if (bar % 4 < 2) mel(tr, INST.piano, MOTIF, bar % 4, s, t, spb, .4, tr.loop % 2 ? 12 : 0);
+        else if (bar % 4 === 3 && s === 12) INST.bell(tr.out, t, 88, 1.2, .25);
+      } },
     intro: { bpm: 58, bars: ['Am', 'F', 'C', 'G', 'Am', 'F', 'C', 'E'], play(tr, bar, s, t, spb, ch) {
       if (s === 0) voicing(ch, 52).forEach(n => INST.pad(tr.out, t, n, spb * 16, .8));
       if (s === 0) INST.bass(tr.out, t, up(ch.bass, 36), spb * 14, .5);
       const arp = voicing(ch, 69); const pat = { 0: 0, 6: 1, 10: 2 };
       if (pat[s] != null) INST.piano(tr.out, t, arp[pat[s]], spb * 4, .35);
       if (bar % 4 === 3 && s === 12) INST.bell(tr.out, t, arp[2] + 12, 1, .4);
+      if (bar >= 4 && bar < 6) mel(tr, INST.bell, MOTIF, bar - 4, s, t, spb, .3, 12);
     } },
     menu: { bpm: 70, swing: .12, bars: ['Fmaj7', 'Em7', 'Dm7', 'Cmaj7'], mel: [[[4, 81, 2], [6, 79, 2], [8, 76, 6]], [[4, 79, 2], [6, 76, 2], [8, 74, 6]], [[4, 77, 2], [6, 76, 2], [8, 72, 4], [12, 74, 4]], [[0, 76, 10]]],
       play(tr, bar, s, t, spb, ch) {
@@ -216,7 +230,8 @@ const Sound = (() => {
         if (s === 0) { INST.piano(tr.out, t, up(ch.root, 45), spb * 8, .4); INST.pad(tr.out, t, up(ch.root, 57), spb * 16, .5); }
         if (s === 8) INST.piano(tr.out, t, up(ch.tones[2], 52), spb * 8, .3);
         if (s === 4 || s === 12) INST.piano(tr.out, t, up(ch.tones[1], 60), spb * 4, .22);
-        mel(tr, INST.piano, this.mel, bar, s, t, spb, .42);
+        if (tr.loop % 2 === 1 && bar < 2) mel(tr, INST.piano, MOTIF, bar, s, t, spb, .42);
+        else mel(tr, INST.piano, this.mel, bar, s, t, spb, .42);
       } },
     school: { bpm: 104, bars: ['D', 'A', 'Bm', 'G', 'D', 'A', 'Bm', 'G'],
       mel: [[[0, 78, 2], [2, 81, 2], [4, 78, 2], [6, 76, 2], [8, 74, 4], [12, 76, 2], [14, 78, 2]], [[0, 76, 4], [4, 73, 2], [6, 76, 2], [8, 81, 6], [14, 78, 2]], [[0, 74, 2], [2, 78, 2], [4, 83, 4], [8, 81, 2], [10, 78, 2], [12, 76, 4]], [[0, 74, 6], [6, 71, 2], [8, 74, 4], [12, 76, 4]],
@@ -304,7 +319,8 @@ const Sound = (() => {
       const v = voicing(ch, 55);
       if ([0, 3, 6, 8, 11, 14].includes(s)) INST.pluck(tr.out, t, v[[0, 1, 2, 3, 2, 1][[0, 3, 6, 8, 11, 14].indexOf(s)] % v.length] + 12, spb * 3, .45);
       if (s === 0) { INST.bass(tr.out, t, up(ch.bass, 36), spb * 14, .4); voicing(ch, 60).forEach(n => INST.pad(tr.out, t, n, spb * 16, .4)); }
-      mel(tr, INST.piano, SONGS.ending.mel, bar, s, t, spb, .32, 0);
+      if (bar === 2 || bar === 3) mel(tr, INST.bell, MOTIF, bar - 2, s, t, spb, .22, 12);
+      else mel(tr, INST.piano, SONGS.ending.mel, bar, s, t, spb, .32, 0);
     } },
   };
 

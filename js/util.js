@@ -39,6 +39,27 @@ function L(x) {
   return String(x);
 }
 
+/* fullscreen: entered from New Game / Continue / Chapter (a click or key press, so browsers allow it);
+   if the page is embedded somewhere that forbids it, say how to get there instead of failing silently */
+const FS = {
+  on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  can() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); },
+  enter() {
+    if (FS.on()) return Promise.resolve(true);
+    const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!f || !FS.can()) { FS.fail(); return Promise.resolve(false); }
+    try { return Promise.resolve(f.call(el, { navigationUI: 'hide' })).then(() => true, () => { FS.fail(); return false; }); }
+    catch (e) { FS.fail(); return Promise.resolve(false); }
+  },
+  exit() { if (!FS.on()) return; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { } },
+  toggle() { return FS.on() ? (FS.exit(), Promise.resolve(false)) : FS.enter(); },
+  fail() {
+    if (FS._warned) return; FS._warned = true;
+    const host = document.getElementById('game') || document.body, n = U.el('div', 'fsnote', host, U.esc(L(STR.fsFail)));
+    setTimeout(() => n.classList.add('on'), 30); setTimeout(() => n.classList.remove('on'), 5200); setTimeout(() => n.remove(), 6200);
+  },
+};
+
 const STR = {
   newGame: ['Bagong Laro', 'New Game'],
   cont: ['Ituloy', 'Continue'],
@@ -62,6 +83,7 @@ const STR = {
   sfx: ['Sound Effects', 'Sound Effects'],
   mute: ['I-mute Lahat', 'Mute All'],
   fullscreen: ['Fullscreen', 'Fullscreen'],
+  fsFail: ["Bawal ang fullscreen dito — gamitin ang ⛶ button sa ilalim ng laro o F11.", "Fullscreen isn't allowed here — use the ⛶ button under the game, or F11."],
   lang: ['Wika', 'Language'],
   slow: ['Mabagal', 'Slow'], normal: ['Normal', 'Normal'], fast: ['Mabilis', 'Fast'], instant: ['Agad', 'Instant'],
   on: ['On', 'On'], off: ['Off', 'Off'],

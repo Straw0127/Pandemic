@@ -71,13 +71,36 @@ const Phone = (() => {
         if (atEnd && seen.size >= Math.ceil(posts.length * .7)) end.classList.add('ready');
       };
       fd.addEventListener('scroll', check); setTimeout(check, 300);
-      // keep our own target so fast repeated presses always move forward, even if a frame was slow
-      let tgt = null, tgtT = 0;
-      st.scroll = d => {
-        const now = performance.now(); if (tgt == null || now - tgtT > 700) tgt = fd.scrollTop;
-        tgt = U.clamp(tgt + d, 0, fd.scrollHeight - fd.clientHeight); tgtT = now;
-        fd.scrollTo({ top: tgt, behavior: 'smooth' }); Sound.sfx('paper'); setTimeout(check, 450);
+      // momentum scrolling: wheel, keys and drag all feed one velocity that eases out with friction
+      fd.style.scrollBehavior = 'auto';
+      let vel = 0, raf = 0, last = 0, sfxT = 0;
+      const step = now => {
+        const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now;
+        const max = fd.scrollHeight - fd.clientHeight, before = fd.scrollTop;
+        fd.scrollTop = U.clamp(before + vel * dt, 0, max);
+        vel *= Math.pow(.035, dt);
+        const stuck = (fd.scrollTop <= 0 && vel < 0) || (fd.scrollTop >= max - .5 && vel > 0);
+        if (Math.abs(vel) < 6 || stuck || st.fd !== fd) { vel = 0; raf = 0; last = 0; check(); return; }
+        raf = requestAnimationFrame(step);
       };
+      const kick = v => { vel = U.clamp(vel + v, -5200, 5200); if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+      st.kick = kick;
+      st.scroll = d => { kick(d * 3.4); const now = performance.now(); if (now - sfxT > 250) { Sound.sfx('paper'); sfxT = now; } };
+      // drag / swipe with fling
+      let drag = null;
+      fd.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.target.closest('button, input, .pact span, .feed-end')) return;
+        drag = { y: e.clientY, top: fd.scrollTop, t: performance.now(), v: 0, moved: false }; vel = 0;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!drag) return; const now = performance.now(), dy = e.clientY - drag.y;
+        if (Math.abs(dy) > 4) drag.moved = true;
+        const k = (fd.clientHeight / fd.getBoundingClientRect().height) || 1; // feed may be scaled with the stage
+        const nt = U.clamp(drag.top - dy * k, 0, fd.scrollHeight - fd.clientHeight);
+        const dt = Math.max(1, now - drag.t); drag.v = U.lerp(drag.v, (nt - fd.scrollTop) / dt * 1000, .5);
+        fd.scrollTop = nt; drag.t = now;
+      });
+      window.addEventListener('pointerup', () => { if (!drag) return; if (drag.moved) kick(drag.v * .9); drag = null; check(); });
       st.finish = () => { if (finished) return; if (!end.classList.contains('ready')) { st.scroll(fd.clientHeight * .8); return; } finished = true; st.mode = null; stopVids(); res(); };
       end.onclick = () => st.finish();
       fd.addEventListener('mousedown', e => { if (e.target.closest('.feed-end')) return; });
@@ -91,11 +114,44 @@ const Phone = (() => {
     d.innerHTML = h;
     if (p.img) { const cv = p.img(); cv.className = 'pimg'; d.appendChild(cv); }
     if (p.video) { const v = U.el('div', 'vid', d); const cv = document.createElement('canvas'); cv.width = 360; cv.height = 300; v.appendChild(cv); U.el('div', 'play', v, '▶ 0:' + (10 + i % 40)); startVid(cv, p.video); }
-    U.el('div', 'pre', d, `<span>👍❤️😆 ${p.likes || 12 + i * 7}</span><span>${p.comments ? p.comments.length : (i % 5)} ${L(['komento', 'comments'])}</span>`);
-    U.el('div', 'pact', d, `<span>👍 ${L(['Like', 'Like'])}</span><span>💬 ${L(['Komento', 'Comment'])}</span><span>↗ ${L(['Ibahagi', 'Share'])}</span>`);
-    (p.comments || []).forEach(c => U.el('div', 'cmt', d, `<b>${U.esc(c.name ? L(c.name) : name(c.who))}</b>${U.esc(L(c.text))}`));
+    const id = postId(p), mine = social(id), baseLikes = p.likes || 12 + i * 7, baseCm = p.comments ? p.comments.length : (i % 5);
+    const pre = U.el('div', 'pre', d), act = U.el('div', 'pact', d);
+    const counts = () => { pre.innerHTML = `<span>👍❤️😆 ${baseLikes + (mine.liked ? 1 : 0)}</span><span>${baseCm + mine.comments.length} ${L(['komento', baseCm + mine.comments.length === 1 ? 'comment' : 'comments'])}</span>`; };
+    act.innerHTML = `<span class="lk${mine.liked ? ' on' : ''}">👍 ${L(['Like', 'Like'])}</span><span class="cm">💬 ${L(['Komento', 'Comment'])}</span><span class="sh">↗ ${L(['Ibahagi', 'Share'])}</span>`;
+    counts();
+    const list = U.el('div', 'cmts', d);
+    const addCmt = (who, txt, me) => { const c = U.el('div', 'cmt' + (me ? ' me' : ''), list, `<b>${U.esc(who)}</b>${U.esc(txt)}`); return c; };
+    (p.comments || []).forEach(c => addCmt(c.name ? L(c.name) : name(c.who), L(c.text)));
+    mine.comments.forEach(c => addCmt(name('migs'), c.text, true));
+    const lk = act.querySelector('.lk');
+    lk.onclick = e => { e.stopPropagation(); mine.liked = !mine.liked; lk.classList.toggle('on', mine.liked); lk.classList.remove('pop'); void lk.offsetWidth; if (mine.liked) lk.classList.add('pop'); counts(); saveSocial(); Sound.sfx('pop'); };
+    act.querySelector('.sh').onclick = e => { e.stopPropagation(); const sh = act.querySelector('.sh'); sh.textContent = '✓ ' + L(['Na-share', 'Shared']); Sound.sfx('pop'); };
+    act.querySelector('.cm').onclick = e => {
+      e.stopPropagation();
+      let box = d.querySelector('.cbox');
+      if (!box) {
+        box = U.el('div', 'cbox', d, `${avatar('migs', 'sm')}<input class="cmt-in" maxlength="140" autocomplete="off" placeholder="${U.esc(L(['Magsulat ng komento…', 'Write a comment…']))}"><button>${U.esc(L(['I-post', 'Post']))}</button>`);
+        const inp = box.querySelector('input');
+        const send = () => {
+          const v = inp.value.trim(); if (!v) { inp.blur(); return; }
+          mine.comments.push({ text: v, t: Date.now() }); saveSocial();
+          addCmt(name('migs'), v, true).classList.add('new'); counts(); inp.value = ''; inp.blur(); box.remove(); Sound.sfx('send');
+        };
+        box.querySelector('button').onclick = ev => { ev.stopPropagation(); send(); };
+        inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); send(); } else if (ev.key === 'Escape') { ev.preventDefault(); inp.blur(); box.remove(); } });
+        inp.addEventListener('keyup', ev => ev.stopPropagation());
+      }
+      box.querySelector('input').focus({ preventScroll: true });
+    };
     return d;
   }
+  /* likes and the player's own comments persist between sessions */
+  const SOCIAL_KEY = 'pandemic_feed_v1';
+  let SOC = null;
+  function socialAll() { if (!SOC) { try { SOC = JSON.parse(localStorage.getItem(SOCIAL_KEY) || '{}') || {}; } catch (e) { SOC = {}; } } return SOC; }
+  function social(id) { const all = socialAll(); const m = all[id] || (all[id] = { liked: false, comments: [] }); m.comments = m.comments || []; return m; }
+  function saveSocial() { const all = socialAll(), out = {}; for (const k in all) if (all[k].liked || all[k].comments.length) out[k] = all[k]; try { localStorage.setItem(SOCIAL_KEY, JSON.stringify(out)); } catch (e) { } }
+  function postId(p) { if (p.id) return p.id; const s = JSON.stringify([p.who, p.text]); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'p' + (h >>> 0).toString(36); }
 
   /* ---------------- small animated videos ---------------- */
   const vids = new Set();
@@ -174,8 +230,8 @@ const Phone = (() => {
     const k = e.key;
     if (st.mode === 'home' && (k === 'Enter' || k === ' ' || k === 'e' || k === 'E')) { st.res && st.res(); return true; }
     if (st.mode === 'feed') {
-      if (k === 'ArrowDown' || k === 's' || k === 'S' || k === 'PageDown') { st.scroll(220); return true; }
-      if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'PageUp') { st.scroll(-220); return true; }
+      if (k === 'ArrowDown' || k === 's' || k === 'S' || k === 'PageDown') { st.scroll(k === 'PageDown' ? 420 : 240); return true; }
+      if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'PageUp') { st.scroll(k === 'PageUp' ? -420 : -240); return true; }
       if (k === ' ' || k === 'Enter' || k === 'e' || k === 'E') { if (e.repeat) return true; st.finish(); return true; }
       return false;
     }
@@ -188,7 +244,7 @@ const Phone = (() => {
     return false;
   }
   // wheel scrolling on the feed
-  document.addEventListener('wheel', e => { if (st.mode === 'feed' && st.fd) { st.fd.scrollTop += e.deltaY; } }, { passive: true });
+  document.addEventListener('wheel', e => { if (st.mode === 'feed' && st.kick) { const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; st.kick(U.clamp(d, -240, 240) * 4.2); } }, { passive: true });
 
   return { open, close, reset, home, feed, chatOpen, msg, sys, type, notif, lockScreen, raceHost, key, startVid, stopVids, get mode() { return st.mode; } };
 })();

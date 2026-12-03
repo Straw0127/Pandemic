@@ -11,7 +11,7 @@ const G = {
   scene: null, stat: null, actors: {}, cam: { cx: 800, cy: 450, z: 1 }, shake: 0, follow: null,
   timers: [], tweens: [], typing: null, adv: null, lastAdv: 0,
   skip: false, auto: false, ctrlSkip: false,
-  settings: { textSpeed: 2, autoDelay: 2, music: .7, sfx: .8, muted: false, lang: 'fil' },
+  settings: { textSpeed: 2, autoDelay: 2, music: .7, sfx: .8, muted: false, lang: 'fil', autoFs: true },
   history: [], choices: {}, flags: {},
   explore: null, choice: null, keys: {},
   sceneId: null, storyRunning: false, test: false,
@@ -29,6 +29,11 @@ const E = (() => {
     $('grain').style.backgroundImage = `url(${A.noiseCanvas().toDataURL()})`;
     loadSettings();
     resize(); window.addEventListener('resize', resize);
+    // immersive play: re-fit on fullscreen changes, hide the cursor while it rests during the story
+    const fsSync = () => { resize(); const b = $('hud').querySelector('[data-act=fs]'); if (b) b.classList.toggle('act', FS.on()); };
+    document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+    let idleT = 0; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (G.mode === 'game' && !G.explore && !G.choice && !Panel.open) document.body.classList.add('idle'); }, 2600); };
+    window.addEventListener('mousemove', wake); window.addEventListener('mousedown', wake);
     window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKeyUp);
     game.addEventListener('mousedown', onClick);
     game.addEventListener('contextmenu', e => e.preventDefault());
@@ -67,7 +72,7 @@ const E = (() => {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { }
     toast(L(STR.saved));
   }
-  function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); }
+  function toast(txt, ms) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 1800); }
 
   /* ---------------- run control ---------------- */
   function chk(r) { if (r !== G.run) throw ABORT; }
@@ -194,7 +199,11 @@ const E = (() => {
     c.fillStyle = '#000'; c.fillRect(0, 0, vw, vh);
     c.translate(vw / 2, vh / 2); c.scale(z, z); c.translate(-cam.cx, -cam.cy);
     if (sc.back) sc.back(c, t, cam);
-    c.drawImage(stat, 0, 0);
+    // copy only the part of the plate the camera sees (plates are up to 4000px wide)
+    { const hw = vw / 2 / z, hh = vh / 2 / z;
+      const x0 = Math.max(0, Math.floor(cam.cx - hw) - 1), y0 = Math.max(0, Math.floor(cam.cy - hh) - 1);
+      const x1 = Math.min(stat.width, Math.ceil(cam.cx + hw) + 1), y1 = Math.min(stat.height, Math.ceil(cam.cy + hh) + 1);
+      if (x1 > x0 && y1 > y0) c.drawImage(stat, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); }
     sc.anim(c, t);
     // depth: characters, moving props (vehicles) and occluders cut from the plate are sorted together
     // by layer (z) then by ground line (y). An occluder hides everything sorted before it.
@@ -497,6 +506,7 @@ const E = (() => {
     if (e.key === 'Control') { G.ctrlSkip = true; return; }
     if (Race && Race.active) { Race.key(e, true); return; }
     if (Phone && Phone.key(e)) { e.preventDefault(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.repeat && G.mode === 'game') { FS.toggle(); return; }
     if (G.choice) {
       const c = G.choice;
       if (['ArrowUp', 'ArrowLeft', 'w', 'W'].includes(e.key)) { c.sel = (c.sel + c.els.length - 1) % c.els.length; c.upd(); Sound.sfx('hover'); e.preventDefault(); }
@@ -540,6 +550,7 @@ const E = (() => {
     if (act === 'auto') { G.auto = !G.auto; if (G.auto) G.skip = false; updateHud(); }
     if (act === 'skip') { G.skip = !G.skip; if (G.skip) G.auto = false; updateHud(); }
     if (act === 'log') { Panel.log(); }
+    if (act === 'fs') { FS.toggle(); }
   }
   function updateHud() {
     const h = $('hud'); h.classList.toggle('on', G.mode === 'game' && !G.intro);
@@ -582,14 +593,14 @@ const Panel = (() => {
       <div class="row"><span>${L(STR.music)}</span><input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></div>
       <div class="row"><span>${L(STR.sfx)}</span><input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></div>
       <div class="row"><span>${L(STR.mute)}</span><span class="opts"><button class="opt ${s.muted ? 'on' : ''}" data-mute="1">${L(STR.on)}</button><button class="opt ${!s.muted ? 'on' : ''}" data-mute="0">${L(STR.off)}</button></span></div>
-      <div class="row"><span>${L(STR.fullscreen)}</span><span class="opts"><button class="opt" data-fs="1">⛶</button></span></div>
+      <div class="row"><span>${L(STR.fullscreen)}</span><span class="opts"><button class="opt ${FS.on() ? 'on' : ''}" data-fs="1">${L(STR.on)}</button><button class="opt ${!FS.on() ? 'on' : ''}" data-fs="0">${L(STR.off)}</button></span></div>
       <div class="btns"><button class="btn" data-back="1">${L(STR.back)}</button></div>`;
     const p = show(html, back);
     p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { s[b.dataset.k] = +b.dataset.v; E.saveSettings(); Sound.sfx('click'); settings(back); });
     p.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { LANG.cur = b.dataset.lang; E.saveSettings(); Sound.sfx('click'); Menu.refresh(); settings(back); });
     p.querySelectorAll('[data-r]').forEach(r => r.oninput = () => { s[r.dataset.r] = +r.value; E.saveSettings(); });
     p.querySelectorAll('[data-mute]').forEach(b => b.onclick = () => { s.muted = b.dataset.mute === '1'; E.saveSettings(); settings(back); });
-    p.querySelector('[data-fs]').onclick = () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) { } };
+    p.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const want = b.dataset.fs === '1'; s.autoFs = want; E.saveSettings(); Sound.sfx('click'); (want ? FS.enter() : (FS.exit(), Promise.resolve())).then(() => setTimeout(() => settings(back), 250)); });
     p.querySelector('[data-back]').onclick = () => { Sound.sfx('click'); close_(); };
   }
   function log() {
