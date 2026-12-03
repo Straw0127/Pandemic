@@ -66,7 +66,11 @@ const SX = (() => {
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, vh - 6, vw, 6); c.fillStyle = '#e0663a'; c.fillRect(0, vh - 6, vw * ((t % 12) / 12), 6);
     };
   }
-  return { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, ch, v, music, amb, explore, done, obj, chapter, memoryFlash, shot, vid };
+  /* cinematic close-up of one character (front-facing, depth of field) */
+  function close(o) { Cine.show(o); return wait(o && o.hold != null ? o.hold : 700); }
+  function closeEnd(ms) { return Cine.hide(ms).then(() => E.chk(G.run)); }
+  function cex(e) { Cine.expr(e); }
+  return { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, ch, v, music, amb, explore, done, obj, chapter, memoryFlash, shot, vid, close, closeEnd, cex };
 })();
 
 const STORY = [];

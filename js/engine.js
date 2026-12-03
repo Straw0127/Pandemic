@@ -92,6 +92,7 @@ const E = (() => {
     $('bars').classList.remove('on');
     Phone.reset();
     Race.stop();
+    Cine.reset();
     G.skip = false; G.auto = false; G.follow = null; updateHud();
   }
   function wait(ms) {
@@ -263,6 +264,7 @@ const E = (() => {
     const sh = G.shake > .5 ? { cx: cam.cx + (Math.random() - .5) * G.shake, cy: cam.cy + (Math.random() - .5) * G.shake, z: cam.z } : cam;
     drawWorld(ctx, G.scene, G.stat, Object.values(G.actors), sh, G.t, 1600, 900, lightC, lightX);
     if (sh !== cam) { cam.cx = U.clamp(cam.cx, 0, 99999); }
+    if (Cine.active) Cine.draw(G.t);
     if (G.explore) positionHotspots();
     if (G.tagFollow) positionTag();
   }
@@ -293,7 +295,7 @@ const E = (() => {
   function grade(name, ms) {
     const g = GRADES[name] || GRADES.none;
     view.style.transition = `filter ${(ms == null ? 2400 : ms) / 1000}s ease`;
-    view.style.filter = g.f; $('leak').style.opacity = g.leak; $('vignette').style.opacity = g.vig;
+    view.style.filter = g.f; $('cine').style.filter = g.f; $('leak').style.opacity = g.leak; $('vignette').style.opacity = g.vig;
   }
 
   /* ---------------- overlays ---------------- */
