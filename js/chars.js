@@ -1409,6 +1409,16 @@ const Chars = (() => {
       // contact shadow where the back presses into the mattress
       if (!a.noShadow && p.lie > .5) { c.save(); c.globalAlpha *= (p.lie - .5) * 2; const g = c.createLinearGradient(-44, 0, -20, 0); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(-32, -80, 16, 190, 0, 0, TAU); c.fill(); c.restore(); }
     }
+    // in profile the far arm hangs on the far side of the body: drawn before the legs, so a hand
+    // hanging at the hip is hidden behind the near leg instead of showing on top of the trousers
+    let ab = null, farFirst = !a.away && !p.lapProp;
+    if (farFirst) {
+      const w0 = L.w || 1, sy0 = -141 * TS - Math.sin(t * 1.6 + ph) * .9 * (1 - p.lie);
+      c.save(); c.rotate(p.lean);
+      if (p.armFBehind) drawArm(c, L, 4 * w0 - 6, sy0, [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
+      ab = drawArm(c, L, -13 * w0, sy0, [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
+      c.restore();
+    }
     if (!a.hideLegs) {
       drawLeg(c, L, -6, 0, p.legB, true, sitting);
       drawLeg(c, L, 8, 0, p.legF, false, sitting);
@@ -1425,8 +1435,10 @@ const Chars = (() => {
     const away = !!a.away;
     // a backpack hangs behind the shoulders (seen whole from behind)
     const pack = () => { if (!L.backpack) return; const bc = L.backpack; c.save(); c.scale(1, TS); c.translate(away ? -2 : -38 * w, -150); fillRR(c, -22, 6, 44, 80, 12, bc); A.rr(c, -22, 6, 44, 80, 12); outline(c, inkOf(bc), 2.2); fillRR(c, -16, 46, 32, 32, 8, shade(bc, -.12)); A.rr(c, -16, 46, 32, 32, 8); outline(c, inkOf(bc), 1.4); line(c, -14, 50, 14, 50, 1.6, '#8a8f99'); c.fillStyle = rgba(shade(bc, .4), .35); c.fillRect(14, 6, 8, 70); c.restore(); };
-    if (p.armFBehind) drawArm(c, L, shF[0] - 6, shF[1], [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
-    const ab = drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
+    if (!farFirst) {
+      if (p.armFBehind) drawArm(c, L, shF[0] - 6, shF[1], [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
+      ab = drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
+    }
     if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS) && !away) { c.save(); headT(); hairBack(c, L, t); c.restore(); }
     if (!away) pack();
     c.save(); c.scale(1, TS * (1 + br * .005)); drawTorso(c, L, a, p); c.restore();
