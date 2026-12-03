@@ -228,19 +228,19 @@ const Chars = (() => {
       case 'pocket2':
         p.lean = .005; R('F', 10, 14); p.handF = 'pocket'; R('B', -20, 12); p.handB = 'pocket'; break;
       case 'cross': // arms folded, upright
-        p.armF = [.2 + br * .01, -1.82]; p.foreF = .62; p.armB = [-.12, .5]; p.handF = 'hidden'; p.handB = 'hidden'; p.lean = -.02; p.tilt = -.02; break;
+        R('F', 26, -66 + br * .5); p.handF = 'hidden'; R('B', 20, -62 + br * .5); p.handB = 'hidden'; p.crossHand = true; p.lean = -.02; p.tilt = -.02; break;
       case 'hip': // hand on the hip, chin up, weight on one leg
         p.armF = [-.55, 1.28]; p.handF = 'hip'; p.lean = -.03 + sway * .015; p.tilt = -.06; p.legF = [.16, .05]; p.legB = [-.08, .04]; R('B', -12, 66 + br); break;
       case 'clasp': // hands together in front of the hips
         p.lean = -.005; p.tilt = .04; p.legF = [.03, .02]; p.legB = [-.02, .02]; R('F', 22, 16 + br * .5); R('B', 18, 18 + br * .5); p.handF = 'relax'; p.handB = 'relax'; break;
       case 'belly': // big guy, arms a little out, leaning back
-        p.lean = -.04 + sway * .01; p.legF = [.09, .03]; p.legB = [-.09, .03]; R('F', 12 + br, 58); R('B', -18, 56); break;
+        p.lean = -.04 + sway * .01; p.legF = [.09, .03]; p.legB = [-.09, .03]; R('F', 0 + br * .5, 64); R('B', -18, 60); break;
       case 'strap': // holding a backpack strap at the chest
         R('F', 14, -84); p.handF = 'fist'; R('B', -14, 62); p.bag = true; break;
       case 'behind':
         p.armF = [-.28, .22]; p.handF = 'hidden'; p.armFBehind = true; p.armB = [-.3, .3]; p.handB = 'hidden'; p.lean = -.025; break;
       default: // loose: arms hang beside the thighs, a little restless
-        R('F', 2 + sway * 4, 66 + br); R('B', -16 - sway * 3, 62 + br);
+        R('F', -1 + sway * 3, 67 + br); R('B', -16 - sway * 3, 63 + br);
     }
   }
   // two-bone IK for an arm: angles that put the hand at (dx, dy) from the shoulder, elbow bending down
@@ -253,12 +253,23 @@ const Chars = (() => {
   // put a hand at (x, y) measured from the hip; the elbow bends down/back like a real arm
   function reach(p, side, x, y, L) {
     const w = (L && L.w) || 1, sx = side === 'F' ? 4 * w : -13 * w, sy = -127;
-    const r = Math.hypot(x - sx, y - sy), [u, b] = ik(x - sx, y - sy);
+    const r = Math.hypot(x - sx, y - sy);
+    // a hand held close to the body (phone, mug, strap, folded arms): the elbow stays down by the side
+    // and the forearm comes toward the camera, so it is drawn shorter, instead of the elbow flaring out behind
+    const u0 = U.clamp(Math.atan2(x - sx, y - sy) * .3, -.25, .4), exx = sx + Math.sin(u0) * 77, eyy = sy + Math.cos(u0) * 77;
+    const vx = x - exx, vy = y - eyy, lv = Math.hypot(vx, vy);
+    if (lv < 66 && y < eyy + 10) {
+      p['arm' + side] = [u0 + p.lean, Math.atan2(vx, vy) - u0];
+      const f = Math.max(.32, lv / 68); if (side === 'F') p.foreF = f; else p.foreB = f;
+      return r;
+    }
+    const [u, b] = ik(x - sx, y - sy);
     p['arm' + side] = [u + p.lean, b];
     if (side === 'F') p.foreF = 1; else p.foreB = 1;
     return r;
   }
   function pose(a, t, L) {
+    a._eatM = null;
     const p = { hipY: -200, hipX: 0, lean: 0, bob: 0, legB: [-.04, 0], legF: [.05, 0], armB: [-.08, .15], armF: [.1, .2], tilt: 0, nod: 0, prop: null, sit: false, lie: 0, handF: 'relax', handB: 'relax' };
     const ph = (a.phase || 0), br = sn(t, 1.6, ph);
     p.bob = br * 1.1;
@@ -287,17 +298,17 @@ const Chars = (() => {
       case 'cook': p.nod = .2; p.lean = .05; reach(p, 'F', 62 + sn(t, 3.2, ph) * 8, -14 + sn(t, 3.2, ph + 1.4) * 5, L); p.handF = 'hold'; p.prop = a.prop || 'spatula'; reach(p, 'B', 52, -8, L); p.handB = 'fist'; break;
       case 'wash': p.nod = .24; p.lean = .07; reach(p, 'F', 54, -10, L); p.handF = 'hold'; p.prop = 'plate'; reach(p, 'B', 62 + sn(t, 5, ph) * 7, -2 + sn(t, 5, ph + 1) * 4, L); p.handB = 'open'; break;
       case 'sweep': p.nod = .16; p.lean = .08; { const k = sn(t, 3.6, ph) * 10; reach(p, 'F', 16 + k * .5, -74, L); reach(p, 'B', 40 + k, -4, L); } p.handF = p.handB = 'hold'; p.prop = 'broom'; break;
-      case 'type': p.nod = .26; p.lean = .02; reach(p, 'F', 30, -96 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 24, -94 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; break;
+      case 'type': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 29, -68 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; break;
       case 'photo': p.tilt = -.04; reach(p, 'F', 74, -150, L); reach(p, 'B', 66, -146, L); p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; break;
       case 'hug': p.lean = .07; p.nod = .12; p.tilt = .08; reach(p, 'F', 56, -96, L); reach(p, 'B', 48, -90, L); p.handF = p.handB = 'open'; break;
       case 'wave': p.armF = [2.55 + sn(t, 6, ph) * .22, .3 + sn(t, 6, ph + .6) * .25]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
       case 'laugh': { // bend forward a little, shoulders shaking, hand on the belly
-        const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; p.armF = [.3, -1.6]; p.foreF = .72; p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
+        const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; reach(p, 'F', 30, -44 + k * 2, L); p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
       }
       case 'point': p.armF = [1.45, .05]; p.handF = 'point'; p.armB = [-.06, .2]; p.lean = .03; break;
-      case 'cross': p.armF = [.2, -1.82]; p.foreF = .62; p.armB = [-.12, .5]; p.handF = 'hidden'; p.handB = 'hidden'; p.lean = -.02; break;
+      case 'cross': p.lean = -.02; reach(p, 'F', 26, -66, L); p.handF = 'hidden'; reach(p, 'B', 20, -62, L); p.handB = 'hidden'; p.crossHand = true; break;
       case 'hips': p.armF = [-.55, 1.28]; p.handF = 'hip'; p.armB = [-.5, 1.2]; p.handB = 'hip'; p.lean = -.035; p.tilt = -.05; p.legF = [.12, .03]; p.legB = [-.12, .03]; break;
-      case 'think': p.armF = [.42, 2.62]; p.handF = 'fist'; p.armB = [.18, 1.5]; p.foreB = .62; p.handB = 'relax'; p.tilt = .09; p.nod = -.04; break;
+      case 'think': p.armF = [.42, 2.62]; p.handF = 'fist'; reach(p, 'B', 30, -60, L); p.handB = 'hidden'; p.tilt = .09; p.nod = -.04; break;
       case 'scratch': p.armF = [2.45, 2.25 + sn(t, 9, ph) * .12]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = .1; p.nod = .06; break;
       case 'shy': p.armF = [.16, .5]; p.armB = [.24, .58]; p.nod = .14; p.tilt = .07; p.legF = [.02, .06]; p.legB = [.01, .06]; break;
       case 'sad': p.nod = .24; p.lean = .05; p.armF = [.03, .06]; p.armB = [-.02, .05]; p.bob = br * .5; p.tilt = .03; break;
@@ -305,7 +316,7 @@ const Chars = (() => {
       case 'raise': p.armF = [3.0, .1]; p.handF = 'open'; break;
       case 'cheer': p.armF = [2.7 + sn(t, 8, ph) * .1, .25]; p.armB = [2.5 + sn(t, 8, ph + 1) * .1, .25]; p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
       case 'hold': p.armF = [.3, 1.55]; p.handF = 'hold'; p.armB = [-.06, .2]; p.prop = a.prop || 'cup'; break;
-      case 'phone': p.nod = .24; p.lean = .02; reach(p, 'F', 30, -98, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 25, -88, L); p.handB = 'hold'; break;
+      case 'phone': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 29, -68, L); p.handB = 'hold'; break;
       case 'thermo': p.armF = [1.35, .15]; p.handF = 'hold'; p.prop = 'thermo'; break;
       case 'stretch': p.armF = [2.9, .2]; p.armB = [2.8, .2]; p.handF = p.handB = 'open'; p.tilt = -.15; p.lean = -.05; break;
       case 'dance': case 'danceWrong': {
@@ -335,13 +346,28 @@ const Chars = (() => {
         p.lean = .03; reach(p, 'F', 58, -14, L); reach(p, 'B', 44, -16, L); p.handF = p.handB = 'flat';
         const TY = -(a.table || 44); // forearms rest on the table top
         if (a.pose === 'sitTable') { p.lean = .06; reach(p, 'F', 50, TY - 4, L); reach(p, 'B', 42, TY - 2, L); p.handF = 'flat'; p.handB = 'relax'; }
-        if (a.pose === 'eat') { // scoop from the plate, lift to the mouth, chew
-          const cy = (t * .55 + ph * .1) % 1, E2 = U.ease.inOut, k = cy < .35 ? E2(cy / .35) : cy < .55 ? 1 : 1 - E2(Math.min(1, (cy - .55) / .3));
-          p.lean = .1 - k * .04; p.nod = .14 - k * .16; reach(p, 'F', 58 - k * 16, TY - 6 - k * 70, L); p.handF = 'hold'; p.prop = 'spoonH'; reach(p, 'B', 46, TY - 2, L); p.handB = 'hold'; }
+        if (a.pose === 'eat') { // scoop from the plate, carry it in an arc up to the lips, mouth opens, bite, chew on the way down
+          const cy = (t * .48 + ph * .1) % 1, E2 = U.ease.inOut;
+          const k = cy < .3 ? E2(cy / .3) : cy < .46 ? 1 : cy < .76 ? 1 - E2((cy - .46) / .3) : 0;
+          p.lean = .1 + k * .025; p.nod = .16 - k * .1; p.tilt = -k * .03;
+          // where his lips are (same head transform as the drawing), and where the fist must be so the spoon's bowl touches them
+          const hs = (L.head || 1) * HEAD, ang = p.tilt + p.nod + (a._et || 0) + (a._en || 0), ca = Math.cos(ang), sa = Math.sin(ang);
+          const lx = 33 * hs, ly = -8 * hs, mx = 5 + ca * lx - sa * ly, my = -156 * TS + sa * lx + ca * ly;
+          const gk = (L.fem ? 1.08 : 1.24) * Math.pow(L.w || 1, .35);
+          let hx = mx + 34, hy = my + 11;
+          for (let i = 0; i < 3; i++) { reach(p, 'F', hx, hy, L); const foA = p.armF[0] - p.lean + p.armF[1]; hx = mx + 34 - 15 * gk * Math.sin(foA); hy = my + 11 - 15 * gk * Math.cos(foA); }
+          const px = 58, py = TY - 6 + (cy > .8 ? Math.sin((cy - .8) / .2 * Math.PI) * 3 : 0); // a little scoop at the plate
+          const arc = Math.sin(k * Math.PI) * 10;
+          reach(p, 'F', px + (hx - px) * k + arc, py + (hy - py) * k - arc * .3, L); p.handF = 'hold'; p.prop = 'spoonH';
+          reach(p, 'B', 46, TY - 2, L); p.handB = 'hold';
+          // the mouth: opens as the spoon arrives, closes on it, then chews
+          const L2 = L.mask && !a.maskDown;
+          a._eatM = L2 ? null : cy > .2 && cy < .36 ? (cy < .3 ? 'o' : 'openSm') : cy >= .36 && cy < .9 ? (Math.sin((cy - .36) * 52) > 0 ? 'soft' : 'line') : null;
+        }
         if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 33, -66, L); p.handB = 'hold'; }
         if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; p.armF = [.55, .28]; p.armB = [.45, .28]; }
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
-        if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; p.armF = [.4, -1.5]; p.foreF = .72; p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
+        if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; reach(p, 'F', 32, -46, L); p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
         if (a.pose === 'sitDrink') { p.tilt = -.12; reach(p, 'F', 42, -124, L); p.handF = 'hold'; p.prop = 'mugLip'; }
         if (a.pose === 'sitMug') { p.nod = .08; reach(p, 'F', 46, -40, L); p.handF = 'hold'; p.prop = 'mug'; reach(p, 'B', 38, -38, L); p.handB = 'relax'; }
         if (a.pose === 'laptop') { p.nod = .16; p.lean = .07; reach(p, 'F', 64, -30 + sn(t, 11, ph) * 1.5, L); reach(p, 'B', 52, -28 + sn(t, 9.5, ph + 2) * 1.5, L); p.handF = p.handB = 'flat'; p.lapProp = 'laptop'; }
@@ -1100,9 +1126,11 @@ const Chars = (() => {
     c.fillStyle = rgba('#ffffff', .35); c.beginPath(); c.ellipse(35, 12, 1.4, 2.6, -.3, 0, TAU); c.fill();
     // mouth
     if (!L.mask || a.maskDown) {
-      let m = E.mouth;
+      let m = a._eatM || E.mouth;
       if (a.talking) { const v = (Math.sin(t * 13.1 + (a.phase || 0)) * .6 + Math.sin(t * 7.7 + (a.phase || 0) * 2) * .4); if (v > .05) m = (m === 'grin' || m === 'smile' || m === 'grinS' || m === 'smileS') ? 'openS' : (v > .55 ? 'open' : 'openSm'); }
       const mx = 22, my = 32, mc = '#6a2a24', k = L.mw || 1;
+      // the face is turned: the mouth is foreshortened, a short curve toward the front of the face, not a full front-on mouth
+      c.save(); c.translate(mx + 4, my); c.scale(.58, 1); c.translate(-mx, -my);
       c.strokeStyle = mc; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath();
       switch (m) {
         case 'smile': c.moveTo(mx - 6 * k, my - 2); c.quadraticCurveTo(mx, my + 4, mx + 6 * k, my - 3); c.stroke(); break;
@@ -1123,6 +1151,7 @@ const Chars = (() => {
       }
       // lower lip hint
       c.strokeStyle = rgba(shade(skin, -.3), .4); c.lineWidth = 1.2; c.beginPath(); c.moveTo(mx - 2.5, my + 7.5); c.lineTo(mx + 3, my + 7); c.stroke();
+      c.restore();
     }
     if (E.sweat) { c.fillStyle = 'rgba(170,220,255,0.95)'; c.beginPath(); c.moveTo(-26, -30); c.quadraticCurveTo(-19, -18, -26, -14); c.quadraticCurveTo(-33, -18, -26, -30); c.fill(); outline(c, 'rgba(90,150,200,0.8)', 1.2); }
   }
@@ -1473,6 +1502,7 @@ const Chars = (() => {
     let af = [0, 0, 0];
     if (!p.armFBehind) {
       af = drawArm(c, L, shF[0], shF[1], [p.armF[0] - p.lean, p.armF[1]], false, p.handF, p);
+      if (p.crossHand) { const ua = p.armF[0] - p.lean, bx = shF[0] + Math.sin(ua) * UPARM * .5, by = shF[1] + Math.cos(ua) * UPARM * .5; drawHand(c, L, bx + 9, by - 2, -1.25, 'relax', -.04); } // the other hand holds this arm
       if (p.handF === 'pocket' && L.top === 'hoodieP' && !away) { c.save(); c.scale(1, TS); kangaroo(c, L); c.restore(); }
       if (p.prop && HELD[p.prop]) {
         drawHeld(c, p.prop, af, ab, L, a, t);
