@@ -100,39 +100,42 @@ const Assets = (() => {
     };
   }
 
-  /* walls between the rooms: the bedroom gets a real doorway with its door standing open into
-     the sala, and the kitchen a cased opening in its own wall. Everything is cut from the same
-     plate (the front door's wood, the walls' own paint), so it carries that plate's light:
-     day, rain, Christmas or night. */
+  /* walls between the rooms, cut away in front where people walk: a thick wall comes down from
+     the ceiling to the top of a door frame that stands right on the walking line, so whoever
+     crosses from room to room walks through it, the frame's posts passing in front of them.
+     The bedroom's door stands open against the frame; the kitchen has a plain cased opening.
+     Everything is cut from the same plate (the front door's wood, the walls' own paint), so it
+     takes that plate's light at day, night, rain or Christmas. */
+  const DOORS = [{ x0: 1536, x1: 1646, wall: 1500, leaf: true }, { x0: 2770, x1: 2880, wall: 2800 }];
   function houseDoors(c, im) {
-    const TOP = 226, FLOOR = 714;
-    const casing = (x0, x1, top) => {
-      // side jambs and the head, in the front door's frame wood
-      c.drawImage(im, 2588, 214, 12, 440, x0 - 12, top, 12, FLOOR - top);
-      c.drawImage(im, 2588, 214, 12, 440, x1, top, 12, FLOOR - top);
-      c.drawImage(im, 2590, 200, 200, 15, x0 - 16, top - 14, x1 - x0 + 32, 15);
-      c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(x0 - 16, top + 1, x1 - x0 + 32, 3);
-    };
-    const reveal = (x0, x1, srcX, top) => {
-      // the thickness of the wall seen through the opening: the next room's wall, in shadow
-      c.drawImage(im, srcX, top, 20, FLOOR - top, x0, top, x1 - x0, FLOOR - top);
-      const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(.5, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0.42)');
-      c.fillStyle = g; c.fillRect(x0, top, x1 - x0, FLOOR - top);
-      // the floor running through
-      c.drawImage(im, srcX, FLOOR - 4, 20, 40, x0, FLOOR - 4, x1 - x0, 40);
-    };
-    // bedroom ↔ sala
-    reveal(1497, 1546, 1600, TOP); casing(1497, 1546, TOP);
-    // the bedroom door, swung open against the sala wall (seen at an angle, so narrower and skewed)
-    c.save(); c.translate(1560, TOP + 2); c.transform(1, .1, 0, 1, 0, 0);
-    c.drawImage(im, 2600, 216, 188, 448, 0, 0, 86, FLOOR - TOP - 40);
-    c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(0, 0, 86, FLOOR - TOP - 40);
-    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, 0, 5, FLOOR - TOP - 40);
-    c.restore();
-    // the bed stands in front of the wall: put its end back over the new jamb
-    c.save(); c.beginPath(); c.rect(1060, 500, 465, 230); c.clip(); c.drawImage(im, 0, 0, im.width, im.height, 0, 0, 3700, 900); c.restore();
-    // sala ↔ kitchen: a wall with a cased opening
-    reveal(2797, 2843, 2905, TOP); casing(2797, 2843, TOP);
+    const TOP = 262, BASE = 812, P = 18; // door head, where the posts meet the floor, post width
+    for (const d of DOORS) {
+      const { x0, x1 } = d, w = x1 - x0;
+      // the wall above the door, from the ceiling down: its own paint, with a darker cut face
+      c.drawImage(im, d.wall, 12, 44, TOP - 12, x0 - P - 10, 0, w + 2 * P + 20, TOP);
+      const g = c.createLinearGradient(x0 - P - 10, 0, x1 + P + 10, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0.38)'); g.addColorStop(.12, 'rgba(0,0,0,0.12)'); g.addColorStop(.88, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0.38)');
+      c.fillStyle = g; c.fillRect(x0 - P - 10, 0, w + 2 * P + 20, TOP);
+      c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(x0 - P - 10, 0, w + 2 * P + 20, 6);
+      // head and posts in the front door's frame wood
+      c.drawImage(im, 2590, 200, 200, 15, x0 - P - 6, TOP - 6, w + 2 * P + 12, 22);
+      c.drawImage(im, 2588, 214, 12, 440, x0 - P, TOP + 14, P, BASE - TOP - 14);
+      c.drawImage(im, 2588, 214, 12, 440, x1, TOP + 14, P, BASE - TOP - 14);
+      c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(x0 - 4, TOP + 14, 4, BASE - TOP - 14); c.fillRect(x1, TOP + 14, 4, BASE - TOP - 14);
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x0 - P - 6, TOP + 16, w + 2 * P + 12, 4);
+      // contact shadows on the floor
+      for (const px of [x0 - P / 2, x1 + P / 2]) { const sg = c.createRadialGradient(px, BASE, 1, px, BASE, 30); sg.addColorStop(0, 'rgba(0,0,0,0.35)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sg; c.fillRect(px - 30, BASE - 8, 60, 16); }
+      if (d.leaf) {
+        // the door, swung wide open toward the sala: seen almost edge-on, a narrow slab by the post
+        const H = BASE - TOP - 22;
+        c.save(); c.translate(x1 + P, TOP + 16); c.transform(1, .5, 0, 1, 0, 0);
+        c.drawImage(im, 2600, 216, 188, 448, 0, 0, 16, H);
+        c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, 16, H);
+        c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(12, 0, 4, H);
+        c.fillStyle = '#c9a24a'; c.beginPath(); c.arc(12, H * .52, 3.2, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    }
   }
 
   /* the bedroom two years later (Aug 2022): a cork board of barkada photos where the blank
@@ -161,7 +164,9 @@ const Assets = (() => {
     const b = OLD.house(o), key = 'house_' + time;
     if (!IMG[key]) return b;
     const pj = ortho(800);
-    b.build = c => { imgBuild(key, b.w)(c); houseDoors(c, IMG[key]); if (o.year === 2022) room2022(c); };
+    b.build = o.year === 2022 ? (c => { imgBuild(key, b.w)(c); room2022(c); }) : imgBuild(key, b.w);
+    // the door frames stand on the walking line, in front of everyone
+    { const im = IMG[key], old = b.sprites; b.sprites = t => { const l = old ? old(t) : []; l.push({ y: 2000, draw: c => houseDoors(c, im) }); return l; }; }
     b.anim = (c, t) => {
       const [fx, fy] = pj(1010, 2.06, 2.2); fanBlur(c, fx, fy, 56, t, 1);
       if (o.year === 2022) { for (let i = 0; i < 14; i++) { const on = .55 + .45 * Math.sin(t * 2 + i * 1.7); ell(c, 175 + i * 22, 168 + Math.sin(i * .9) * 7, 4, 4, `rgba(255,${200 + (i % 3) * 20},120,${on})`); } }
