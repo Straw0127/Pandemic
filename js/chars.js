@@ -305,7 +305,7 @@ const Chars = (() => {
       case 'raise': p.armF = [3.0, .1]; p.handF = 'open'; break;
       case 'cheer': p.armF = [2.7 + sn(t, 8, ph) * .1, .25]; p.armB = [2.5 + sn(t, 8, ph + 1) * .1, .25]; p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
       case 'hold': p.armF = [.3, 1.55]; p.handF = 'hold'; p.armB = [-.06, .2]; p.prop = a.prop || 'cup'; break;
-      case 'phone': p.nod = .24; p.lean = .02; reach(p, 'F', 30, -98, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 22, -90, L); p.handB = 'relax'; break;
+      case 'phone': p.nod = .24; p.lean = .02; reach(p, 'F', 30, -98, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 25, -88, L); p.handB = 'hold'; break;
       case 'thermo': p.armF = [1.35, .15]; p.handF = 'hold'; p.prop = 'thermo'; break;
       case 'stretch': p.armF = [2.9, .2]; p.armB = [2.8, .2]; p.handF = p.handB = 'open'; p.tilt = -.15; p.lean = -.05; break;
       case 'dance': case 'danceWrong': {
@@ -338,7 +338,7 @@ const Chars = (() => {
         if (a.pose === 'eat') { // scoop from the plate, lift to the mouth, chew
           const cy = (t * .55 + ph * .1) % 1, E2 = U.ease.inOut, k = cy < .35 ? E2(cy / .35) : cy < .55 ? 1 : 1 - E2(Math.min(1, (cy - .55) / .3));
           p.lean = .1 - k * .04; p.nod = .14 - k * .16; reach(p, 'F', 58 - k * 16, TY - 6 - k * 70, L); p.handF = 'hold'; p.prop = 'spoonH'; reach(p, 'B', 46, TY - 2, L); p.handB = 'hold'; }
-        if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 30, -70, L); p.handB = 'relax'; }
+        if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 33, -66, L); p.handB = 'hold'; }
         if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; p.armF = [.55, .28]; p.armB = [.45, .28]; }
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
         if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; p.armF = [.4, -1.5]; p.foreF = .72; p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
@@ -1361,6 +1361,28 @@ const Chars = (() => {
     const hp2 = base.transformPoint(new DOMPoint(0, nTop - 40)), hd = base.transformPoint(new DOMPoint(0, shY + 40));
     a.headX = hp2.x; a.headY = hp2.y; a.handX = hd.x; a.handY = hd.y; a.phoneLit = lit;
   }
+  /* the thumb of the hand holding a phone (side view): it rests on the screen, scrolls slowly,
+     and taps quickly while he types (a._tapT is stamped by each typed key) */
+  function phoneThumb(c, af, L, a, t) {
+    const [gx, gy] = gripC(af, L), sk = L.skin, ink = inkOf(sk), ph = a.phase || 0;
+    const typing = a._tapT != null && G.t - a._tapT < .6;
+    const tapK = typing ? Math.max(0, Math.sin(t * 17 + ph)) : 0;
+    const scroll = typing ? 0 : (Math.sin(t * .9 + ph) * .5 + .5);
+    const tipY = typing ? 6 + Math.sin(t * 5.3 + ph) * 4 : 9 - scroll * 6, lift = typing ? tapK * 2.6 : (Math.sin(t * .9 + ph) > .9 ? 1.2 : 0);
+    c.save(); c.translate(gx, gy); c.rotate(.55); c.translate(0, -18);
+    const bx = -14, by = 22, tx = -7 - lift, ty = tipY;
+    const ang = Math.atan2(tx - bx, -(ty - by));
+    c.save(); c.translate(bx, by); c.rotate(ang);
+    const len = Math.hypot(tx - bx, ty - by);
+    c.beginPath(); c.moveTo(-4.4, 0); c.quadraticCurveTo(-4.8, -len * .55, -3.2, -len + 1); c.arc(0, -len + 1, 3.2, Math.PI, 0); c.quadraticCurveTo(4.4, -len * .55, 4.2, 0); c.closePath();
+    c.fillStyle = sk; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke();
+    c.fillStyle = shade(sk, .16); c.beginPath(); c.ellipse(-1, -len + 2.5, 1.8, 2.6, 0, 0, TAU); c.fill(); // nail
+    c.strokeStyle = rgba(ink, .5); c.lineWidth = 1; c.beginPath(); c.moveTo(-3, -len * .5); c.quadraticCurveTo(0, -len * .5 + 1.5, 3, -len * .5); c.stroke(); // knuckle
+    c.restore();
+    if (tapK > .85 && a.phoneOn !== false) { c.fillStyle = 'rgba(220,235,255,.6)'; c.beginPath(); c.arc(tx + 1.5, ty, 2.2, 0, TAU); c.fill(); } // the key lights under the thumb
+    c.restore();
+  }
+  addEventListener('phone-typing', () => { const m = typeof G !== 'undefined' && G.actors && G.actors.migs; if (m) m._tapT = G.t; });
   const away0 = a => !!a.away;
   const HELD = { mugLip: 1, phoneH: 1, phoneLie: 1, plate: 1, broom: 1, spoonH: 1 };
   function draw(c, a, t) {
@@ -1435,6 +1457,7 @@ const Chars = (() => {
         drawHeld(c, p.prop, af, ab, L, a, t);
         if (p.prop === 'broom' && ab) drawHand(c, L, ab[0], ab[1], ab[2], 'hold', -.14);
         if (p.handF === 'hold' || p.prop === 'broom') drawHand(c, L, af[0], af[1], af[2], 'hold', 0);
+        if (p.prop === 'phoneH' && p.handF === 'hold') phoneThumb(c, af, L, a, t);
       } else if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
     }
     if (a.blanket && p.lie > .4) { // a thin kumot pulled up to the chest, soft folds, rising with each breath
