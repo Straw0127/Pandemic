@@ -415,7 +415,6 @@ STORY.push({
     scene('store', {}, { cx: 400 });
     const st = G.scene.spots;
     put('migs', 'migs20out', st.door - 120, { facing: 1 });
-    put('crew', Chars.npc(77, { mask: true, shield: true }), st.guard + 40, { facing: -1 });
     put('cashier', 'cashier', st.counter + 120, { facing: -1 });
     put('c1', Chars.npc(31, { mask: true, shield: true }), st.shelfB + 80, { facing: 1, pose: 'hold' });
     music('outside', 1); amb(['hum', 'traffic'], 1.5);
@@ -423,10 +422,8 @@ STORY.push({
     E.loc(['Palagi Mart · Poblacion, Maligaya', 'Palagi Mart · Poblacion, Maligaya'], ['Sa tapat ng highway', 'Across the highway']);
     Sound.sfx('storebell');
     await walk('migs', st.guard - 70, 200);
-    const CREW = { name: ['Staff ng Palagi Mart', 'Palagi Mart staff'] };
-    await say('crew', 'neutral|thermo', "Good morning po. Temp check po. Tapos alcohol, tsaka pirma sa logbook.", 'Good morning. Temperature check, please. Then alcohol, and sign the logbook.', CREW);
-    Sound.sfx('thermo'); await wait(600);
-    await say('crew', 'smile|stand', "Sige po, pasok. Sundan lang po 'yung marks sa sahig. One meter apart.", 'Go ahead. Please follow the markers on the floor. One meter apart.', CREW);
+    Sound.sfx('spray'); await wait(500);
+    await think("Alcohol sa pinto. Pirma sa logbook. Pang-ilang pirma ko na 'to ngayong linggo?", "Alcohol at the door. Sign the logbook. How many times have I signed one of these this week?");
     const updB = () => obj([['Alcohol', 'Alcohol', B.a], ['2 sardinas', '2 cans of sardines', B.b], ['Pancit canton', 'Instant pancit canton', B.c], ['Magbayad sa counter', 'Pay at the counter', B.paid]], false);
     obj([['Alcohol', 'Alcohol'], ['2 sardinas', '2 cans of sardines'], ['Pancit canton', 'Instant pancit canton'], ['Magbayad sa counter', 'Pay at the counter']]);
     await explore({
