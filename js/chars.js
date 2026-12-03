@@ -42,10 +42,10 @@ const Chars = (() => {
     migs: { skin: '#c98f60', hair: '#141013', hairHi: '#4a4256', hairS: 'migsRef', eye: '#3a2418', h: 1.04, legs: 1.1, w: .92, head: 1.03,
       jaw: 'v', eyeS: 'anime', brow: 'straight', bw: 3.2, nose: 'bridge', mw: .95, ear: 1, idle: 'pocket', gest: .7 },
     // best friend: shorter, athletic, square jaw, big round eyes, thick brows, always moving
-    caloy: { skin: '#a8714a', hair: '#120e0c', hairHi: '#5a3a26', hairS: 'crew', eye: '#3e2414', h: .95, legs: .98, w: 1.06,
+    caloy: { skin: '#8a5634', hair: '#0e0b0a', hairHi: '#4a3226', hairS: 'spikeUp', headband: '#e8442e', eye: '#2e1a10', h: .92, legs: .98, w: 1.05,
       jaw: 'square', eyeS: 'round', brow: 'thick', bw: 4.6, nose: 'button', mw: 1.25, ear: 1.15, idle: 'loose', gest: 1.25, band: '#e8442e' },
     // funny friend: big and soft, round face, sleepy eyes, bushy brows, chubby cheeks
-    bogs: { skin: '#c48857', hair: '#1a1410', hairHi: '#4e3424', hairS: 'crop', eye: '#3a2416', h: 1.04, legs: .94, w: 1.27, head: 1.06,
+    bogs: { skin: '#dcae84', hair: '#3a2418', hairHi: '#8a5a3a', hairS: 'curly', eye: '#4a2c18', h: 1.03, legs: .92, w: 1.4, head: 1.1, belly: 1.6,
       jaw: 'round', eyeS: 'sleepy', brow: 'bushy', bw: 5.2, nose: 'round', mw: 1.3, ear: 1.05, cheeks: true, idle: 'belly', gest: 1.1 },
     // quiet friend: tallest, slim, long face, glasses, narrow eyes, thin brows, arms folded
     lance: { skin: '#e0b48c', hair: '#1c1714', hairHi: '#5d4434', hairS: 'sidepart', eye: '#3a2a22', glasses: true, h: 1.0, legs: 1.07, w: .9,
@@ -228,7 +228,7 @@ const Chars = (() => {
       case 'pocket2':
         p.lean = .005; R('F', 10, 14); p.handF = 'pocket'; R('B', -20, 12); p.handB = 'pocket'; break;
       case 'cross': // arms folded, upright
-        R('F', 26, -66 + br * .5); p.handF = 'hidden'; R('B', 20, -62 + br * .5); p.handB = 'hidden'; p.crossHand = true; p.lean = -.02; p.tilt = -.02; break;
+        p.lean = -.02; p.tilt = -.02; foldArms(p, br); break;
       case 'hip': // hand on the hip, chin up, weight on one leg
         p.armF = [-.55, 1.28]; p.handF = 'hip'; p.lean = -.03 + sway * .015; p.tilt = -.06; p.legF = [.16, .05]; p.legB = [-.08, .04]; R('B', -12, 66 + br); break;
       case 'clasp': // hands together in front of the hips
@@ -242,6 +242,13 @@ const Chars = (() => {
       default: // loose: arms hang beside the thighs, a little restless
         R('F', -1 + sway * 3, 67 + br); R('B', -16 - sway * 3, 63 + br);
     }
+  }
+  // arms folded across the chest, seen from the side: the near upper arm hangs by the ribs, its forearm
+  // runs level across the front of the chest (the hand tucked under the far arm); the far forearm lies
+  // on top of it and its fingers hold the near upper arm (drawn in draw(), p.crossHand)
+  function foldArms(p, br) {
+    p.armF = [.13 + p.lean, 1.72 + br * .01]; p.foreF = .44; p.handF = 'hidden';
+    p.armB = [.1 + p.lean, 1.6]; p.foreB = .6; p.handB = 'hidden'; p.crossHand = true;
   }
   // two-bone IK for an arm: angles that put the hand at (dx, dy) from the shoulder, elbow bending down
   function ik(dx, dy) {
@@ -269,7 +276,7 @@ const Chars = (() => {
     return r;
   }
   function pose(a, t, L) {
-    a._eatM = null;
+    a._eatM = null; a._spoonIn = false;
     const p = { hipY: -200, hipX: 0, lean: 0, bob: 0, legB: [-.04, 0], legF: [.05, 0], armB: [-.08, .15], armF: [.1, .2], tilt: 0, nod: 0, prop: null, sit: false, lie: 0, handF: 'relax', handB: 'relax' };
     const ph = (a.phase || 0), br = sn(t, 1.6, ph);
     p.bob = br * 1.1;
@@ -301,12 +308,12 @@ const Chars = (() => {
       case 'type': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76 + sn(t, 14, ph) * 1.2, L); reach(p, 'B', 29, -68 + sn(t, 12.5, ph + 1) * 1.2, L); p.handF = p.handB = 'hold'; p.prop = 'phoneH'; break;
       case 'photo': p.tilt = -.04; reach(p, 'F', 74, -150, L); reach(p, 'B', 66, -146, L); p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; break;
       case 'hug': p.lean = .07; p.nod = .12; p.tilt = .08; reach(p, 'F', 56, -96, L); reach(p, 'B', 48, -90, L); p.handF = p.handB = 'open'; break;
-      case 'wave': p.armF = [2.55 + sn(t, 6, ph) * .22, .3 + sn(t, 6, ph + .6) * .25]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
+      case 'wave': p.armF = [2.8 + sn(t, 6, ph) * .12, .12 + sn(t, 6, ph + .6) * .22]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
       case 'laugh': { // bend forward a little, shoulders shaking, hand on the belly
         const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; reach(p, 'F', 30, -44 + k * 2, L); p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
       }
       case 'point': p.armF = [1.45, .05]; p.handF = 'point'; p.armB = [-.06, .2]; p.lean = .03; break;
-      case 'cross': p.lean = -.02; reach(p, 'F', 26, -66, L); p.handF = 'hidden'; reach(p, 'B', 20, -62, L); p.handB = 'hidden'; p.crossHand = true; break;
+      case 'cross': p.lean = -.02; foldArms(p, br); break;
       case 'hips': p.armF = [-.55, 1.28]; p.handF = 'hip'; p.armB = [-.5, 1.2]; p.handB = 'hip'; p.lean = -.035; p.tilt = -.05; p.legF = [.12, .03]; p.legB = [-.12, .03]; break;
       case 'think': p.armF = [.42, 2.62]; p.handF = 'fist'; reach(p, 'B', 30, -60, L); p.handB = 'hidden'; p.tilt = .09; p.nod = -.04; break;
       case 'scratch': p.armF = [2.45, 2.25 + sn(t, 9, ph) * .12]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = .1; p.nod = .06; break;
@@ -314,7 +321,8 @@ const Chars = (() => {
       case 'sad': p.nod = .24; p.lean = .05; p.armF = [.03, .06]; p.armB = [-.02, .05]; p.bob = br * .5; p.tilt = .03; break;
       case 'tired': p.nod = .14; p.lean = .07; p.armF = [.02, .1]; p.armB = [-.02, .1]; break;
       case 'raise': p.armF = [3.0, .1]; p.handF = 'open'; break;
-      case 'cheer': p.armF = [2.7 + sn(t, 8, ph) * .1, .25]; p.armB = [2.5 + sn(t, 8, ph + 1) * .1, .25]; p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
+      case 'cheer': p.armF = [3.4 + sn(t, 8, ph) * .05, -.12]; p.armB = [2.9 + sn(t, 8, ph + 1) * .06, .14]; // straight up beside the head, never across the face
+        p.handF = p.handB = 'fist'; p.bob = Math.abs(sn(t, 8, ph)) * -6; p.tilt = -.08; break;
       case 'hold': p.armF = [.3, 1.55]; p.handF = 'hold'; p.armB = [-.06, .2]; p.prop = a.prop || 'cup'; break;
       case 'phone': p.nod = .3; p.lean = .03; reach(p, 'F', 34, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 29, -68, L); p.handB = 'hold'; break;
       case 'thermo': p.armF = [1.35, .15]; p.handF = 'hold'; p.prop = 'thermo'; break;
@@ -346,26 +354,33 @@ const Chars = (() => {
         p.lean = .03; reach(p, 'F', 58, -14, L); reach(p, 'B', 44, -16, L); p.handF = p.handB = 'flat';
         const TY = -(a.table || 44); // forearms rest on the table top
         if (a.pose === 'sitTable') { p.lean = .06; reach(p, 'F', 50, TY - 4, L); reach(p, 'B', 42, TY - 2, L); p.handF = 'flat'; p.handB = 'relax'; }
-        if (a.pose === 'eat') { // scoop from the plate, carry it in an arc up to the lips, mouth opens, bite, chew on the way down
-          const cy = (t * .48 + ph * .1) % 1, E2 = U.ease.inOut;
-          const k = cy < .3 ? E2(cy / .3) : cy < .46 ? 1 : cy < .76 ? 1 - E2((cy - .46) / .3) : 0;
+        if (a.pose === 'eat') { // scoop from the plate, carry it up in an arc, the spoon turns toward the lips, the bowl goes in, lips close, chew on the way down
+          const cy = (t * .45 + ph * .1) % 1, E2 = U.ease.inOut;
+          const k = cy < .32 ? E2(cy / .32) : cy < .5 ? 1 : cy < .78 ? 1 - E2((cy - .5) / .28) : 0;
           p.lean = .1 + k * .025; p.nod = .16 - k * .1; p.tilt = -k * .03;
-          // where his lips are (same head transform as the drawing), and where the fist must be so the spoon's bowl touches them
+          // the lips, with the same head transform the drawing uses
           const hs = (L.head || 1) * HEAD, ang = p.tilt + p.nod + (a._et || 0) + (a._en || 0), ca = Math.cos(ang), sa = Math.sin(ang);
-          const lx = 33 * hs, ly = -8 * hs, mx = 5 + ca * lx - sa * ly, my = -156 * TS + sa * lx + ca * ly;
+          const lx = 28 * hs, ly = -8 * hs, mx = 5 + ca * lx - sa * ly, my = -156 * TS + sa * lx + ca * ly;
+          // spoon direction from the grip to the bowl: down into the plate at rest, back toward the lips at the top
+          const SL = 31, phiM = .3 + ang, dM = [-Math.cos(phiM), -Math.sin(phiM) * .9], dP = [.42, .9];
+          // turn the spoon by its angle (0 = up, + = forward): down into the plate -> forward -> up -> back toward the lips,
+          // never through the wrist
+          const kd = U.ease.inOut(U.clamp((k - .15) / .75, 0, 1)), thP = Math.atan2(dP[0], -dP[1]), thM = Math.atan2(dM[0], -dM[1]), th = thP + (thM - thP) * kd;
+          a._spoonD = [Math.sin(th), -Math.cos(th)];
           const gk = (L.fem ? 1.08 : 1.24) * Math.pow(L.w || 1, .35);
-          let hx = mx + 34, hy = my + 11;
-          for (let i = 0; i < 3; i++) { reach(p, 'F', hx, hy, L); const foA = p.armF[0] - p.lean + p.armF[1]; hx = mx + 34 - 15 * gk * Math.sin(foA); hy = my + 11 - 15 * gk * Math.cos(foA); }
-          const px = 58, py = TY - 6 + (cy > .8 ? Math.sin((cy - .8) / .2 * Math.PI) * 3 : 0); // a little scoop at the plate
-          const arc = Math.sin(k * Math.PI) * 10;
-          reach(p, 'F', px + (hx - px) * k + arc, py + (hy - py) * k - arc * .3, L); p.handF = 'hold'; p.prop = 'spoonH';
+          const gxM = mx - dM[0] / Math.hypot(dM[0], dM[1]) * SL, gyM = my - dM[1] / Math.hypot(dM[0], dM[1]) * SL; // grip when the bowl is at the lips
+          let hx = gxM, hy = gyM;
+          for (let i = 0; i < 3; i++) { reach(p, 'F', hx, hy, L); const foA = p.armF[0] - p.lean + p.armF[1]; hx = gxM - 15 * gk * Math.sin(foA); hy = gyM - 15 * gk * Math.cos(foA); }
+          const px = 50, py = TY - 30 + (cy > .8 ? Math.sin((cy - .8) / .2 * Math.PI) * 4 : 0); // over the plate, the bowl dipping in
+          const arc = Math.sin(k * Math.PI) * 9;
+          reach(p, 'F', px + (hx - px) * k + arc, py + (hy - py) * k - arc * .4, L); p.handF = 'hold'; p.prop = 'spoonH';
           reach(p, 'B', 46, TY - 2, L); p.handB = 'hold';
-          // the mouth: opens as the spoon arrives, closes on it, then chews
-          const L2 = L.mask && !a.maskDown;
-          a._eatM = L2 ? null : cy > .2 && cy < .36 ? (cy < .3 ? 'o' : 'openSm') : cy >= .36 && cy < .9 ? (Math.sin((cy - .36) * 52) > 0 ? 'soft' : 'line') : null;
+          a._spoonFood = cy > .86 || cy < .42; a._spoonIn = k > .97 && cy > .3 && cy < .52;
+          const masked = L.mask && !a.maskDown;
+          a._eatM = masked ? null : cy > .2 && cy < .31 ? 'o' : cy >= .52 && cy < .92 ? (Math.sin((cy - .52) * 50) > 0 ? 'soft' : 'line') : null;
         }
         if (a.pose === 'phoneSit') { p.lean = .1; p.nod = .26; reach(p, 'F', 38, -76, L); p.handF = 'hold'; p.prop = 'phoneH'; reach(p, 'B', 33, -66, L); p.handB = 'hold'; }
-        if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; p.armF = [.55, .28]; p.armB = [.45, .28]; }
+        if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; reach(p, 'F', 52, -14, L); reach(p, 'B', 44, -12, L); p.handF = 'relax'; p.handB = 'relax'; } // hands limp on the thighs
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
         if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; reach(p, 'F', 32, -46, L); p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
         if (a.pose === 'sitDrink') { p.tilt = -.12; reach(p, 'F', 42, -124, L); p.handF = 'hold'; p.prop = 'mugLip'; }
@@ -663,6 +678,33 @@ const Chars = (() => {
     return [hx, hy, foA];
   }
 
+  // the far forearm folded over the near one: it crosses the front of the chest and its fingers wrap
+  // the near upper arm just under the sleeve
+  function foldedOver(c, L, shF, p) {
+    const w = Math.pow(L.w || 1, .8), ua = p.armF[0] - p.lean, ex = shF[0] + Math.sin(ua) * UPARM, ey = shF[1] + Math.cos(ua) * UPARM;
+    const jacket = L.hoodie || L.cardigan || L.over || (L.top === 'hoodieP' ? L.topC : null), longS = L.top === 'blouseL' || !!jacket;
+    const skin = shade(L.skin, -.06), fc = longS ? shade(jacket || L.topC, -.08) : skin, ink = inkOf(fc);
+    const fy = ey - 17 * w, bx = shF[0] + Math.sin(ua) * (ey - shF[1] - 17 * w) / Math.cos(ua); // where it meets the near upper arm
+    const x0 = 39 * w, x1 = bx + 9 * w, r0 = (longS ? 9 : 6.6) * w, r1 = (longS ? 8.4 : 6) * w;
+    // the forearm, from the front of the chest back to the near arm
+    c.save(); c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(x0, fy - r0); c.quadraticCurveTo((x0 + x1) / 2, fy - r0 - 1.5, x1, fy - r1); c.lineTo(x1, fy + r1); c.quadraticCurveTo((x0 + x1) / 2, fy + r0 + 1, x0, fy + r0); c.arc(x0, fy, r0, Math.PI / 2, -Math.PI / 2, true); c.closePath();
+    c.fillStyle = fc; c.fill(); c.strokeStyle = ink; c.lineWidth = 2; c.stroke();
+    c.fillStyle = rgba(shade(fc, -.3), .35); c.fillRect(x1, fy + r1 * .2, x0 - x1, r1 * .8);
+    if (longS) { c.strokeStyle = rgba(inkOf(fc), .45); c.lineWidth = 1.3; c.beginPath(); c.moveTo(x1 + 7, fy - r1); c.lineTo(x1 + 5, fy + r1); c.stroke(); }
+    // the back of the hand and four fingers over the near upper arm (pointing back)
+    const hs = (L.fem ? 1 : 1.12) * Math.pow(L.w || 1, .3), sk = L.skin, sink = inkOf(sk), hx = x1 + 2, hy = fy - 1;
+    c.beginPath(); c.ellipse(hx + 1, hy, 7 * hs, 9.5 * hs, .1, 0, TAU); c.fillStyle = sk; c.fill(); c.strokeStyle = sink; c.lineWidth = 1.8; c.stroke();
+    for (let i = 0; i < 4; i++) {
+      const y = hy - 7.5 * hs + i * 4.8 * hs, l = (i === 0 || i === 3 ? 9 : 11) * hs;
+      c.beginPath(); c.moveTo(hx, y - 2.2 * hs); c.lineTo(hx - l, y - 2 * hs); c.arc(hx - l, y, 2.2 * hs, -Math.PI / 2, Math.PI / 2, true); c.lineTo(hx, y + 2.2 * hs);
+      c.fillStyle = sk; c.fill(); c.strokeStyle = sink; c.lineWidth = 1.4; c.stroke();
+    }
+    c.fillStyle = sk; c.beginPath(); c.ellipse(hx + 1.5, hy, 5 * hs, 8.5 * hs, .1, 0, TAU); c.fill();
+    c.strokeStyle = rgba(sink, .4); c.lineWidth = 1; c.beginPath(); c.moveTo(hx + 3, hy - 6); c.quadraticCurveTo(hx + 5, hy, hx + 3, hy + 6); c.stroke();
+    c.restore();
+  }
+
   /* ---------------- torso ---------------- */
   const LOOSE = { hoodieP: 1, oversized: 1, tank: 1 };
   function torsoPath(c, w, top, p, L, tankCut) {
@@ -672,7 +714,7 @@ const Chars = (() => {
     c.beginPath(); c.moveTo(-waist - 3, hem);
     if (tankCut) { // sando: deep armholes, thin straps, a scooped neck
       c.quadraticCurveTo(-waist - 6, -70, -sh + 4, -104); c.quadraticCurveTo(-sh + 14, -112, -16, -152); c.lineTo(-7, -152); c.quadraticCurveTo(2, -126, 12, -152); c.lineTo(20, -152); c.quadraticCurveTo(sh - 8, -112, sh - 1, -102); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem);
-    } else { c.quadraticCurveTo(-waist - 6, -70, -sh, -128); c.quadraticCurveTo(-sh + 1, -150, -12, -154); c.lineTo(16, -154); c.quadraticCurveTo(sh + 4, -150, sh + 3, -126); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem); }
+    } else { c.quadraticCurveTo(-waist - 6, -70, -sh, -128); c.quadraticCurveTo(-sh + 1, -150, -12, -154); c.lineTo(16, -154); c.quadraticCurveTo(sh + 4, -150, sh + 3, -126); if (L.belly) { const bl = L.belly; c.bezierCurveTo(sh + 6, -92, waist + 8 + bl * 20, -40, waist + 5 + bl * 8, hem); } else c.quadraticCurveTo(waist + 4, -70, waist + 5, hem); }
     if ((L.untuck || LOOSE[top]) && top !== 'daster') c.quadraticCurveTo(4, hem + 4, -waist - 3, hem);
     c.closePath();
     return { waist, sh, hem };
@@ -862,17 +904,13 @@ const Chars = (() => {
     // Bogs: blunt crop with a straight short fringe
     crop: { m: [-61, -32, 0, -12], taper: 1, l: [[-36, -44, -48, -22, 16, -2], [-12, -42, -8, -27, 22, 1], [2, -44, 8, -24, 22, 1], [16, -43, 23, -23, 21, 1], [29, -38, 38, -26, 15, 0]] },
     buzz: { m: [-57, -36, -2, -16], taper: 1, buzz: true, edge: true, l: [] },
-    // Lance: neat side part, the front swept across the forehead
-    sidepart: { m: [-65, -36, 0, -8], taper: .8, part: true, l: [[-34, -42, -46, -20, 16, -2], [-8, -50, 40, -30, 24, -8], [4, -46, 44, -22, 18, -6], [-18, -48, -26, -30, 16, 3]] },
-    // Bea: long hair, light see-through bangs, long locks framing the face
-    long: { m: [-65, -34, 24, 8], l: [[-34, -40, -48, 6, 22, -4], [-8, -46, 0, -13, 15, 2], [4, -47, 13, -9, 15, 3], [15, -46, 25, -12, 14, 3], [25, -42, 33, -20, 10, 2]], s: [[-3, -30, 0, 34, 12, -3], [3, -26, 7, 14, 7, -2]] },
-    longTied: { m: [-64, -34, 14, 4], l: [[-34, -40, -46, 2, 20, -3], [-8, -46, 0, -14, 15, 2], [4, -47, 13, -10, 15, 3], [15, -46, 26, -12, 15, 3], [27, -40, 39, -19, 12, 2]], s: [[-5, -26, -9, 36, 12, -3]] },
-    // Trixie: pulled back into a high ponytail, side-swept bangs
-    pony: { m: [-63, -36, 0, -6], l: [[-6, -48, 34, -24, 19, -8], [8, -46, 42, -18, 15, -5]], s: [[-4, -28, -6, 8, 7, 2], [30, -34, 34, -8, 6, 1]] },
-    // chin-length bob with a straight fringe
-    bob: { m: [-64, -34, 32, 14], l: [[-34, -40, -46, 26, 22, -4], [-8, -46, 0, -15, 16, 2], [4, -47, 12, -13, 16, 2], [16, -46, 25, -13, 16, 2], [28, -40, 38, -18, 13, 1]], s: [[-8, -28, -6, 36, 26, -4]] },
-    bobTeacher: { m: [-64, -38, 32, 14], l: [[-34, -40, -46, 26, 22, -4], [-10, -50, 40, -30, 22, -8], [4, -46, 44, -22, 15, -5]], s: [[-8, -30, -6, 36, 26, -4]] },
-    bun: { m: [-61, -38, 0, -8], l: [[-2, -48, 38, -32, 15, -6]], s: [[-2, -30, -4, 6, 6, 2]] },
+    // Caloy (new): short spiky top pushed up under a sweatband, faded sides
+    spikeUp: { m: [-62, -34, -2, -14], taper: 1, l: [[-40, -50, -60, -66, 15, -3], [-28, -56, -38, -84, 15, 3], [-12, -58, -12, -88, 15, -3], [4, -56, 14, -86, 14, 3], [18, -52, 32, -78, 13, -3], [30, -44, 48, -60, 11, 2], [36, -38, 50, -42, 9, 1]] },
+    // Bogs (new): a soft mop of curls, round fringe over the forehead
+    curly: { m: [-68, -30, 0, -6], taper: .5, curly: true, l: [
+      [-44, -52, -58, -60, 24, 10], [-30, -62, -38, -76, 24, -10], [-12, -66, -13, -80, 24, 10], [6, -64, 13, -78, 23, -10], [22, -58, 33, -66, 21, 9],
+      [-52, -38, -66, -34, 23, -10], [-50, -20, -63, -10, 21, 9], [-42, -6, -52, 6, 17, -7],
+      [-14, -48, -12, -28, 20, 9], [2, -50, 5, -29, 20, -9], [18, -48, 23, -30, 19, 9], [32, -42, 38, -30, 16, -7]] },
   };
   STYLES.messy = STYLES.migs; STYLES.taper = STYLES.migs; STYLES.messyLong = STYLES.migsLong; STYLES.taperLong = STYLES.migsLong;
   STYLES.neat = STYLES.sidepart; STYLES.spiky = STYLES.crop; STYLES.short = STYLES.crew;
@@ -956,6 +994,10 @@ const Chars = (() => {
     // lock separations
     c.strokeStyle = rgba(ink, .7); c.lineWidth = 1.5; c.stroke(H.lines);
     if (H.edge) { c.strokeStyle = rgba(ink, .45); c.lineWidth = 1.1; for (let i = 0; i < 6; i++) { const x = 12 + i * 5; c.beginPath(); c.moveTo(x, -50 + i); c.lineTo(x + 3, -38 + i * .6); c.stroke(); } }
+    if (H.curly) { c.strokeStyle = rgba(shade(h, -.55), .7); c.lineWidth = 1.5;
+      [[-40, -60], [-24, -72], [-6, -76], [12, -70], [26, -60], [-52, -40], [-50, -20], [-30, -46], [-10, -40], [8, -38], [24, -36], [-38, -26], [-56, 0]].forEach(([x, y], i) => { c.beginPath(); c.arc(x, y, 5.5, i % 2 ? .6 : 3.6, (i % 2 ? .6 : 3.6) + 3.6); c.stroke(); });
+      c.strokeStyle = rgba(L.hairHi || shade(h, .38), .55); c.lineWidth = 1.6;
+      [[-34, -66], [-14, -78], [6, -74], [-46, -50], [-20, -54]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 4, 3.8, 5.6); c.stroke(); }); }
     if (H.part) { c.strokeStyle = rgba(shade(h, -.5), .85); c.lineWidth = 2; c.beginPath(); c.moveTo(-16, H.top + 4); c.quadraticCurveTo(-8, H.top + 12, 4, H.top + 13); c.stroke(); }
     c.restore();
   }
@@ -968,6 +1010,16 @@ const Chars = (() => {
     c.save(); c.clip(H.side); c.strokeStyle = rgba(L.hairHi || shade(h, .35), .45); c.lineWidth = 1.8; c.beginPath(); c.moveTo(-7, -20); c.quadraticCurveTo(-4, 20, -7, 60); c.stroke(); c.restore();
     c.restore();
     if ((L.hairS === 'long' || L.hairS === 'longTied' || L.hairS === 'bob') && L.clip) { c.save(); c.translate(24, -40); c.rotate(-.25); fillRR(c, -9, -3, 18, 6, 3, L.clip); A.rr(c, -9, -3, 18, 6, 3); outline(c, inkOf(L.clip), 1.5); c.restore(); }
+  }
+  // a sporty terry sweatband round the forehead, the knot of stripes at the back
+  function headband(c, L) {
+    const hb = L.headband, ink = inkOf(hb);
+    c.save(); c.lineJoin = 'round';
+    const p = new Path2D(); p.moveTo(-52, -40); p.quadraticCurveTo(-8, -60, 40, -46); p.lineTo(42, -33); p.quadraticCurveTo(-6, -47, -50, -27); p.closePath();
+    c.fillStyle = hb; c.fill(p); c.strokeStyle = ink; c.lineWidth = 2.4; c.stroke(p);
+    c.save(); c.clip(p); c.fillStyle = '#f4f1ea'; c.beginPath(); c.moveTo(-54, -35); c.quadraticCurveTo(-8, -54, 44, -41); c.lineTo(44, -38); c.quadraticCurveTo(-8, -51, -54, -32); c.closePath(); c.fill();
+    c.strokeStyle = rgba(shade(hb, -.35), .45); c.lineWidth = 1; for (let x = -54; x < 40; x += 6) { c.beginPath(); c.moveTo(x, -60); c.lineTo(x + 2, -26); c.stroke(); } c.restore();
+    c.restore();
   }
   // the hair's shadow falling on the forehead
   function hairShadow(c, L) {
@@ -1243,8 +1295,23 @@ const Chars = (() => {
       ell(c, 0, 0, 22, 7, '#f2f2f2'); c.strokeStyle = '#8f9aa0'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 0, 22, 7, 0, 0, TAU); c.stroke();
       ell(c, 0, -1, 13, 3.6, '#e2e6e8'); ell(c, 6, -2, 5, 1.6, 'rgba(255,255,255,.9)');
       c.fillStyle = 'rgba(255,255,255,.75)'; [[-8, -6], [3, -9], [12, -5]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 2.4, 0, TAU); c.fill(); }); // suds
-    } else if (kind === 'spoonH') { // spoon pointing forward out of the fist, bowl tipped up
-      c.rotate(-1.25); line(c, 0, 6, 0, -30, 3, '#c9ced4'); ell(c, 0, -34, 5, 7.5, '#dfe3e8'); c.strokeStyle = '#8a9098'; c.lineWidth = 1; c.beginPath(); c.ellipse(0, -34, 5, 7.5, 0, 0, TAU); c.stroke(); ell(c, 0, -35, 3, 4, '#f2eee4');
+    } else if (kind === 'spoonH') { // drawn over the fist (see draw): the handle lies across the curled fingers, the thumb presses it
+      const d = a._spoonD || [-.95, -.3], th = Math.atan2(d[0], -d[1]); c.rotate(th);
+      const up = -Math.sin(th); // how much the bowl's open side (local +x) faces up: the wrist keeps it level, so it flips sides as the spoon turns
+      c.lineCap = 'round';
+      // handle: a tail past the fist, then the neck toward the bowl
+      c.beginPath(); c.moveTo(-1.6, 11); c.quadraticCurveTo(-2, -6, -1, -22); c.lineTo(1, -22); c.quadraticCurveTo(2, -6, 1.6, 11); c.closePath();
+      c.fillStyle = '#cfd5db'; c.fill(); c.strokeStyle = '#6f7780'; c.lineWidth = 1.1; c.stroke();
+      line(c, -.4, 8, -.2, -20, .9, 'rgba(255,255,255,.75)');
+      // the bowl seen from the side: a shallow cup (back curved, rim nearly flat), its inside showing as it tips toward us
+      const k = up >= 0 ? 1 : -1, dep = 3.2 + Math.abs(up) * 1.8;
+      c.beginPath(); c.moveTo(0, -21); c.bezierCurveTo(-k * dep * 1.25, -24, -k * dep * 1.25, -33, 0, -36); c.quadraticCurveTo(k * 1.6, -29, 0, -21); c.closePath();
+      c.fillStyle = '#dfe4e9'; c.fill(); c.strokeStyle = '#6f7780'; c.lineWidth = 1.1; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-k * 1.4, -25); c.quadraticCurveTo(-k * 2.6, -29, -k * 1.2, -33); c.stroke();
+      if (a._spoonFood) { // a little heap of rice on the open side
+        c.beginPath(); c.moveTo(0, -22.5); c.bezierCurveTo(k * 4.2, -24, k * 4.6, -32, 0, -34.5); c.closePath(); c.fillStyle = '#f4eedc'; c.fill(); c.strokeStyle = 'rgba(150,130,100,.6)'; c.lineWidth = .9; c.stroke();
+        c.fillStyle = 'rgba(150,110,70,.55)'; c.beginPath(); c.arc(k * 1.8, -27, .9, 0, TAU); c.arc(k * 2.4, -31, .8, 0, TAU); c.fill();
+      }
     } else if (kind === 'broom' && ab) { // the stick runs through both fists
       const [bx, by] = gripC(ab, L); let dx = bx - gx, dy = by - gy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
       const ang = Math.atan2(dx, dy);
@@ -1420,6 +1487,19 @@ const Chars = (() => {
     if (tapK > .85 && a.phoneOn !== false) { c.fillStyle = 'rgba(220,235,255,.6)'; c.beginPath(); c.arc(tx + 1.5, ty, 2.2, 0, TAU); c.fill(); } // the key lights under the thumb
     c.restore();
   }
+  // the thumb lying along the spoon's handle, pressing it onto the curled index finger
+  function spoonThumb(c, af, L, a) {
+    const [gx, gy] = gripC(af, L), d = a._spoonD || [-.95, -.3], k = (L.fem ? 1.08 : 1.24) * Math.pow(L.w || 1, .35);
+    const sk = L.skin, ink = inkOf(sk), th = Math.atan2(d[0], -d[1]);
+    c.save(); c.translate(gx, gy); c.rotate(th);
+    const side = -Math.sin(th) >= 0 ? -1 : 1; // the thumb sits on the handle's top side
+    c.translate(side * 2.6 * k, 0);
+    c.beginPath(); c.moveTo(-3.6 * k, 8 * k); c.quadraticCurveTo(-4.2 * k, -2 * k, -2.6 * k, -9 * k); c.arc(0, -9 * k, 2.6 * k, Math.PI, 0); c.quadraticCurveTo(4 * k, -2 * k, 3.8 * k, 8 * k); c.closePath();
+    c.fillStyle = sk; c.fill(); c.strokeStyle = ink; c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke();
+    c.fillStyle = shade(sk, .2); c.beginPath(); c.ellipse(side * -.6, -8.6 * k, 1.5 * k, 2.2 * k, 0, 0, TAU); c.fill(); // nail
+    c.strokeStyle = rgba(ink, .45); c.lineWidth = 1; c.beginPath(); c.moveTo(-2.6 * k, -1 * k); c.quadraticCurveTo(0, .4 * k, 2.6 * k, -1 * k); c.stroke(); // knuckle
+    c.restore();
+  }
   addEventListener('phone-typing', () => { const m = typeof G !== 'undefined' && G.actors && G.actors.migs; if (m) m._tapT = G.t; });
   const away0 = a => !!a.away;
   const HELD = { mugLip: 1, phoneH: 1, phoneLie: 1, plate: 1, broom: 1, spoonH: 1 };
@@ -1485,12 +1565,13 @@ const Chars = (() => {
     const sk = L.skin, nw = L.fem ? 12 : 14;
     c.beginPath(); c.moveTo(-1, -130); c.lineTo(0, -162); c.lineTo(nw, -162); c.lineTo(nw + 1, -130); c.closePath(); c.fillStyle = sk; c.fill();
     c.fillStyle = shade(sk, -.25); c.fillRect(0, -162, nw, 13); outline(c, inkOf(sk), 2);
-    c.save(); headT();
+    c.save(); headT(); const headM = c.getTransform();
     if (away) drawBackOfHead(c, L, t);
     else {
       drawHead(c, L, E, a, t);
       if (L.mask && !a.maskDown) drawMask(c, L);
       hairFront(c, L, t);
+      if (L.headband) headband(c, L);
       hairSide(c, L, t);
       if (!L.cap) drawBrows(c, L, E, a);
       if (L.glasses) drawGlasses(c);
@@ -1502,12 +1583,22 @@ const Chars = (() => {
     let af = [0, 0, 0];
     if (!p.armFBehind) {
       af = drawArm(c, L, shF[0], shF[1], [p.armF[0] - p.lean, p.armF[1]], false, p.handF, p);
-      if (p.crossHand) { const ua = p.armF[0] - p.lean, bx = shF[0] + Math.sin(ua) * UPARM * .5, by = shF[1] + Math.cos(ua) * UPARM * .5; drawHand(c, L, bx + 9, by - 2, -1.25, 'relax', -.04); } // the other hand holds this arm
+      if (p.crossHand && !away) foldedOver(c, L, shF, p);
       if (p.handF === 'pocket' && L.top === 'hoodieP' && !away) { c.save(); c.scale(1, TS); kangaroo(c, L); c.restore(); }
       if (p.prop && HELD[p.prop]) {
+        if (p.prop === 'spoonH') { drawHand(c, L, af[0], af[1], af[2], 'hold', 0); drawHeld(c, p.prop, af, ab, L, a, t); spoonThumb(c, af, L, a); }
+        else {
         drawHeld(c, p.prop, af, ab, L, a, t);
         if (p.prop === 'broom' && ab) drawHand(c, L, ab[0], ab[1], ab[2], 'hold', -.14);
         if (p.handF === 'hold' || p.prop === 'broom') drawHand(c, L, af[0], af[1], af[2], 'hold', 0);
+        }
+        if (p.prop === 'spoonH' && a._spoonIn && !away) { // the bowl is inside: the lips close over it
+          c.save(); c.setTransform(headM); const sk = L.skin;
+          c.beginPath(); c.ellipse(27.5, 32.5, 4.6, 5.2, 0, 0, TAU); c.fillStyle = shade(sk, -.04); c.fill();
+          c.strokeStyle = '#6a2a24'; c.lineWidth = 2; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(23.5, 31); c.quadraticCurveTo(27, 29.6, 30.5, 31.2); c.stroke();
+          c.strokeStyle = rgba(shade(sk, -.35), .7); c.lineWidth = 1.4; c.beginPath(); c.moveTo(24, 35); c.quadraticCurveTo(27.5, 36.8, 30.5, 35); c.stroke();
+          c.restore(); }
         if (p.prop === 'phoneH' && p.handF === 'hold') phoneThumb(c, af, L, a, t);
       } else if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
     }
