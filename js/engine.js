@@ -420,7 +420,7 @@ const E = (() => {
     o = o || {}; const r = G.run; chk(r);
     hideDialogue();
     const text = LANG.cur === 'fil' ? fil : (en != null ? en : fil);
-    const th = $('thought'); clearTimeout(floatThought._t); th.classList.remove('float'); th.classList.toggle('side', !!o.side);
+    const th = $('thought'); clearTimeout(floatThought._t); th.classList.remove('float'); th.classList.toggle('side', !!o.side || phoneUp());
     th.classList.add('on');
     await typeInto(th.querySelector('.th-text'), text, o.slow); chk(r);
     G.history.push({ n: '', t: text, th: true });
@@ -429,9 +429,12 @@ const E = (() => {
   }
   function clearText() { hideDialogue(); hideThought(); }
   /* non-blocking floating thought (used while scrolling the phone) */
+  // the phone held up on the right (portrait): thoughts go beside it, in the free space on the left.
+  // With no phone, or the phone turned sideways filling the screen, they sit in the middle.
+  function phoneUp() { const ph = $('phone'); return !!(ph && ph.classList.contains('on') && !ph.classList.contains('land')); }
   function floatThought(fil, en, ms) {
     const th = $('thought'); const text = LANG.cur === 'fil' ? fil : en;
-    th.classList.remove('side'); th.querySelector('.th-text').textContent = text; th.classList.add('on', 'float');
+    th.classList.remove('side'); th.classList.toggle('mid', !phoneUp()); th.querySelector('.th-text').textContent = text; th.classList.add('on', 'float');
     G.history.push({ n: '', t: text, th: true });
     clearTimeout(floatThought._t); floatThought._t = setTimeout(() => th.classList.remove('on', 'float'), ms || 4200);
   }

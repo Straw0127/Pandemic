@@ -419,6 +419,7 @@ const Sound = (() => {
     heart(t, d) { sweep('sine', 70, 40, t, .18, .5, d); sweep('sine', 70, 40, t + .22, .18, .35, d); },
     thermo(t, d) { tone(2400, t, .09, .1, d, 'square'); tone(2400, t + .14, .09, .1, d, 'square'); },
     pop(t, d) { sweep('sine', 300, 900, t, .08, .15, d); },
+    shutter(t, d) { noise(d, t, .03, .35, 'highpass', 2500, 1); noise(d, t + .07, .04, .25, 'bandpass', 1800, 2); },
     paper(t, d) { noise(d, t, .25, .15, 'highpass', 2500, .5, .05); },
   };
   function sfx(name, delay) {

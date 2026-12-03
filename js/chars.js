@@ -363,12 +363,12 @@ const Chars = (() => {
       // so the chest faces the ceiling; the head rests on the pillow, one knee up.
       case 'lie': case 'liePhone': case 'lieSad': case 'sleep': case 'pillow': {
         p.lie = 1; p.sit = true; p.hipY = -(a.bed || 182) - 24; p.hipX = 0; p.bob = br * .8 * .4;
-        p.legB = [.02, .04]; p.legF = [.85, 1.55]; p.lean = 0; p.nod = .32; p.tilt = 0;
-        if (a.pose === 'liePhone') { p.armF = [.92 + br * .01, 1.48]; p.handF = 'hold'; p.prop = 'phone'; p.armB = [.8, 1.52]; p.handB = 'relax'; p.nod = .4; }
+        p.legB = [.02, .04]; p.legF = [.3, .5]; p.lean = 0; p.nod = .32; p.tilt = 0;
+        if (a.pose === 'liePhone') { p.nod = .34; p.legF = [.38, .66]; reach(p, 'F', 84 + br * .6, -138, L); reach(p, 'B', 80 + br * .6, -152, L); p.handF = p.handB = 'hold'; p.prop = 'phoneLie'; }
         else if (a.pose === 'sleep') { const sb = Math.sin(t * .95 + ph); p.armF = [-.06, .1]; p.handF = 'relax'; p.armB = [-.1, .08]; p.handB = 'relax'; p.legF = [.07, .12]; p.legB = [.02, .05]; p.nod = .3 + sb * .012; p.bob = sb * .9; }
         else if (a.pose === 'pillow') { p.armF = [2.75 + sn(t, 2.2, ph) * .08, 1.9]; p.handF = 'open'; p.armB = [.1, .25]; p.nod = .3; }
         else if (a.pose === 'lieSad') { p.armF = [.9, 2.1]; p.handF = 'relax'; p.armB = [.18, .2]; p.legF = [.1, .1]; p.nod = .2; p.tilt = .12; }
-        else { p.armF = [.28, 2.15]; p.handF = 'flat'; p.armB = [.1, .25]; }
+        else { p.armF = [.02, .38]; p.handF = 'relax'; p.armB = [-.04, .12]; p.handB = 'relax'; p.legF = [.16, .26]; } // hand resting on the stomach
         break;
       }
     }
@@ -830,7 +830,7 @@ const Chars = (() => {
     // Lance: neat side part, the front swept across the forehead
     sidepart: { m: [-65, -36, 0, -8], taper: .8, part: true, l: [[-34, -42, -46, -20, 16, -2], [-8, -50, 40, -30, 24, -8], [4, -46, 44, -22, 18, -6], [-18, -48, -26, -30, 16, 3]] },
     // Bea: long hair, light see-through bangs, long locks framing the face
-    long: { m: [-65, -34, 24, 8], l: [[-34, -40, -48, 6, 22, -4], [-8, -46, 0, -13, 15, 2], [4, -47, 13, -9, 15, 3], [15, -46, 26, -11, 15, 3], [27, -40, 39, -18, 12, 2]], s: [[-6, -28, -10, 88, 18, -5], [-1, -24, 3, 42, 10, -2]] },
+    long: { m: [-65, -34, 24, 8], l: [[-34, -40, -48, 6, 22, -4], [-8, -46, 0, -13, 15, 2], [4, -47, 13, -9, 15, 3], [15, -46, 25, -12, 14, 3], [25, -42, 33, -20, 10, 2]], s: [[-3, -30, 0, 34, 12, -3], [3, -26, 7, 14, 7, -2]] },
     longTied: { m: [-64, -34, 14, 4], l: [[-34, -40, -46, 2, 20, -3], [-8, -46, 0, -14, 15, 2], [4, -47, 13, -10, 15, 3], [15, -46, 26, -12, 15, 3], [27, -40, 39, -19, 12, 2]], s: [[-5, -26, -9, 36, 12, -3]] },
     // Trixie: pulled back into a high ponytail, side-swept bangs
     pony: { m: [-63, -36, 0, -6], l: [[-6, -48, 34, -24, 19, -8], [8, -46, 42, -18, 15, -5]], s: [[-4, -28, -6, 8, 7, 2], [30, -34, 34, -8, 6, 1]] },
@@ -860,9 +860,20 @@ const Chars = (() => {
     const hi = (x0, y0, x1, y1) => { c.strokeStyle = rgba(L.hairHi || shade(h, .35), .45); c.lineWidth = 2.2; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 - 4, (y0 + y1) / 2, x1, y1); c.stroke(); };
     const fillInk = () => { c.strokeStyle = ink; c.lineWidth = 4.4; c.lineJoin = 'round'; c.stroke(); c.fillStyle = dk; c.fill(); };
     if (st === 'long') {
-      const sw = Math.sin(t * 1.3) * 2, len = 128;
-      c.beginPath(); c.moveTo(-46, -40); c.quadraticCurveTo(-68, 30, -56 + sw, len - 6); c.quadraticCurveTo(-50 + sw, len + 6, -40 + sw, len - 4); c.quadraticCurveTo(-30 + sw, len + 8, -20 + sw, len - 2); c.quadraticCurveTo(-10 + sw, len + 4, -4 + sw, len - 10); c.quadraticCurveTo(-2, 50, 8, 10); c.lineTo(12, -40); c.closePath();
-      fillInk(); strands(-46, -6, -44, len, 5, sw); hi(-52, 0, -48, 70);
+      // one heavy fall of hair from the crown, over the back of the skull and down past the shoulders,
+      // ending in soft layered points; the inner edge tucks in along the nape so it reads as one mass
+      const sw = Math.sin(t * 1.3) * 2, len = 132;
+      c.beginPath(); c.moveTo(-30, -62); c.bezierCurveTo(-58, -54, -66, -10, -64 + sw * .5, 40);
+      c.quadraticCurveTo(-66 + sw, 92, -58 + sw, len - 4);
+      c.quadraticCurveTo(-52 + sw, len + 8, -46 + sw, len - 6); c.quadraticCurveTo(-38 + sw, len + 10, -31 + sw, len - 3);
+      c.quadraticCurveTo(-23 + sw, len + 6, -17 + sw, len - 12); c.quadraticCurveTo(-14 + sw, 80, -16, 46);
+      c.quadraticCurveTo(-18, 22, -8, 10); c.lineTo(14, -40); c.closePath();
+      fillInk();
+      c.save(); c.clip();
+      const g = c.createLinearGradient(-60, 0, -12, 0); g.addColorStop(0, rgba(shade(h, -.12), .9)); g.addColorStop(1, rgba(shade(h, -.3), .9));
+      c.fillStyle = g; c.fillRect(-80, -70, 90, len + 90);
+      c.restore();
+      strands(-54, 0, -52, len, 5, sw); hi(-56, -10, -54, 80);
     }
     if (st === 'longTied') {
       const s2 = Math.sin(t * 2.2) * 3;
@@ -1176,6 +1187,12 @@ const Chars = (() => {
       rect(c, -11, -5, 23, 7, '#c0503c'); A.rr(c, -11, -15, 23, 28, 4); outline(c, '#8a857c', 1.6);
       ell(c, .5, -15, 11.5, 3.2, '#e6e0d4'); c.strokeStyle = '#8a857c'; c.lineWidth = 1.3; c.beginPath(); c.ellipse(.5, -15, 11.5, 3.2, 0, 0, TAU); c.stroke();
       ell(c, .5, -14.4, 9, 2, '#5a3a24');
+    } else if (kind === 'phoneLie') { // lying on the back, held up over the face in both hands: seen edge-on, screen turned down to him
+      c.translate(6, -10);
+      // the screen's light on his face comes from the scene's phone light (a.phoneLit)
+      fillRR(c, -5, -28, 10, 54, 3, '#1a1a20'); A.rr(c, -5, -28, 10, 54, 3); outline(c, '#000', 1.4);
+      rect(c, -5, -26, 3, 50, a.phoneOn !== false ? '#d4e6ff' : '#2a2c33');
+      rect(c, 1, -24, 2, 7, '#3a3c44');
     } else if (kind === 'phoneH') { // held low in front of the chest, top tipped away, screen up toward the face
       c.rotate(.55); c.translate(0, -18);
       const glow = c.createRadialGradient(-6, -4, 2, -6, -4, 60); glow.addColorStop(0, 'rgba(190,220,255,.28)'); glow.addColorStop(1, 'rgba(190,220,255,0)');
@@ -1220,7 +1237,7 @@ const Chars = (() => {
   const HEAD = .84, TS = .9;
   const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1, mugLip: 1, phoneH: 1, plate: 1, spoonH: 1 };
   const away0 = a => !!a.away;
-  const HELD = { mugLip: 1, phoneH: 1, plate: 1, broom: 1, spoonH: 1 };
+  const HELD = { mugLip: 1, phoneH: 1, phoneLie: 1, plate: 1, broom: 1, spoonH: 1 };
   function draw(c, a, t) {
     LOD = a._crowd ? 1 : 0;
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
@@ -1321,7 +1338,7 @@ const Chars = (() => {
     const pm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(af[0], af[1]));
     c.restore();
     a.handX = pm.x; a.handY = pm.y; a.headX = hm.x; a.headY = hm.y;
-    a.phoneLit = (p.prop === 'phone' || p.prop === 'phoneH' || p.lapProp === 'laptop') && a.phoneOn !== false;
+    a.phoneLit = (p.prop === 'phone' || p.prop === 'phoneH' || p.prop === 'phoneLie' || p.lapProp === 'laptop') && a.phoneOn !== false;
   }
 
   /* blinking, glancing around, easing the head into each expression */

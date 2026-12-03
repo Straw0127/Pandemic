@@ -291,6 +291,9 @@ STORY.push({
     await think("Binura ko. Ayokong ako lang 'yung nagsasalita sa isang tahimik na kwarto.", "I deleted it. I didn't want to be the only one talking in an empty room.");
     await Phone.close();
     E.clearText();
+    // phone face-down, eyes shut: asleep flat on his back
+    ex('migs', 'closed', 'sleep');
+    await wait(2200);
     await E.fade(1, 1800);
     /* the rice field, dusk — a walk alone */
     await SX.part(5, 'BUKID', 'THE FIELDS');

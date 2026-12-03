@@ -7,7 +7,7 @@
 const Phone = (() => {
   const $ = id => document.getElementById(id);
   const st = { mode: null, res: null, el: null };
-  const AV = { migs: ['M', '#2f6fb0'], caloy: ['C', '#c0392b'], bogs: ['B', '#e67e22'], lance: ['L', '#16a085'], trixie: ['T', '#9b59b6'], bea: ['B', '#e84393'],
+  const AV = { mama: ['M', '#d9822b'], migs: ['M', '#2f6fb0'], caloy: ['C', '#c0392b'], bogs: ['B', '#e67e22'], lance: ['L', '#16a085'], trixie: ['T', '#9b59b6'], bea: ['B', '#e84393'],
     page: ['📰', '#34495e'], brgy: ['🏛', '#1d3f8a'], school: ['🏫', '#2e7d32'], meme: ['😂', '#f39c12'], shop: ['🌿', '#27ae60'], game: ['🏁', '#e0663a'], kuya: ['J', '#7f8c8d'], tita: ['N', '#c0392b'] };
 
   function root() { return $('phone'); }
@@ -23,7 +23,31 @@ const Phone = (() => {
   function open(o) { o = o || {}; if (o.time) clk = o.time; const app = frame(o.land); Pov.show(o); root().classList.add('on'); Sound.sfx('unlock'); return app; }
   function close() { root().classList.remove('on'); Pov.hide(); st.mode = null; Sound.sfx('lock'); return E.wait(450); }
   function reset() { const p = root(); if (p) { p.classList.remove('on', 'land'); p.innerHTML = ''; } Pov.hide(); st.mode = null; st.res = null; stopVids(); }
-  function avatar(who, cls) { const a = AV[who] || [who ? who[0].toUpperCase() : '?', '#888']; return `<div class="av ${cls || ''}" style="background:${a[1]}">${a[0]}</div>`; }
+  /* profile pictures: each friend's own face, drawn once from their character and kept.
+     Pages and shops keep their emoji icons. */
+  const PFP_LOOK = { migs: 'migs20', caloy: 'caloy18', bogs: 'bogs18', lance: 'lance18', trixie: 'trixie18', bea: 'bea18', mama: 'mama' };
+  const PFP = {};
+  function pfp(who) {
+    if (PFP[who] !== undefined) return PFP[who];
+    PFP[who] = null;
+    try {
+      const look = PFP_LOOK[who]; if (!look || !Chars.LOOKS[look]) return null;
+      const a = { id: 'pfp_' + who, look, x: 0, y: 0, s: 1, facing: 1, pose: 'stand', expr: 'smile', alpha: 1, phase: 0, noShadow: true, noShield: true };
+      Chars.update(a, 1 / 30);
+      const dry = document.createElement('canvas').getContext('2d'); Chars.draw(dry, a, 1.2); // learns where the head is
+      const k = 2.6, hx = a.headX || 12, hy = (a.headY || -372) + 6;
+      const out = document.createElement('canvas'); out.width = out.height = 120; const o = out.getContext('2d');
+      const bg = o.createLinearGradient(0, 0, 0, 120); const col = (AV[who] || [0, '#888'])[1];
+      bg.addColorStop(0, A.shade(col, .35)); bg.addColorStop(1, col); o.fillStyle = bg; o.fillRect(0, 0, 120, 120);
+      o.save(); o.translate(60, 60); o.scale(k * 120 / 230, k * 120 / 230); o.translate(-hx, -hy); Chars.draw(o, a, 1.2); o.restore();
+      PFP[who] = out.toDataURL();
+    } catch (e) { PFP[who] = null; }
+    return PFP[who];
+  }
+  function avatar(who, cls) {
+    const a = AV[who] || [who ? who[0].toUpperCase() : '?', '#888'], src = pfp(who);
+    return src ? `<div class="av pf ${cls || ''}" style="background:${a[1]}"><img src="${src}" alt=""></div>` : `<div class="av ${cls || ''}" style="background:${a[1]}">${a[0]}</div>`;
+  }
   function name(who) { const c = Chars.CAST[who]; return c ? L(c.name) : who; }
 
   /* ---------------- home / lock ---------------- */
@@ -37,7 +61,65 @@ const Phone = (() => {
     return new Promise(res => {
       st.mode = 'home'; st.res = () => { st.mode = null; Sound.sfx('pop'); res(); };
       const ic = app.querySelector('.ic.go'); if (ic) ic.onclick = () => st.res && st.res();
+      // every other app opens too: a small page over the home screen, ‹ to go back
+      app.querySelectorAll('.ic:not(.go)').forEach(el => el.onclick = () => sheet(app, el.dataset.app, o));
     });
+  }
+
+  /* the other apps on the home screen: small, honest, and they always lead back home */
+  const shots = [];
+  let galCache = null;
+  function sheet(app, id, o) {
+    const old = app.querySelector('.sheet'); if (old) old.remove();
+    const sh = U.el('div', 'sheet ' + id, app);
+    const title = { usap: 'Usap', cam: L(['Kamera', 'Camera']), gal: 'Gallery', music: 'Tugtog', class: 'Klase', set: L(['Settings', 'Settings']), kabarkada: 'Kabarkada', game: 'Buhangin Rush' }[id] || id;
+    sh.innerHTML = `<div class="sh-top"><span class="bk">‹</span><b>${U.esc(title)}</b></div><div class="sh-body"></div>`;
+    const body = sh.querySelector('.sh-body');
+    const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 260); Sound.sfx('pop'); };
+    sh.querySelector('.bk').onclick = e => { e.stopPropagation(); close(); };
+    Sound.sfx('pop'); requestAnimationFrame(() => sh.classList.add('on'));
+    const yr = (o && o.year) || 2020;
+    if (id === 'usap') {
+      const rows = [['🍜', 'OCTAGON FOREVER 🍜', yr >= 2022 ? ['Caloy: uuwi ako sa Pasko 👀', 'Caloy: coming home for Christmas 👀'] : ['Bea: sino gising pa?', "Bea: who's still up?"]], ['M', 'Mama', ['Mama: kumain ka na?', 'Mama: have you eaten?']], ['P', yr >= 2022 ? 'Papa' : 'Papa (Qatar)', ['Papa: ingat lagi anak', 'Papa: take care always, son']], ['J', 'Kuya Jun', ['Kuya Jun: 📷 Photo', 'Kuya Jun: 📷 Photo']]];
+      body.innerHTML = rows.map(r => `<div class="row">${r[1] === 'Mama' ? avatar('mama') : `<div class="av" style="background:#1f9a8a">${r[0]}</div>`}<div><b>${U.esc(r[1])}</b><span>${U.esc(L(r[2]))}</span></div></div>`).join('') + `<div class="note">${U.esc(L(['Mamaya na lang ako magre-reply.', "I'll reply later."]))}</div>`;
+    } else if (id === 'cam') {
+      const cv = document.createElement('canvas'); cv.width = 300; cv.height = 400; cv.className = 'view'; body.appendChild(cv);
+      const shoot = U.el('button', 'shoot', body, '');
+      const draw = () => {
+        if (!G.scene) return; const acts = Object.values(G.actors || {}).filter(a => !a.hidden).map(a => ({ look: a.look, x: a.x, y: a.y, pose: a.pose, expr: a.expr, facing: a.facing, seat: a.seat, s: a.s, blanket: a.blanket }));
+        try { const img = E.snapshot(G.sceneName, G.sceneOpts, acts, Object.assign({}, G.cam, { z: (G.cam.z || 1) * 1.15 }), 300, 400, G.t); const x = cv.getContext('2d'); x.drawImage(img, 0, 0); } catch (e) { }
+      };
+      draw();
+      shoot.onclick = e => { e.stopPropagation(); Sound.sfx('shutter'); sh.classList.add('flash'); setTimeout(() => sh.classList.remove('flash'), 180); const c2 = document.createElement('canvas'); c2.width = 300; c2.height = 400; c2.getContext('2d').drawImage(cv, 0, 0); shots.unshift(c2); };
+    } else if (id === 'gal') {
+      const grid = U.el('div', 'gal', body);
+      shots.forEach(cv => { const c2 = document.createElement('canvas'); c2.width = 300; c2.height = 400; c2.getContext('2d').drawImage(cv, 0, 0); grid.appendChild(c2); });
+      if (!galCache) {
+        galCache = [];
+        try {
+          galCache.push(E.snapshot('octagon', { era: 2018, food: [{ k: 'pancit', x: 760 }, { k: 'halo', x: 960 }] }, [{ look: 'caloy18', x: 700, pose: 'sitLaugh', expr: 'laugh' }, { look: 'migs18', x: 880, pose: 'eat', expr: 'happy' }, { look: 'bea18', x: 1060, pose: 'sitHappy', expr: 'smile', facing: -1 }], { cx: 880, cy: 560, z: 1.3 }, 300, 400, 2));
+          galCache.push(E.snapshot('corridor', { era: 2018, crowd: false }, [{ look: 'migs18', x: 1300, pose: 'wave', expr: 'happy' }, { look: 'caloy18', x: 1180, pose: 'cheer', expr: 'laugh' }], { cx: 1240, cy: 560, z: 1.4 }, 300, 400, 2));
+          galCache.push(E.snapshot('court', {}, [{ look: 'bogs18', x: 760, pose: 'cheer', expr: 'happy' }, { look: 'lance18', x: 900, pose: 'stand', expr: 'smile' }], { cx: 830, cy: 560, z: 1.4 }, 300, 400, 2));
+        } catch (e) { }
+      }
+      galCache.forEach(cv => { const c2 = document.createElement('canvas'); c2.width = 300; c2.height = 400; c2.getContext('2d').drawImage(cv, 0, 0); grid.appendChild(c2); });
+      U.el('div', 'note', body, U.esc(L([shots.length ? 'Pati \'yung mga kinuha ko kanina.' : '2018. Ang daming ngiti.', shots.length ? 'And the ones I took earlier.' : '2018. So many smiles.'])));
+    } else if (id === 'music') {
+      const songs = [['Ulan sa Bubong', 'Lo-fi Pinoy'], ['Octagon (Demo)', 'Bogs & Caloy'], ['Pang-module na Playlist', 'Iba-iba'], ['Tahimik', 'Instrumental']];
+      body.innerHTML = songs.map((t, i) => `<div class="row song" data-i="${i}"><div class="av" style="background:#e84393">♪</div><div><b>${U.esc(t[0])}</b><span>${U.esc(t[1])}</span></div></div>`).join('') + `<div class="note">${U.esc(L(['Offline lang ang naka-download. Walang load pang-stream.', 'Only the downloads work offline. No load to stream.']))}</div>`;
+      body.querySelectorAll('.song').forEach(r => r.onclick = e => { e.stopPropagation(); body.querySelectorAll('.song').forEach(x => x.classList.remove('on')); r.classList.add('on'); Sound.sfx('pop'); });
+    } else if (id === 'class') {
+      const mods = yr >= 2022 ? [['Gen. Chem — Lab report', true], ['Oral Com — Speech', false], ['Pre-Calc — Long quiz', false]] : [['Math — Module 1', false], ['Science — Module 1', false], ['Filipino — Module 1', true], ['MAPEH — Module 1', false]];
+      body.innerHTML = mods.map(m => `<label class="row chk"><input type="checkbox" ${m[1] ? 'checked' : ''}><div><b>${U.esc(m[0])}</b><span>${U.esc(L(m[1] ? ['Naipasa na', 'Submitted'] : ['Hindi pa nasisimulan', 'Not started']))}</span></div></label>`).join('') + `<div class="note">${U.esc(L(['Bukas na lang. …Sabi ko rin \'yan kahapon.', 'Tomorrow. …I said that yesterday too.']))}</div>`;
+      body.querySelectorAll('input').forEach(i => { i.onclick = e => e.stopPropagation(); i.onchange = () => { i.closest('.row').querySelector('span').textContent = L(i.checked ? ['Naipasa na', 'Submitted'] : ['Hindi pa nasisimulan', 'Not started']); Sound.sfx('pop'); }; });
+    } else if (id === 'set') {
+      body.innerHTML = `<div class="row"><div><b>${U.esc(L(['Liwanag', 'Brightness']))}</b><input type="range" min="40" max="100" value="${Math.round((st.bright || 1) * 100)}" class="br"></div></div><label class="row chk"><input type="checkbox" class="dnd" ${st.dnd ? 'checked' : ''}><div><b>${U.esc(L(['Huwag Istorbohin', 'Do Not Disturb']))}</b><span>${U.esc(L(['Tahimik ang notifs', 'Notifications muted']))}</span></div></label><div class="note">${U.esc(L(['Baterya: 23%. Kailangan nang i-charge.', 'Battery: 23%. Needs charging.']))}</div>`;
+      const br = body.querySelector('.br'); br.onclick = e => e.stopPropagation();
+      br.oninput = () => { st.bright = br.value / 100; root().querySelector('.scr').style.filter = st.bright < 1 ? `brightness(${st.bright})` : ''; };
+      const dnd = body.querySelector('.dnd'); dnd.onclick = e => e.stopPropagation(); dnd.onchange = () => { st.dnd = dnd.checked; };
+    } else {
+      body.innerHTML = `<div class="note">${U.esc(L(['Mamaya na.', 'Later.']))}</div>`;
+    }
   }
 
   /* ---------------- feed ---------------- */
@@ -213,27 +295,41 @@ const Phone = (() => {
     app.className = 'app';
     app.innerHTML = `<div class="ct-top"><span style="font-size:22px">‹</span><div class="gav">${o.icon || '🤙'}</div><div><div class="gn">${U.esc(L(o.title))}</div><div class="gs">${U.esc(L(o.sub || ['Aktibo ngayon', 'Active now']))}</div></div></div><div class="chat"></div><div class="ct-tip"></div><div class="ct-in"><div class="box"><span class="ph2">${U.esc(L(['Mensahe…', 'Message…']))}</span></div><button class="send">➤</button></div>`;
     st.chat = app.querySelector('.chat'); st.box = app.querySelector('.box'); st.send = app.querySelector('.send'); st.tip = app.querySelector('.ct-tip');
-    st.lastWho = null;
+    st.lastWho = null; st.follow = true;
+    st.newChip = U.el('div', 'newmsg', app, U.esc(L(['↓ Bagong mensahe', '↓ New messages'])));
+    st.newChip.onclick = e => { e.stopPropagation(); st.follow = true; scrollChat(true); };
+    st.chat.addEventListener('scroll', () => { st.follow = atBottom(); if (st.follow) st.newChip.classList.remove('on'); }, { passive: true });
   }
-  function scrollChat() { st.chat.scrollTop = st.chat.scrollHeight + 999; }
-  function addMsg(who, html, me) {
-    const lab = !me && who !== st.lastWho ? U.el('div', 'who', st.chat, U.esc(name(who))) : null;
-    const m = U.el('div', 'msg' + (me ? ' me' : ''), st.chat, (me ? '' : avatar(who)) + `<div class="bub">${html}</div>`);
-    m._lab = lab;
-    st.lastWho = me ? 'me' : who; scrollChat(); return m;
+  function chatUp() { return !!(st.chat && document.body.contains(st.chat) && root().classList.contains('on')); }
+  function atBottom() { const c = st.chat; return c.scrollHeight - c.scrollTop - c.clientHeight < 60; }
+  function chatScroll(d) { st.chat.scrollBy({ top: d, behavior: 'smooth' }); }
+  // a new message pulls the chat down only if you're already at the bottom; while you're reading
+  // back, it waits and a "new messages" chip takes you down when you want
+  function scrollChat(force) {
+    const c = st.chat; if (!c) return;
+    if (force || st.follow !== false) { c.scrollTop = c.scrollHeight + 999; if (st.newChip) st.newChip.classList.remove('on'); return; }
+    if (st.newChip) st.newChip.classList.add('on');
+  }
+  // one name per run of messages from the same friend, shown once above the first bubble
+  function addMsg(who, html, me, typing) {
+    const showName = !me && !typing && who !== st.lastWho;
+    const m = U.el('div', 'msg' + (me ? ' me' : '') + (showName ? ' first' : ''), st.chat,
+      (me ? '' : avatar(who)) + `<div class="col">${showName ? `<div class="who">${U.esc(name(who))}</div>` : ''}<div class="bub">${html}</div></div>`);
+    if (!typing) st.lastWho = me ? 'me' : who;
+    scrollChat(me); return m;
   }
   async function msg(who, t, o) {
     o = o || {};
     const r = G.run;
-    const typ = addMsg(who, '<i></i><i></i><i></i>'); typ.classList.add('typing'); typ.querySelector('.bub').innerHTML = '<i></i><i></i><i></i>';
-    await E.wait(o.typing || Math.min(2400, 500 + L(t).length * 28)); E.chk(r);
-    if (typ._lab) typ._lab.remove(); typ.remove(); st.lastWho = typ._lab ? null : st.lastWho;
+    const typ = addMsg(who, '<i></i><i></i><i></i>', false, true); typ.classList.add('typing');
+    try { await E.wait(o.typing || Math.min(3000, 900 + L(t).length * 32)); E.chk(r); }
+    finally { typ.remove(); }
     const m = addMsg(who, U.esc(L(t)).replace(/\n/g, '<br>'));
     if (o.img) { const cv = o.img(); cv.style.width = '220px'; cv.style.borderRadius = '10px'; m.querySelector('.bub').innerHTML = ''; m.querySelector('.bub').appendChild(cv); if (L(t)) U.el('div', '', m.querySelector('.bub'), U.esc(L(t))); }
     if (o.video) { const cv = document.createElement('canvas'); cv.width = 300; cv.height = 250; cv.style.width = '220px'; cv.style.borderRadius = '10px'; cv.style.display = 'block'; const b = m.querySelector('.bub'); b.innerHTML = ''; b.appendChild(cv); startVid(cv, o.video); if (L(t)) U.el('div', '', b, U.esc(L(t))); }
     Sound.sfx('recv'); scrollChat();
     G.history.push({ n: name(who) + ' (Usap)', t: L(t) });
-    await E.wait(o.after == null ? 450 : o.after); E.chk(r);
+    await E.wait(Math.max(o.after == null ? 0 : o.after, 600 + L(t).length * 14)); E.chk(r);
   }
   function sys(t) { U.el('div', 'sys', st.chat, U.esc(L(t))); scrollChat(); }
   /* Migs writes a message. A real text field (the phone's own keyboard comes up on touch
@@ -249,6 +345,7 @@ const Phone = (() => {
   function type(text, o) {
     o = o || {};
     const full = L(text), box = st.box;
+    st.follow = true; scrollChat(true); // replying: back to the newest message
     box.classList.add('act');
     box.innerHTML = `<input class="ct-field" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="${U.esc(L(['Mensahe…', 'Message…']))}">`;
     const inp = box.querySelector('input');
@@ -287,7 +384,7 @@ const Phone = (() => {
   function notif(title, text) {
     const p = root(); let n = p.querySelector('.notif');
     if (!n) n = U.el('div', 'notif', p.querySelector('.scr'));
-    n.innerHTML = `<b>${U.esc(L(title))}</b>${U.esc(L(text))}`; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on'); Sound.sfx('notif');
+    n.innerHTML = `<b>${U.esc(L(title))}</b>${U.esc(L(text))}`; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on'); if (!st.dnd) Sound.sfx('notif');
     clearTimeout(notif._t); notif._t = setTimeout(() => n.classList.remove('on'), 3600);
   }
   function lockScreen(o) {
@@ -310,6 +407,9 @@ const Phone = (() => {
       if (k === ' ' || k === 'Enter' || k === 'e' || k === 'E') { if (e.repeat) return true; st.finish(); return true; }
       return false;
     }
+    if (chatUp() && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown')) {
+      chatScroll((k === 'PageUp' || k === 'PageDown' ? 380 : 140) * (k === 'ArrowUp' || k === 'PageUp' ? -1 : 1)); return true;
+    }
     if (st.mode === 'type') {
       if (k === 'Enter') { if (!e.repeat) st.sendIt(); return true; }
       if (k === 'Escape' || k === 'Tab' || k.startsWith('F')) return false;
@@ -320,7 +420,7 @@ const Phone = (() => {
     return false;
   }
   // wheel scrolling on the feed
-  document.addEventListener('wheel', e => { if (st.mode === 'feed' && st.kick) { const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; st.kick(U.clamp(d, -240, 240) * 4.2); } }, { passive: true });
+  document.addEventListener('wheel', e => { if (st.mode !== 'feed' && chatUp() && !st.chat.contains(e.target)) { const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; st.chat.scrollTop += d; return; } if (st.mode === 'feed' && st.kick) { const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; st.kick(U.clamp(d, -240, 240) * 4.2); } }, { passive: true });
 
   return { open, close, reset, home, feed, chatOpen, msg, sys, type, notif, lockScreen, raceHost, key, startVid, stopVids, get mode() { return st.mode; } };
 })();

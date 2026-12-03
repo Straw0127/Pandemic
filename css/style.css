@@ -226,13 +226,18 @@ button { font-family: inherit; }
 #phone .ct-top .gn { font-weight: 700; font-size: 15px; }
 #phone .ct-top .gs { font-size: 12px; color: #1f9a8a; }
 #phone .ct-top .gav { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg,#f6d365,#fda085); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-#phone .chat { flex: 1; overflow-y: auto; padding: 12px 12px 8px; background: #fff; scroll-behavior: smooth; }
+#phone .chat { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 12px 12px 8px; background: #fff; overscroll-behavior: contain; touch-action: pan-y; }
 #phone .chat::-webkit-scrollbar { width: 0; }
 #phone .msg { display: flex; align-items: flex-end; gap: 6px; margin: 3px 0; animation: msgIn .3s both; }
 @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } }
-#phone .msg .av { width: 28px; height: 28px; font-size: 11px; }
+#phone .msg .av { width: 32px; height: 32px; font-size: 11px; }
 #phone .msg .bub { max-width: 250px; padding: 8px 12px; border-radius: 18px; background: #eef0f3; font-size: 14.5px; line-height: 1.35; word-wrap: break-word; }
-#phone .msg .who { font-size: 11px; color: #888; margin: 6px 0 0 40px; }
+#phone .msg .who { font-size: 11px; color: #888; margin: 0 0 2px 4px; }
+#phone .msg .col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+#phone .msg.me .col { align-items: flex-end; }
+#phone .msg.first { margin-top: 10px; }
+#phone .av.pf { overflow: hidden; padding: 0; }
+#phone .av.pf img { width: 100%; height: 100%; display: block; object-fit: cover; }
 #phone .msg.me { justify-content: flex-end; }
 #phone .msg.me .bub { background: #1f9a8a; color: #fff; }
 #phone .msg .bub img { width: 220px; border-radius: 10px; display: block; }
@@ -258,9 +263,10 @@ button { font-family: inherit; }
 #phone .notif b { display: block; font-size: 12px; color: #1f9a8a; margin-bottom: 2px; }
 #phone .lockscr { background: radial-gradient(ellipse at 50% 30%, #23324f, #0c0f18 70%); color: #fff; padding-top: 120px; }
 /* thought variants */
-#thought.side { left: 60px; right: 640px; padding: 0 40px; top: auto; bottom: 120px; height: auto; text-align: left; }
+#thought.side { left: 90px; right: 660px; padding: 0 40px; top: 50%; bottom: auto; height: auto; transform: translateY(-50%); text-align: left; }
 #thought.side .adv { right: auto; left: 40px; bottom: -34px; }
-#thought.float { left: 40px; right: 620px; bottom: 90px; top: auto; height: auto; padding: 0 30px; text-align: left; pointer-events: none !important; }
+#thought.float { left: 90px; right: 660px; top: 50%; bottom: auto; height: auto; transform: translateY(-50%); padding: 0 40px; text-align: left; pointer-events: none !important; }
+#thought.float.mid { left: 0; right: 0; top: auto; bottom: 0; height: 260px; transform: none; padding: 110px 200px 0; text-align: center; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.72)); }
 #thought.float .th-text { font-size: calc(26px * var(--sub, 1)); }
 #thought.float .adv { display: none; }
 /* rhythm (dance practice) */
@@ -275,7 +281,7 @@ button { font-family: inherit; }
 #rhythm .note.miss { background: rgba(255,255,255,.25); box-shadow: none; }
 #rhythm .lbl { position: absolute; left: 0; right: 0; top: 76px; text-align: center; font-size: 17px; letter-spacing: .2em; color: #fff; text-shadow: 0 2px 8px #000; }
 #rhythm .fb { position: absolute; left: 90px; top: -18px; transform: translateX(-50%); font-weight: 800; font-size: 22px; color: #fff; text-shadow: 0 2px 8px #000; }
-#thought.side, #thought.float { background: none; }
+#thought.side, #thought.float:not(.mid) { background: none; }
 #phone.land .sb { display: none; }
 
 /* first-person view behind the phone (bedsheet / table), hands holding it */
@@ -368,3 +374,26 @@ body.idle, body.idle * { cursor: none !important; }
 #phone .msg .react { position: absolute; right: -6px; bottom: -12px; background: #fff; border-radius: 12px; padding: 1px 5px; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.18); transform: scale(0); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
 #phone .msg .react.on { transform: scale(1); }
 #phone .msg.me { margin-bottom: 6px; }
+/* home-screen apps: a page that slides up over the home screen */
+#phone .sheet { position: absolute; inset: 0; background: #f4f5f8; color: #111; z-index: 6; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .26s cubic-bezier(.2,.8,.3,1); }
+#phone .sheet.on { transform: none; }
+#phone .sheet.flash::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: .85; }
+#phone .sheet .sh-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 54px 16px 12px; background: #fff; border-bottom: 1px solid #e6e6ea; font-size: 16px; }
+#phone .sheet .sh-top .bk { font-size: 26px; line-height: 1; cursor: pointer; padding: 0 6px; color: #1f9a8a; }
+#phone .sheet .sh-body { flex: 1; overflow-y: auto; padding: 10px 12px 30px; }
+#phone .sheet .row { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+#phone .sheet .row b { display: block; font-size: 14px; }
+#phone .sheet .row span { display: block; font-size: 12px; color: #77808a; }
+#phone .sheet .row.song.on { box-shadow: 0 0 0 2px #e84393; }
+#phone .sheet .row .br { width: 100%; margin-top: 8px; }
+#phone .sheet .row > div { flex: 1; }
+#phone .sheet .note { text-align: center; color: #8a93a0; font-size: 12px; margin-top: 14px; font-style: italic; }
+#phone .sheet.cam { background: #111; color: #fff; }
+#phone .sheet.cam .sh-top { background: #111; border-color: #222; color: #fff; }
+#phone .sheet .view { width: 100%; border-radius: 12px; display: block; }
+#phone .sheet .shoot { display: block; margin: 16px auto 0; width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: #ddd; cursor: pointer; }
+#phone .sheet .gal { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#phone .sheet .gal canvas { width: 100%; border-radius: 8px; display: block; }
+#phone .newmsg { position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #1f9a8a; color: #fff; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.25); transition: opacity .25s, transform .25s; cursor: pointer; z-index: 5; }
+#phone .newmsg.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#phone .sheet .row > .av { flex: none; width: 42px; height: 42px; }

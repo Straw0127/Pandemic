@@ -47,6 +47,47 @@ const SX = (() => {
   }
   /* snapshot helper for phone images */
   function shot(bg, opts, actors, camO, w, h) { return () => E.snapshot(bg, opts, actors, camO, w || 400, h || 260, 3); }
+  /* a meme picture drawn by hand (not a game scene): two panels, a cat on Day 1 and Day 184 */
+  function memeCat() {
+    return () => {
+      const W = 400, H = 260, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+      const c = cv.getContext('2d'); c.scale(2, 2); c.lineJoin = c.lineCap = 'round';
+      const ink = '#2b2522', fur = '#e8a35a', furD = '#c97d3a';
+      const panel = (x, bg) => { c.fillStyle = bg; c.fillRect(x, 0, W / 2, H); };
+      panel(0, '#cfe8f2'); panel(W / 2, '#3b3346');
+      c.fillStyle = '#fff'; c.fillRect(W / 2 - 1.5, 0, 3, H);
+      const lab = (x, t, col) => { c.font = 'bold 22px Impact, "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(t, x, 30); c.fillStyle = col; c.fillText(t, x, 30); };
+      const st = w => { c.strokeStyle = ink; c.lineWidth = w || 2.5; c.stroke(); };
+      // DAY 1: a cat standing tall, headband on, next to a dumbbell, sun out
+      c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(170, 52, 18, 0, 7); c.fill();
+      c.fillStyle = '#9ccf8a'; c.fillRect(0, 214, W / 2, 46);
+      c.fillStyle = fur; c.beginPath(); c.ellipse(100, 170, 34, 46, 0, 0, 7); c.fill(); st();
+      c.beginPath(); c.moveTo(130, 190); c.quadraticCurveTo(160, 170, 150, 140); st(5); c.strokeStyle = fur; c.lineWidth = 2.5; c.stroke();
+      c.fillStyle = fur; c.beginPath(); c.arc(100, 110, 30, 0, 7); c.fill(); st();
+      [[78, 88, 70, 64, 92, 84], [122, 88, 130, 64, 108, 84]].forEach(([a, b, d, e, f, g]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo(f, g); c.closePath(); c.fillStyle = fur; c.fill(); st(); });
+      c.fillStyle = '#e74c3c'; c.fillRect(71, 92, 58, 8); c.strokeStyle = ink; c.lineWidth = 1.5; c.strokeRect(71, 92, 58, 8);
+      c.fillStyle = ink; [[89, 110], [111, 110]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 4, 6, 0, 0, 7); c.fill(); });
+      c.beginPath(); c.moveTo(94, 122); c.quadraticCurveTo(100, 128, 106, 122); st(2);
+      c.fillStyle = furD; c.beginPath(); c.ellipse(86, 214, 12, 6, 0, 0, 7); c.ellipse(114, 214, 12, 6, 0, 0, 7); c.fill();
+      c.fillStyle = '#555'; c.fillRect(138, 200, 40, 6); c.fillStyle = '#333'; c.fillRect(132, 190, 10, 26); c.fillRect(174, 190, 10, 26);
+      lab(W / 4, 'DAY 1', '#fff');
+      // DAY 184: the same cat melted flat on a sofa at night, phone glow on its face, snacks everywhere
+      c.fillStyle = '#5a4a6e'; c.fillRect(W / 2 + 14, 150, W / 2 - 28, 64); c.fillRect(W / 2 + 14, 120, W / 2 - 28, 36);
+      c.fillStyle = '#4a3c5c'; c.fillRect(W / 2 + 6, 136, 20, 80); c.fillRect(W - 26, 136, 20, 80);
+      c.fillStyle = fur; c.beginPath(); c.ellipse(W / 2 + 104, 150, 74, 16, 0, 0, 7); c.fill(); st();
+      c.fillStyle = fur; c.beginPath(); c.ellipse(W / 2 + 46, 146, 24, 18, 0, 0, 7); c.fill(); st();
+      [[W / 2 + 30, 134, W / 2 + 20, 118, W / 2 + 40, 130]].forEach(([a, b, d, e, f, g]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.lineTo(f, g); c.closePath(); c.fill(); st(); });
+      c.strokeStyle = ink; c.lineWidth = 2; [[W / 2 + 40, 144], [W / 2 + 54, 144]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y + 1); c.stroke(); });
+      c.beginPath(); c.moveTo(W / 2 + 160, 152); c.quadraticCurveTo(W / 2 + 186, 170, W / 2 + 176, 196); st(4);
+      const gl = c.createRadialGradient(W / 2 + 70, 136, 2, W / 2 + 70, 136, 50); gl.addColorStop(0, 'rgba(170,210,255,.55)'); gl.addColorStop(1, 'rgba(170,210,255,0)'); c.fillStyle = gl; c.fillRect(W / 2, 80, 140, 110);
+      c.fillStyle = '#16161a'; c.fillRect(W / 2 + 66, 124, 18, 28); c.fillStyle = '#cfe3ff'; c.fillRect(W / 2 + 68, 126, 14, 24);
+      c.fillStyle = '#e0b33a'; c.beginPath(); c.moveTo(W / 2 + 120, 232); c.lineTo(W / 2 + 150, 226); c.lineTo(W / 2 + 156, 252); c.lineTo(W / 2 + 124, 256); c.closePath(); c.fill(); st(1.5);
+      c.fillStyle = '#d9a441'; [[W / 2 + 104, 244], [W / 2 + 168, 248], [W / 2 + 92, 236]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); });
+      c.fillStyle = '#c0392b'; c.fillRect(W / 2 + 40, 228, 14, 22); c.fillStyle = '#fff'; c.fillRect(W / 2 + 40, 236, 14, 4);
+      lab(W * .75, 'DAY 184', '#ffd36b');
+      return cv;
+    };
+  }
   /* animated video from a scene: background rendered once, characters animated on top */
   function vid(bg, opts, actorsFn, camO, extra) {
     let base = null, list = null;
@@ -70,7 +111,7 @@ const SX = (() => {
   function close(o) { Cine.show(o); return wait(o && o.hold != null ? o.hold : 700); }
   function closeEnd(ms) { return Cine.hide(ms).then(() => E.chk(G.run)); }
   function cex(e) { Cine.expr(e); }
-  return { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, ch, v, music, amb, explore, done, obj, chapter, memoryFlash, shot, vid, close, closeEnd, cex };
+  return { say, think, wait, scene, put, act, walk, walkBg, cam, face, look, ex, pick, ch, v, music, amb, explore, done, obj, chapter, memoryFlash, shot, memeCat, vid, close, closeEnd, cex };
 })();
 
 const STORY = [];
@@ -119,7 +160,7 @@ STORY.push({
     const posts = [
       { who: 'page', name: 'Balitang Bayan', time: ['1 oras', '1 hr'], text: ["DOH: 3,962 new COVID-19 cases ngayong araw. Total sa buong bansa, lagpas 269,000 na.", "DOH: 3,962 new COVID-19 cases today. Over 269,000 total in the country now."], likes: 812, thought: ["Numbers na lang sila ngayon. Parang score.", "They're just numbers now. Like a score."] },
       { who: 'brgy', name: 'Brgy. San Roque · Opisyal', time: ['3 oras', '3 hrs'], text: ["📢 PAALALA: Curfew 8:00 PM – 5:00 AM.\nBawal lumabas ang 21 pababa at 60 pataas, unless may Quarantine Pass at importanteng lakad.\nSalamat po! #StaySafeSanRoque", "📢 REMINDER: Curfew 8:00 PM – 5:00 AM.\nIf you're 21 and under or 60 and up, stay home unless you have a Quarantine Pass and a real reason to go out.\nThanks, everyone! #StaySafeSanRoque"], likes: 203, thought: ['Grounded ang buong bayan. Pati ako.', 'The whole town is grounded. Me included.'] },
-      { who: 'meme', name: 'Memes Araw-Araw', time: ['5 oras', '5 hrs'], text: ["Ako nung Day 1 ng quarantine: \"New me na 'to 💪\"\nAko sa Day 184:", "Me on quarantine Day 1: \"New me, let's go 💪\"\nMe on Day 184:"], img: shot('house', { time: 'night', state: {} }, [{ look: 'migs20', x: 1250, pose: 'liePhone', seat: 150, facing: -1, expr: 'tired' }], { cx: 1250, cy: 560, z: 1.9 }), likes: '24K', thought: ['…Personal attack ba \'to?', '…Is this a personal attack?'] },
+      { who: 'meme', name: 'Memes Araw-Araw', time: ['5 oras', '5 hrs'], text: ["Ako nung Day 1 ng quarantine: \"New me na 'to 💪\"\nAko sa Day 184:", "Me on quarantine Day 1: \"New me, let's go 💪\"\nMe on Day 184:"], img: SX.memeCat(), likes: '24K', thought: ['…Personal attack ba \'to?', '…Is this a personal attack?'] },
       { who: 'trixie', time: ['6 oras', '6 hrs'], text: ["Please pray for my Lola 🙏 Naka-admit siya ngayon. Bawal kami dumalaw. Lola, laban lang po.", "Please pray for my Lola 🙏 She's been admitted. We're not allowed to visit. Keep fighting, Lola."], likes: 96, comments: [{ who: 'bea', text: ['Praying, Trix ❤️', 'Praying, Trix ❤️'] }, { who: 'lance', text: ['Kapit lang, Trixie. 🙏', 'Hang in there, Trixie. 🙏'] }], thought: ["Trixie… Di ko alam sasabihin ko. Kaya wala na lang akong sinabi.", "Trixie… I didn't know what to say. So I said nothing."] },
       { who: 'bea', tag: 'mem', time: ['Setyembre 15, 2018', 'September 15, 2018'], text: ["First practice para sa Foundation Day! Sana di kami mapahiya 😅💃", "First practice for Foundation Day! Hope we don't embarrass ourselves 😅💃"], likes: 41,
         video: vid('court', {}, () => [
@@ -170,6 +211,11 @@ STORY.push({
     await think('Naaalala pa kaya nila…', 'Do they still remember…');
     ex('migs', 'sleepy', 'lie');
     await think("Bukas na lang ulit.", 'Tomorrow, then.');
+    // phone down, kumot up, and he really falls asleep: flat on his back, breathing slow
+    { const m = E.actor('migs'); if (m) m.blanket = '#9db8d6'; }
+    ex('migs', 'closed', 'sleep');
+    E.clearText();
+    await wait(2600);
     E.clearText();
     await E.fade(1, 2600);
     Sound.amb([], .5); music(null, .5);
