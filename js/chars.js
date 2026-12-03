@@ -39,8 +39,8 @@ const Chars = (() => {
      idle:  default standing body language           gest: how much they talk with their hands */
   const PEOPLE = {
     // protagonist: tall, lean, sharp jaw, textured low-taper hair, quiet slouch with a hand in his pocket
-    migs: { skin: '#c98f60', hair: '#1c1512', hairHi: '#6b4632', hairS: 'migs', eye: '#4a2a1a', h: 1.03, legs: 1.06, w: 1,
-      jaw: 'v', eyeS: 'sharp', brow: 'straight', bw: 3.6, nose: 'bridge', mw: 1, ear: 1, idle: 'pocket', gest: .7 },
+    migs: { skin: '#c98f60', hair: '#141013', hairHi: '#4a4256', hairS: 'migsRef', eye: '#3a2418', h: 1.04, legs: 1.13, w: .92, head: .95,
+      jaw: 'v', eyeS: 'anime', brow: 'straight', bw: 3.2, nose: 'bridge', mw: .95, ear: 1, idle: 'pocket', gest: .7 },
     // best friend: shorter, athletic, square jaw, big round eyes, thick brows, always moving
     caloy: { skin: '#a8714a', hair: '#120e0c', hairHi: '#5a3a26', hairS: 'crew', eye: '#3e2414', h: .95, legs: .98, w: 1.06,
       jaw: 'square', eyeS: 'round', brow: 'thick', bw: 4.6, nose: 'button', mw: 1.25, ear: 1.15, idle: 'loose', gest: 1.25, band: '#e8442e' },
@@ -71,15 +71,24 @@ const Chars = (() => {
   const shsBoy = Object.assign({}, uniBoy, { lace: '#7b2b3f', bottomC: '#2a2a2e' });
   const shsGirl = Object.assign({}, uniGirl, { lace: '#7b2b3f', bottomC: '#5b2333', plaid: '#a85068', bow: '#5b2333' });
   const o = (...xs) => Object.assign({}, ...xs);
+  // ages: 15 in 2018, 17 in 2020, 19 in 2022 — he grows taller and his face gets longer
+  const AGE15 = { h: .97, legs: 1.07, head: 1.0, w: .9 }, AGE17 = { h: 1.04, legs: 1.13, head: .95 }, AGE19 = { h: 1.08, legs: 1.15, head: .93, w: .95 };
+  const SIG = { top: 'hoodieP', topC: '#2b2c33', collar: '#f2f2ef', underHem: '#f2f2ef', bottom: 'pants', bottomC: '#1b1c21', shoe: '#ededea' };
   const LOOKS = {
-    // Migs — hoodie over the uniform in 2018, grown-out quarantine hair in 2020, neat again in 2022
-    migs18: o(uniBoy, person('migs', { hoodie: '#3d4b63' })),
-    migs18nohood: o(uniBoy, person('migs')),
-    migs20: o(person('migs', { hairS: 'migsLong' }), { top: 'tee', topC: '#56677a', print: '#c9d4df', bottom: 'shorts', bottomC: '#34383f', shoe: 'slippers' }),
-    migs20out: o(person('migs', { hairS: 'migsLong' }), { top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea', shield: true }),
-    migs20mask: o(person('migs', { hairS: 'migsLong' }), { top: 'tee', topC: '#2f4a63', print: '#e8e2d0', bottom: 'pants', bottomC: '#3a4250', shoe: '#e8e8e8', mask: '#9fd2ea' }),
-    migs22: o(shsBoy, person('migs', { h: 1.06, legs: 1.07 }), { mask: '#e8eef2' }),
-    migs22nomask: o(shsBoy, person('migs', { h: 1.06, legs: 1.07 })),
+    // Migs — 2018: the charcoal hoodie already over his uniform; 2020: whatever he picks from his cabinet; 2022: SHS
+    migs18: o(uniBoy, person('migs', AGE15), { hoodie: '#2b2c33' }),
+    migs18nohood: o(uniBoy, person('migs', AGE15)),
+    migsFri: o(person('migs', AGE17), SIG, { backpack: '#1d1e24' }),
+    migs22: o(shsBoy, person('migs', AGE19), { mask: '#e8eef2' }),
+    migs22nomask: o(shsBoy, person('migs', AGE19)),
+    migs22casual: o(person('migs', AGE19), SIG),
+    // Friday wash day: everyone in their own clothes
+    caloyFri: o(person('caloy'), { top: 'tank', topC: '#d8402c', trim: '#f4f1ea', bottom: 'shorts', bottomC: '#1e1f26', shoe: '#c8372b' }),
+    bogsFri: o(person('bogs'), { top: 'oversized', topC: '#e9b93c', print: '#4b3a8a', bottom: 'baggy', bottomC: '#5c604c', shoe: '#e6e2d8' }),
+    lanceFri: o(person('lance'), { top: 'tee', topC: '#f4f4f0', over: '#2f4466', overPlaid: '#a33a3a', bottom: 'pants', bottomC: '#3b4f72', shoe: '#f0f0ec' }),
+    trixieFri: o(person('trixie'), { top: 'oversized', topC: '#b9a3e3', print: '#ffffff', bottom: 'baggy', bottomC: '#6b86b5', shoe: '#f4f4f0', bracelet: '#ff6fa0' }),
+    beaFri: o(person('bea'), { top: 'tee', topC: '#fbf8f2', cardigan: '#f2c4cf', bottom: 'skirtLong', bottomC: '#5a6d92', shoe: '#efe9de' }),
+    caloy22: o(person('caloy', { h: 1.0 }), { top: 'oversized', topC: '#1f2026', print: '#e8442e', bottom: 'joggers', bottomC: '#6a6e78', shoe: '#c8372b', cap: null }),
     // Caloy — sleeves pushed up, red sweatband, red sneakers
     caloy18: o(uniBoy, person('caloy'), { shoe: '#c8372b', untuck: true }),
     // Bogs — untucked polo; 2022: working in the fields
@@ -113,6 +122,22 @@ const Chars = (() => {
     cashier: { skin: '#d2a07a', hair: '#221814', hairS: 'pony', scrunchie: '#2a6fb0', top: 'polo', topC: '#2a6fb0', bottom: 'pants', bottomC: '#222', shoe: '#111', mask: '#ffffff', shield: true, w: .92, h: .95, fem: true, jaw: 'soft', eyeS: 'soft', brow: 'soft', bw: 2.6, nose: 'tick', idle: 'clasp' },
   };
 
+  let OUTFIT = { top: 'hoodieP', topC: '#2b2c33', bottom: 'pants', bottomC: '#1b1c21' };
+  const OCACHE = {};
+  function outfitLook(extra) {
+    const key = JSON.stringify([OUTFIT, extra]);
+    if (OCACHE[key]) return OCACHE[key];
+    const O = Object.assign({}, OUTFIT);
+    if (O.top === 'hoodieP') Object.assign(O, { collar: '#f2f2ef', underHem: '#f2f2ef' });
+    return (OCACHE[key] = o(person('migs', Object.assign({ hairS: 'migsRefLong' }, AGE17)), O, extra));
+  }
+  Object.defineProperty(LOOKS, 'migs20', { enumerable: true, get: () => outfitLook({ shoe: 'slippers' }) });
+  Object.defineProperty(LOOKS, 'migs20out', { enumerable: true, get: () => outfitLook({ shoe: '#ededea', mask: '#9fd2ea', shield: true }) });
+  Object.defineProperty(LOOKS, 'migs20mask', { enumerable: true, get: () => outfitLook({ shoe: '#ededea', mask: '#9fd2ea' }) });
+  Object.defineProperty(LOOKS, 'migs20street', { enumerable: true, get: () => outfitLook({ shoe: '#ededea' }) });
+  function setOutfit(x) { OUTFIT = Object.assign({}, x); }
+  function previewLook(x, extra) { const keep = OUTFIT; OUTFIT = Object.assign({}, x); const L = outfitLook(extra || { shoe: '#ededea' }); OUTFIT = keep; return L; }
+
   /* random students / townspeople: every seed gives a different face and build */
   function npc(seed, opt) {
     opt = opt || {}; const r = U.rng(seed * 9973 + 17), pick = a => a[Math.floor(r() * a.length)];
@@ -131,7 +156,13 @@ const Chars = (() => {
     if (opt.uniform) Object.assign(L, opt.era === 2022 ? (girl ? shsGirl : shsBoy) : (girl ? uniGirl : uniBoy));
     else {
       const tops = ['#c94a3a', '#3a6fb0', '#f0f0ea', '#2e8b6a', '#e0a030', '#6b4c9a', '#444b55', '#e86f8a'];
-      Object.assign(L, { top: r() < .2 && girl ? 'blouseL' : 'tee', topC: pick(tops), print: r() < .5 ? '#ffffff' : null, bottom: girl && r() < .4 ? 'skirtLong' : (r() < .4 ? 'shorts' : 'pants'), bottomC: pick(['#2c3440', '#4a5a6a', '#5a4535', '#222']), shoe: r() < .4 ? 'slippers' : '#ddd' });
+      const top = pick(girl ? ['tee', 'blouseL', 'oversized', 'tee', 'tank', 'blouse'] : ['tee', 'tee', 'oversized', 'tank', 'polo', 'hoodieP']);
+      Object.assign(L, { top, topC: pick(tops), print: r() < .45 && top !== 'polo' ? pick(['#ffffff', '#222222', '#f2c94c']) : null,
+        bottom: girl && r() < .35 ? 'skirtLong' : pick(['shorts', 'pants', 'baggy', 'joggers', 'pants']), bottomC: pick(['#2c3440', '#4a5a6a', '#5a4535', '#222', '#3b4f72', '#6b6f78', '#7a6a52']), shoe: r() < .35 ? 'slippers' : pick(['#ddd', '#222', '#c8372b', '#f2f2ee']) });
+      if (top === 'hoodieP') L.topC = pick(['#2b2c33', '#5a6370', '#7a2f35', '#2f4a3a']);
+      if (r() < .15 && top === 'tee') { L.over = pick(['#7a2f2f', '#2f4466', '#4a5a3a']); L.overPlaid = '#1c1c22'; }
+      if (r() < .18) L.cap = pick(['#1f2a40', '#c8372b', '#eeeeee', '#2f3a2a']);
+      if (r() < .25 && !girl) L.backpack = pick(['#2a2d36', '#7a2f35', '#3b4f72']);
     }
     if (opt.mask) L.mask = pick(['#9fd2ea', '#ffffff', '#2b2f36', '#f4c6d6', '#a9e0c0']);
     if (opt.shield) L.shield = true;
@@ -169,6 +200,13 @@ const Chars = (() => {
     determined: { eyes: 'open', bi: 3, bo: -1.5, mouth: 'smile', nod: -.02 },
     shy: { eyes: 'down', bi: -2.5, bo: .5, mouth: 'smileS', blush: .6, nod: .12, tilt: .05 },
     closed: { eyes: 'closedSad', bi: 0, bo: 0, mouth: 'soft' },
+    depressed: { eyes: 'drained', bi: -3, bo: 3, mouth: 'line', bags: true, dull: true, nod: .22, tilt: .03 },
+    crying: { eyes: 'closedSad', bi: -6, bo: 3, mouth: 'wavy', tears: true, cry: true, blush: .35, nod: .14 },
+    sob: { eyes: 'closedSad', bi: -7, bo: 3.5, mouth: 'gasp', tears: true, cry: true, blush: .45, nod: .2 },
+    watery: { eyes: 'half', bi: -4.5, bo: 2, mouth: 'frownS', watery: true, nod: .08 },
+    worried: { eyes: 'open', bi: -5, bo: 2, mouth: 'wavy', nod: .04 },
+    sleepy: { eyes: 'drained', bi: 0, bo: 1, mouth: 'soft', bags: true, nod: .1 },
+    hiding: { eyes: 'soft', bi: -4, bo: 2, mouth: 'smileS', watery: true, nod: .06 },
   };
 
   /* ---------------- poses ----------------
@@ -225,6 +263,22 @@ const Chars = (() => {
         if (L.idle === 'pocket') { p.armF = [-.1, .46]; p.handF = 'pocket'; }
         break;
       }
+      case 'run': {
+        const w = (a.walkT || 0) * 6.2, s = Math.sin(w);
+        p.legF = [s * .78, Math.max(0, -Math.sin(w + .9)) * 1.45 + .22]; p.legB = [-s * .78, Math.max(0, Math.sin(w + .9)) * 1.45 + .22];
+        p.armF = [-s * .75, 1.55]; p.armB = [s * .75, 1.55]; p.handF = p.handB = 'fist';
+        p.bob = -Math.abs(Math.cos(w)) * 11 + 5; p.lean = .17; p.tilt = -.04; break;
+      }
+      case 'lookUp': idle(p, L, a, t, ph); p.tilt = -.3; p.nod = -.12; p.lean = -.04; break;
+      case 'lookDown': idle(p, L, a, t, ph); p.nod = .32; p.lean = .03; p.tilt = .04; break;
+      case 'drink': { const [u, b] = ik(30, -20); p.armF = [u, b]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [-.06, .2]; p.tilt = -.12; break; }
+      case 'mug': p.armF = [.3, 1.5]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [.25, 1.3]; p.handB = 'relax'; p.nod = .08; break;
+      case 'cook': p.armF = [1.0 + sn(t, 3.2, ph) * .14, .85 + sn(t, 3.2, ph + 1.2) * .12]; p.handF = 'hold'; p.prop = a.prop || 'spatula'; p.armB = [.9, .75]; p.handB = 'relax'; p.nod = .2; p.lean = .05; break;
+      case 'wash': p.armF = [.95 + sn(t, 5, ph) * .08, 1.0 + sn(t, 5, ph + 1) * .16]; p.armB = [.85, .95]; p.handF = 'open'; p.handB = 'hold'; p.prop = 'plate'; p.nod = .22; p.lean = .07; break;
+      case 'sweep': p.armF = [.45 + sn(t, 3.6, ph) * .28, .55]; p.armB = [.7 + sn(t, 3.6, ph) * .28, .95]; p.handF = p.handB = 'fist'; p.prop = 'broom'; p.nod = .16; p.lean = .08; break;
+      case 'type': p.armF = [.42, 1.85 + sn(t, 14, ph) * .05]; p.handF = 'hold'; p.armB = [.36, 1.82 + sn(t, 12.5, ph + 1) * .05]; p.handB = 'hold'; p.nod = .22; p.prop = 'phone'; p.lean = .02; break;
+      case 'photo': p.armF = [1.7, .45]; p.armB = [1.58, .52]; p.handF = p.handB = 'hold'; p.prop = 'phoneUp'; p.tilt = -.04; p.lean = -.01; break;
+      case 'hug': p.armF = [1.25, 1.65]; p.armB = [1.15, 1.55]; p.handF = p.handB = 'open'; p.lean = .07; p.nod = .12; p.tilt = .08; break;
       case 'wave': p.armF = [2.55 + sn(t, 6, ph) * .22, .3 + sn(t, 6, ph + .6) * .25]; p.handF = 'open'; p.armB = [-.05, .2]; p.tilt = -.06; p.lean = -.02; break;
       case 'laugh': { // bend forward a little, shoulders shaking, hand on the belly
         const k = Math.abs(sn(t, 8.5, ph)); p.lean = .09 + sn(t, 4.2, ph) * .025; p.bob = k * -3; p.armF = [.3, -1.6]; p.foreF = .72; p.handF = 'flat'; p.armB = [-.06, .4]; p.tilt = -.1; p.nod = -.08; p.legB = [-.08, .06]; p.legF = [.1, .05]; break;
@@ -264,7 +318,8 @@ const Chars = (() => {
         p.bob = Math.sin(t * 13 + ph) * .8; p.tilt = Math.sin(t * .6 + ph) * .02;
         break;
       }
-      case 'sit': case 'sitTable': case 'eat': case 'phoneSit': case 'sitSad': case 'sitTired': case 'sitLaugh': case 'sitHappy': {
+      case 'sit': case 'sitTable': case 'eat': case 'phoneSit': case 'sitSad': case 'sitTired': case 'sitLaugh': case 'sitHappy':
+      case 'sitDrink': case 'sitMug': case 'laptop': case 'typeSit': case 'sitTalk': case 'sitLookDown': case 'sitCry': {
         p.sit = true; p.hipY = -(a.seat || 104); p.legF = [1.5, 1.42]; p.legB = [1.42, 1.38];
         p.armF = [.32, .95]; p.armB = [.2, .95]; p.lean = .03;
         if (a.pose === 'sitTable') { p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; }
@@ -273,6 +328,13 @@ const Chars = (() => {
         if (a.pose === 'sitSad') { p.nod = .3; p.lean = .16; p.armF = [.55, .28]; p.armB = [.45, .28]; }
         if (a.pose === 'sitTired') { p.nod = .12; p.lean = -.05; p.armF = [.4, .5]; p.handF = 'flat'; }
         if (a.pose === 'sitLaugh') { p.lean = .08 + sn(t, 4.5, ph) * .04; p.armF = [.4, -1.5]; p.foreF = .72; p.handF = 'flat'; p.tilt = -.1; p.nod = -.06; p.bob = -Math.abs(sn(t, 9, ph)) * 3; }
+        if (a.pose === 'sitDrink') { const [u, b] = ik(30, -20); p.armF = [u, b]; p.handF = 'hold'; p.prop = 'mug'; p.tilt = -.12; p.armB = [.78, .82]; p.handB = 'flat'; }
+        if (a.pose === 'sitMug') { p.armF = [.75, 1.1]; p.handF = 'hold'; p.prop = 'mug'; p.armB = [.8, .95]; p.handB = 'relax'; p.nod = .06; }
+        if (a.pose === 'laptop') { p.armF = [.95, .58 + sn(t, 11, ph) * .05]; p.armB = [.88, .62 + sn(t, 9.5, ph + 2) * .05]; p.handF = p.handB = 'flat'; p.nod = .14; p.lean = .06; }
+        if (a.pose === 'typeSit') { p.armF = [.5, 1.72 + sn(t, 14, ph) * .05]; p.armB = [.44, 1.68 + sn(t, 12.5, ph + 1) * .05]; p.handF = p.handB = 'hold'; p.nod = .24; p.prop = 'phone'; p.lean = .1; }
+        if (a.pose === 'sitTalk') { const n1 = (wob(t * 1.4, ph) + 1) / 2; p.armF = [.8 + n1 * .35, 1.2 + n1 * .5]; p.handF = 'open'; p.armB = [.78, .82]; p.handB = 'flat'; }
+        if (a.pose === 'sitLookDown') { p.nod = .3; p.lean = .1; p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; }
+        if (a.pose === 'sitCry') { p.nod = .26; p.lean = .2; const [u, b] = ik(34, -6); p.armF = [u, b]; p.handF = 'flat'; p.armB = [.6, .5]; p.bob = sn(t, 3.4, ph) * 1.4; }
         if (a.pose === 'sitHappy') { p.armF = [.85, .75]; p.armB = [.78, .82]; p.handF = p.handB = 'flat'; p.tilt = Math.sin(t * 1.3 + ph) * .04; }
         break;
       }
@@ -285,10 +347,12 @@ const Chars = (() => {
       }
       // lying on the back on a bed (a.bed = mattress height above the floor). The body is rotated
       // so the chest faces the ceiling; the head rests on the pillow, one knee up.
-      case 'lie': case 'liePhone': case 'lieSad': {
+      case 'lie': case 'liePhone': case 'lieSad': case 'sleep': case 'pillow': {
         p.lie = 1; p.sit = true; p.hipY = -(a.bed || 182) - 24; p.hipX = 0; p.bob = br * .8 * .4;
         p.legB = [.02, .04]; p.legF = [.85, 1.55]; p.lean = 0; p.nod = .32; p.tilt = 0;
         if (a.pose === 'liePhone') { p.armF = [.92 + br * .01, 1.48]; p.handF = 'hold'; p.prop = 'phone'; p.armB = [.8, 1.52]; p.handB = 'relax'; p.nod = .4; }
+        else if (a.pose === 'sleep') { p.armF = [.35, .6]; p.handF = 'relax'; p.armB = [.1, .25]; p.legF = [.3, .45]; p.nod = .26; p.bob = br * .6; }
+        else if (a.pose === 'pillow') { p.armF = [2.75 + sn(t, 2.2, ph) * .08, 1.9]; p.handF = 'open'; p.armB = [.1, .25]; p.nod = .3; }
         else if (a.pose === 'lieSad') { p.armF = [.9, 2.1]; p.handF = 'relax'; p.armB = [.18, .2]; p.legF = [.1, .1]; p.nod = .2; p.tilt = .12; }
         else { p.armF = [.28, 2.15]; p.handF = 'flat'; p.armB = [.1, .25]; }
         break;
@@ -404,17 +468,20 @@ const Chars = (() => {
     const dk = back ? -.14 : 0, w = L.w || 1, lw = Math.pow(w, .7);
     const pantsC = shade(L.bottomC || '#333', dk), skin = shade(L.skin, dk);
     const bt = L.bottom;
-    const thighC = (bt === 'pants' || bt === 'shorts') ? pantsC : (bt === 'skirtLong' ? shade(L.bottomC, dk) : skin);
-    const shinC = bt === 'pants' ? pantsC : skin;
-    const tw = (bt === 'pants' ? 31 : 26) * lw, kw = (bt === 'pants' ? 24 : 18) * lw, aw = (bt === 'pants' ? 21 : 12.5) * lw;
-    const fm = L.fem ? .7 : 1, pants = bt === 'pants';
+    const pants = bt === 'pants' || bt === 'baggy' || bt === 'joggers', baggy = bt === 'baggy', jog = bt === 'joggers';
+    const thighC = (pants || bt === 'shorts') ? pantsC : (bt === 'skirtLong' ? shade(L.bottomC, dk) : skin);
+    const shinC = pants ? pantsC : skin;
+    const tw = (baggy ? 40 : pants ? 31 : 26) * lw, kw = (baggy ? 36 : jog ? 26 : pants ? 24 : 18) * lw, aw = (baggy ? 35 : jog ? 17 : pants ? 21 : 12.5) * lw;
+    const fm = L.fem ? .7 : 1;
     limbU(c, [
       [hx, hy, kx, ky, tw, kw, thighC, { bf: 2.6 * fm * lw, af: .38, bb: (L.fem ? 2.4 : 1.6) * lw, ab: .3 }],
       [kx, ky, fx, fy, kw, aw, shinC, pants ? { bf: .4, af: .5, bb: 1.4 * lw, ab: .3 } : { bf: .8, af: .3, bb: 4.2 * fm * lw, ab: .28 }],
     ], back);
     if (bt === 'shorts') limb2(c, hx, hy, hx + (kx - hx) * .72, hy + (ky - hy) * .72, tw + 4, kw + 6, pantsC, back);
-    if (bt === 'pants') { c.strokeStyle = rgba(inkOf(pantsC), .45); c.lineWidth = 1.6; c.beginPath(); c.moveTo(kx - 6, ky - 4); c.quadraticCurveTo(kx, ky + 4, kx + 7, ky - 2); c.stroke(); }
-    if (bt !== 'pants') { c.strokeStyle = rgba(shade(L.skin, -.4), .45); c.lineWidth = 1.4; c.beginPath(); c.arc(kx + 3, ky, 5, -.6, .9); c.stroke(); } // knee
+    if (jog) limb2(c, kx + (fx - kx) * .86, ky + (fy - ky) * .86, fx, fy - 6, 19 * lw, 18 * lw, shade(pantsC, -.12), back);
+    if (baggy) { c.strokeStyle = rgba(inkOf(pantsC), .4); c.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const yy = ky + (fy - ky) * (.62 + i * .12); c.beginPath(); c.moveTo(fx - 16, yy); c.quadraticCurveTo(fx - 2, yy + 5, fx + 14, yy - 1); c.stroke(); } }
+    if (pants) { c.strokeStyle = rgba(inkOf(pantsC), .45); c.lineWidth = 1.6; c.beginPath(); c.moveTo(kx - 6, ky - 4); c.quadraticCurveTo(kx, ky + 4, kx + 7, ky - 2); c.stroke(); }
+    if (!pants) { c.strokeStyle = rgba(shade(L.skin, -.4), .45); c.lineWidth = 1.4; c.beginPath(); c.arc(kx + 3, ky, 5, -.6, .9); c.stroke(); } // knee
     if (L.socks) { const sx = kx + (fx - kx) * .5, sy = ky + (fy - ky) * .5; limb2(c, sx, sy, fx, fy, 14.5 * lw, 13.5 * lw, shade('#f4f4f4', dk), back); }
     // foot / shoe, angled with the shin but kept flat on the floor when standing
     c.save(); c.translate(fx, fy); if (sitting) c.rotate(-(shinA) * .25);
@@ -490,7 +557,7 @@ const Chars = (() => {
     const upA = arm[0], foA = arm[0] + arm[1];
     const [ex, ey] = seg(sx, sy, upA, UPARM), [hx, hy] = seg(ex, ey, foA, FOREARM * ((back ? p.foreB : p.foreF) || 1));
     const dk = back ? -.14 : 0, sleeve = shade(L.topC || '#888', dk), skin = shade(L.skin, dk);
-    const jacket = L.hoodie || L.cardigan;
+    const jacket = L.hoodie || L.cardigan || L.over || (L.top === 'hoodieP' ? L.topC : null);
     const longSleeve = L.top === 'blouseL' || !!jacket;
     const w = Math.pow(L.w || 1, .8);
     const jc = jacket ? shade(jacket, dk) : sleeve;
@@ -508,8 +575,12 @@ const Chars = (() => {
       c.strokeStyle = rgba(inkOf(jc), .4); c.lineWidth = 1.4; c.beginPath(); c.moveTo(ex - 5, ey - 4); c.quadraticCurveTo(ex, ey + 5, ex + 6, ey - 3); c.stroke(); // elbow crease
     } else if (L.top === 'daster') {
       limb2(c, sx, sy, sx + (ex - sx) * .45, sy + (ey - sy) * .45, 27 * w, 26 * w, sleeve, back, { bf: 1.5, af: .5, bb: 1.5, ab: .5, open: !back });
+    } else if (L.top === 'tank') {
+      // bare shoulder: a little deltoid shading where the strap ends
+      c.fillStyle = rgba(shade(L.skin, -.25), .35); c.beginPath(); c.ellipse(sx + 2, sy + 8, 9 * w, 13 * w, upA, 0, TAU); c.fill();
     } else {
-      limb2(c, sx, sy, sx + (ex - sx) * .58, sy + (ey - sy) * .58, 25 * w, 22.5 * w, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
+      const ov = L.top === 'oversized', sl = ov ? .92 : .58, sw = ov ? 1.22 : 1;
+      limb2(c, sx, sy, sx + (ex - sx) * sl, sy + (ey - sy) * sl, 25 * w * sw, 22.5 * w * sw, sleeve, back, { bf: 1.6, af: .5, bb: 1.2, ab: .45, open: !back });
       if (L.top === 'polo' || L.top === 'blouse') { const mx = sx + (ex - sx) * .58, my = sy + (ey - sy) * .58; c.strokeStyle = rgba(inkOf(sleeve), .35); c.lineWidth = 1.3; c.beginPath(); c.moveTo(mx - 9 * w, my - 3); c.lineTo(mx + 9 * w, my + 2); c.stroke(); }
     }
     if (!back && L.band) drawWristThing(c, ex, ey, hx, hy, L.band, w);
@@ -518,7 +589,7 @@ const Chars = (() => {
     drawHand(c, L, hx, hy, foA, hand, dk);
     // a hand in the pocket disappears behind the pocket's edge
     if (hand === 'pocket' && L.bottom !== 'none') {
-      const pc = shade(L.bottom === 'skirt' || L.bottom === 'skirtLong' || (jacket && L.hoodie) ? (L.hoodie || L.bottomC) : (L.bottomC || '#333'), dk);
+      const pc = shade(L.top === 'hoodieP' ? L.topC : (L.bottom === 'skirt' || L.bottom === 'skirtLong' || (jacket && L.hoodie) ? (L.hoodie || L.bottomC) : (L.bottomC || '#333')), dk);
       c.save(); c.translate(hx, hy); c.rotate(-foA * .4);
       c.beginPath(); c.moveTo(-11 * w, -4); c.quadraticCurveTo(0, -9, 11 * w, -6); c.lineTo(10 * w, 14); c.lineTo(-10 * w, 14); c.closePath();
       c.fillStyle = pc; c.fill();
@@ -529,20 +600,28 @@ const Chars = (() => {
   }
 
   /* ---------------- torso ---------------- */
-  function torsoPath(c, w, top, p, L) {
-    const waist = (top === 'daster' ? 34 : 22) * w, sh = 30 * w, hem = top === 'daster' ? (p.sit ? 30 : 108) : (L.untuck ? 34 : 14);
-    c.beginPath(); c.moveTo(-waist - 3, hem); c.quadraticCurveTo(-waist - 6, -70, -sh, -128); c.quadraticCurveTo(-sh + 1, -150, -12, -154); c.lineTo(16, -154); c.quadraticCurveTo(sh + 4, -150, sh + 3, -126); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem);
-    if (L.untuck && top !== 'daster') c.quadraticCurveTo(4, hem + 4, -waist - 3, hem);
+  const LOOSE = { hoodieP: 1, oversized: 1, tank: 1 };
+  function torsoPath(c, w, top, p, L, tankCut) {
+    const big = top === 'oversized' ? 1.16 : top === 'hoodieP' ? 1.08 : 1;
+    const waist = (top === 'daster' ? 34 : 22) * w * big, sh = 30 * w * (top === 'oversized' ? 1.12 : big);
+    const hem = top === 'daster' ? (p.sit ? 30 : 108) : top === 'hoodieP' ? 30 : top === 'oversized' ? 44 : top === 'tank' ? 26 : (L.untuck ? 34 : 14);
+    c.beginPath(); c.moveTo(-waist - 3, hem);
+    if (tankCut) { // sando: deep armholes, thin straps, a scooped neck
+      c.quadraticCurveTo(-waist - 6, -70, -sh + 4, -104); c.quadraticCurveTo(-sh + 14, -112, -16, -152); c.lineTo(-7, -152); c.quadraticCurveTo(2, -126, 12, -152); c.lineTo(20, -152); c.quadraticCurveTo(sh - 8, -112, sh - 1, -102); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem);
+    } else { c.quadraticCurveTo(-waist - 6, -70, -sh, -128); c.quadraticCurveTo(-sh + 1, -150, -12, -154); c.lineTo(16, -154); c.quadraticCurveTo(sh + 4, -150, sh + 3, -126); c.quadraticCurveTo(waist + 4, -70, waist + 5, hem); }
+    if ((L.untuck || LOOSE[top]) && top !== 'daster') c.quadraticCurveTo(4, hem + 4, -waist - 3, hem);
     c.closePath();
     return { waist, sh, hem };
   }
   function drawTorso(c, L, a, p) {
-    const w = L.w || 1, col = L.topC || '#888', top = L.top, light = col === '#f6f6f2' || col === '#f8f8f4' || col === '#f0f0ea';
-    const ink = inkOf(light ? '#b8bcc4' : col);
+    const w = L.w || 1, col = L.topC || '#888', top = L.top, light = col === '#f6f6f2' || col === '#f8f8f4' || col === '#f0f0ea' || col === '#f4f4f0' || col === '#fbf8f2';
+    const ink = inkOf(light ? '#b8bcc4' : col), away = !!a.away, tank = top === 'tank';
     c.save();
-    const { waist, sh, hem } = torsoPath(c, w, top, p, L);
+    if (tank) { torsoPath(c, w, 'tee', p, L); c.fillStyle = L.skin; c.fill(); outline(c, inkOf(L.skin), 2.2); c.save(); torsoPath(c, w, 'tee', p, L); c.clip(); c.fillStyle = rgba(shade(L.skin, -.2), .5); c.fillRect(-60, -160, 46, 160); c.restore(); }
+    if (L.underHem && !p.sit) { const b = torsoPath(c, w, top, p, L); c.save(); c.translate(0, 7); torsoPath(c, w, top, p, L); c.fillStyle = L.underHem; c.fill(); outline(c, inkOf('#c8c8c4'), 1.8); c.restore(); }
+    const { waist, sh, hem } = torsoPath(c, w, top, p, L, tank);
     c.fillStyle = col; c.fill();
-    c.save(); torsoPath(c, w, top, p, L); c.clip();
+    c.save(); torsoPath(c, w, top, p, L, tank); c.clip();
     if (top === 'daster' && L.print) { for (let i = 0; i < 26; i++) { const px = -40 + (i * 37) % 80, py = -140 + (i * 53) % 250; ell(c, px, py, 6, 6, rgba(L.print, .6)); ell(c, px + 4, py + 4, 3, 3, rgba('#ffffff', .4)); } }
     // cel shadow (back side + under the arm) and fold lines
     c.fillStyle = shade(col, light ? -.1 : -.17); c.beginPath(); c.moveTo(-60, -160); c.lineTo(-8, -160); c.quadraticCurveTo(-20, -60, -6, 120); c.lineTo(-60, 120); c.closePath(); c.fill();
@@ -551,29 +630,60 @@ const Chars = (() => {
     c.beginPath(); c.moveTo(18, -70); c.quadraticCurveTo(12, -40, 20, -10); c.stroke();
     c.beginPath(); c.moveTo(-6, hem - 14); c.quadraticCurveTo(6, hem - 22, 20, hem - 12); c.stroke();
     c.fillStyle = rgba(shade(col, .4), .35); c.fillRect(sh - 8, -150, 8, 150); // rim light
-    if (top === 'tee' && L.print) { A.rr(c, -2, -118, 28, 24, 6); c.fillStyle = rgba(L.print, .8); c.fill(); }
+    if ((top === 'tee' || top === 'oversized') && L.print && !away) { A.rr(c, -2, top === 'oversized' ? -112 : -118, 30, 26, 6); c.fillStyle = rgba(L.print, .8); c.fill(); }
+    if (tank && L.trim) { c.strokeStyle = L.trim; c.lineWidth = 3; c.beginPath(); c.moveTo(-waist - 3, hem - 3); c.lineTo(waist + 5, hem - 3); c.stroke(); if (!away) { c.font = 'bold 30px sans-serif'; c.fillStyle = L.trim; c.fillText('23', -6, -64); } }
+    if (top === 'hoodieP') {
+      c.fillStyle = shade(col, -.12); c.fillRect(-80, hem - 11, 170, 11); // ribbed waistband
+      c.strokeStyle = rgba(shade(col, -.35), .5); c.lineWidth = 1; for (let x = -waist; x < waist + 6; x += 5) { c.beginPath(); c.moveTo(x, hem - 10); c.lineTo(x, hem); c.stroke(); }
+      if (!away) { // kangaroo pocket
+        c.beginPath(); c.moveTo(-12, -32); c.lineTo(24, -32); c.quadraticCurveTo(30, -10, 34 * w, 18); c.lineTo(-18, 18); c.quadraticCurveTo(-18, -10, -12, -32); c.closePath();
+        c.fillStyle = shade(col, -.04); c.fill(); c.strokeStyle = rgba(inkOf(col), .7); c.lineWidth = 1.6; c.stroke();
+        c.strokeStyle = rgba(shade(col, .25), .35); c.beginPath(); c.moveTo(-10, -29); c.lineTo(22, -29); c.stroke();
+      } else { c.strokeStyle = rgba(shade(col, -.3), .4); c.lineWidth = 1.4; c.beginPath(); c.moveTo(4, -146); c.lineTo(4, hem - 12); c.stroke(); }
+    }
     if (L.stains) { ell(c, 10, -60, 10, 6, 'rgba(40,30,20,0.25)'); ell(c, -14, -90, 6, 4, 'rgba(40,30,20,0.2)'); }
     if (top === 'guard') { rect(c, 14, -126, 14, 16, '#d9b13a'); rect(c, -32 * w, -152, 22, 8, '#d9b13a'); line(c, 4, -150, 4, 0, 2, 'rgba(0,0,0,0.25)'); }
     if (L.apron) { c.fillStyle = L.apron; c.beginPath(); c.moveTo(-14, -112); c.lineTo(28, -112); c.lineTo(34, 40); c.lineTo(-18, 40); c.closePath(); c.fill(); outline(c, inkOf('#c8bca0'), 1.6); line(c, -14, -112, -4, -152, 3, L.apron); line(c, 28, -112, 18, -152, 3, L.apron); }
     c.restore();
     torsoPath(c, w, top, p, L); outline(c, ink, 2.4);
-    if (top === 'polo' || top === 'blouse' || top === 'blouseL') {
+    if ((top === 'polo' || top === 'blouse' || top === 'blouseL') && !away) {
       const cc = shade(col, .04);
       c.beginPath(); c.moveTo(-12, -156); c.lineTo(4, -136); c.lineTo(-8, -128); c.lineTo(-20, -150); c.closePath(); c.fillStyle = cc; c.fill(); outline(c, ink, 1.8);
       c.beginPath(); c.moveTo(18, -156); c.lineTo(4, -136); c.lineTo(16, -128); c.lineTo(26, -150); c.closePath(); c.fillStyle = shade(col, -.06); c.fill(); outline(c, ink, 1.8);
       if (top === 'polo') { ell(c, 5, -118, 2.2, 2.2, '#bbb'); ell(c, 5, -100, 2.2, 2.2, '#bbb'); A.rr(c, 12, -112, 18, 20, 2); c.strokeStyle = rgba(ink, .6); c.lineWidth = 1.4; c.stroke(); ell(c, 21, -106, 5, 5, '#3a7d44'); ell(c, 21, -106, 2.5, 2.5, '#f2c933'); }
       if (top === 'blouse') { const bw = L.bow || '#2c4f8a'; c.beginPath(); c.moveTo(4, -138); c.lineTo(-10, -147); c.lineTo(-10, -128); c.closePath(); c.moveTo(4, -138); c.lineTo(18, -147); c.lineTo(18, -128); c.closePath(); c.fillStyle = bw; c.fill(); outline(c, inkOf(bw), 1.6); poly(c, [2, -136, -4, -110, 4, -114], bw); poly(c, [6, -136, 12, -110, 4, -114], shade(bw, -.1)); ell(c, 4, -138, 4, 4, shade(bw, -.25)); }
     }
-    if (top === 'tee') { c.strokeStyle = ink; c.lineWidth = 2.2; c.beginPath(); c.arc(4, -157, 12, .25, Math.PI - .25); c.stroke(); }
-    if (L.lace) { c.strokeStyle = L.lace; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, -152); c.quadraticCurveTo(-4, -96, 6, -80); c.quadraticCurveTo(18, -100, 20, -152); c.stroke(); fillRR(c, -4, -82, 22, 30, 3, '#fafafa'); A.rr(c, -4, -82, 22, 30, 3); outline(c, '#8a96a4', 1.4); rect(c, 0, -76, 14, 10, '#b9c9d9'); rect(c, -4, -82, 22, 4, L.lace); }
+    if ((top === 'tee' || top === 'oversized') && !away) { c.strokeStyle = ink; c.lineWidth = 2.2; c.beginPath(); c.arc(4, -157, 12, .25, Math.PI - .25); c.stroke(); }
+    if (top === 'hoodieP') {
+      // hood bunched behind the neck, the white collar of the shirt underneath, two drawstrings
+      c.beginPath(); c.moveTo(-30, -146); c.quadraticCurveTo(-34, -178, 0, -176); c.quadraticCurveTo(26, -174, 24, -152); c.quadraticCurveTo(10, -162, 0, -160); c.quadraticCurveTo(-14, -160, -30, -146); c.closePath();
+      c.fillStyle = shade(col, -.1); c.fill(); outline(c, ink, 2.2);
+      c.strokeStyle = rgba(shade(col, -.45), .6); c.lineWidth = 1.5; c.beginPath(); c.moveTo(-22, -162); c.quadraticCurveTo(0, -172, 18, -160); c.stroke();
+      if (!away) {
+        const cc = L.collar || '#f2f2ef';
+        c.beginPath(); c.moveTo(-8, -158); c.lineTo(4, -142); c.lineTo(-4, -136); c.lineTo(-14, -152); c.closePath(); c.fillStyle = cc; c.fill(); outline(c, '#9a9a96', 1.4);
+        c.beginPath(); c.moveTo(16, -158); c.lineTo(4, -142); c.lineTo(13, -136); c.lineTo(22, -152); c.closePath(); c.fillStyle = shade(cc, -.06); c.fill(); outline(c, '#9a9a96', 1.4);
+        c.strokeStyle = '#e9e9e6'; c.lineWidth = 2.4; c.lineCap = 'round';
+        const sw = Math.sin((a.walkT || 0) * 7) * 2;
+        c.beginPath(); c.moveTo(-2, -150); c.quadraticCurveTo(-4 + sw, -128, -3 + sw, -104); c.moveTo(12, -150); c.quadraticCurveTo(13 + sw, -130, 13 + sw, -110); c.stroke();
+        ell(c, -3 + sw, -101, 2.2, 3.6, '#b9bdc2'); ell(c, 13 + sw, -107, 2.2, 3.6, '#b9bdc2');
+      }
+    }
+    if (L.lace && !away) { c.strokeStyle = L.lace; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, -152); c.quadraticCurveTo(-4, -96, 6, -80); c.quadraticCurveTo(18, -100, 20, -152); c.stroke(); fillRR(c, -4, -82, 22, 30, 3, '#fafafa'); A.rr(c, -4, -82, 22, 30, 3); outline(c, '#8a96a4', 1.4); rect(c, 0, -76, 14, 10, '#b9c9d9'); rect(c, -4, -82, 22, 4, L.lace); }
     if (L.hoodie) drawJacket(c, L.hoodie, w, waist, sh, true);
     else if (L.cardigan) drawJacket(c, L.cardigan, w, waist, sh, false);
+    else if (L.over) drawJacket(c, L.over, w, waist, sh, false, L.overPlaid);
+    if (L.backpack) { // straps over the shoulders
+      const bc = shade(L.backpack, -.05); c.lineCap = 'butt';
+      c.strokeStyle = inkOf(bc); c.lineWidth = 10; c.beginPath(); c.moveTo(-16 * w, -154); c.quadraticCurveTo(away ? -20 : -4, -110, away ? -22 : -14 * w, -64); c.stroke();
+      c.strokeStyle = bc; c.lineWidth = 7; c.stroke(); line(c, away ? -22 : -14 * w, -72, away ? -22 : -14 * w, -62, 4, '#8a8f99', 'butt');
+    }
     if (p.bag) { c.strokeStyle = '#3b4252'; c.lineWidth = 7; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-18 * w, -150); c.quadraticCurveTo(-6, -110, -16 * w, -60); c.stroke(); c.strokeStyle = '#555e70'; c.lineWidth = 2; c.stroke(); }
-    if (top !== 'daster' && L.bottom !== 'skirt' && !L.hoodie && !L.cardigan && !L.untuck) { const bc = shade(L.bottomC || '#333', -.08); A.rr(c, -waist - 3, 6, waist * 2 + 9, 9, 2); c.fillStyle = bc; c.fill(); outline(c, inkOf(bc), 1.6); if (L.who === 'lance') { fillRR(c, 6, 6, 9, 9, 1.5, '#b9a26a'); } }
+    if (top !== 'daster' && L.bottom !== 'skirt' && !L.hoodie && !L.cardigan && !L.over && !L.untuck && !LOOSE[top]) { const bc = shade(L.bottomC || '#333', -.08); A.rr(c, -waist - 3, 6, waist * 2 + 9, 9, 2); c.fillStyle = bc; c.fill(); outline(c, inkOf(bc), 1.6); if (L.who === 'lance') { fillRR(c, 6, 6, 9, 9, 1.5, '#b9a26a'); } }
     c.restore();
   }
   // open zip-up hoodie (with hood) or a soft cardigan (buttons, no hood) worn over the uniform
-  function drawJacket(c, hc, w, waist, sh, hood) {
+  function drawJacket(c, hc, w, waist, sh, hood, plaid) {
     const ink = inkOf(hc), dk = shade(hc, -.18), hem = hood ? 30 : 22;
     const panel = (side) => {
       c.beginPath();
@@ -585,6 +695,7 @@ const Chars = (() => {
       panel(sd); c.fillStyle = sd < 0 ? dk : hc; c.fill();
       c.save(); panel(sd); c.clip();
       c.strokeStyle = rgba(shade(hc, -.4), .45); c.lineWidth = 1.6; c.beginPath(); c.moveTo(sd * 22, -96); c.quadraticCurveTo(sd * 26, -60, sd * 20, -24); c.stroke();
+      if (plaid) { c.globalAlpha = .38; for (let i = -6; i < 7; i++) { line(c, i * 13, -170, i * 13, 40, 2.4, plaid, 'butt'); line(c, -80, -150 + i * 16, 80, -150 + i * 16, 2.4, plaid, 'butt'); } c.globalAlpha = 1; }
       if (sd > 0) { c.fillStyle = rgba(shade(hc, .35), .4); c.fillRect(sh, -150, 9, 180); }
       c.fillStyle = shade(hc, -.12); c.fillRect(-80, hem - 10, 160, 10);
       c.restore(); panel(sd); outline(c, ink, 2.2);
@@ -653,6 +764,16 @@ const Chars = (() => {
   const STYLES = {
     // Migs: soft textured fringe falling forward to the brows, short low-taper sides
     migs: { m: [-68, -36, 2, -10], taper: 1, l: [[-34, -46, -48, -20, 18, -3], [-22, -48, -34, -8, 16, -2], [-16, -42, -12, -24, 21, 2], [-3, -46, 3, -11, 21, 4], [12, -46, 17, -17, 19, 2], [22, -42, 33, -9, 18, 4], [32, -36, 42, -21, 12, 1], [-6, -60, 20, -64, 16, -4]] },
+    // Migs (reference sheet): messy layered mop — spiky crown, pointed locks at the back, fringe falling to the eyes
+    migsRef: { m: [-70, -36, 6, -6], taper: .25, l: [
+      [-40, -54, -66, -50, 22, -6], [-30, -62, -50, -78, 22, 6], [-14, -66, -24, -84, 22, -6], [2, -66, 10, -82, 20, 6], [16, -62, 34, -70, 18, -4],
+      [-44, -40, -66, -24, 21, -4], [-42, -26, -58, 2, 19, 3], [-34, -16, -42, 16, 15, -2],
+      [-24, -50, -27, -16, 21, -4], [-12, -52, -7, -4, 21, 3], [2, -52, 10, 2, 19, -3], [14, -50, 23, -5, 18, 3], [25, -46, 36, -7, 15, -2], [34, -40, 44, -17, 12, 2]] },
+    migsRefLong: { m: [-70, -34, 12, 2], taper: .15, l: [
+      [-40, -54, -68, -48, 22, -6], [-30, -62, -52, -76, 22, 6], [-14, -66, -26, -82, 22, -6], [2, -66, 9, -80, 20, 6], [16, -62, 34, -68, 18, -4],
+      [-44, -40, -68, -16, 22, -4], [-42, -24, -60, 12, 20, 3], [-34, -14, -45, 24, 16, -2],
+      [-24, -50, -28, -10, 21, -4], [-12, -52, -8, 3, 21, 3], [2, -52, 9, 7, 19, -3], [14, -50, 23, 0, 18, 3], [25, -46, 36, -3, 15, -2], [34, -40, 45, -13, 12, 2]],
+      s: [[-6, -26, -9, 16, 8, 2]] },
     // grown out over the quarantine: longer, heavier, covers the ears and the nape
     migsLong: { m: [-67, -34, 12, 2], taper: .3, l: [[-36, -40, -50, 4, 20, -4], [-26, -36, -36, 18, 18, -3], [-18, -38, -14, -6, 22, 2], [-6, -42, 2, -2, 23, 4], [8, -42, 18, 2, 22, 4], [20, -38, 32, -4, 19, 3], [30, -32, 42, -13, 14, 2]], s: [[-8, -26, -9, 10, 13, 2]] },
     // Caloy: short crew cut, clean hairline, a small front tuft
@@ -758,6 +879,25 @@ const Chars = (() => {
     c.save(); c.translate(2, 6); c.fillStyle = rgba(shade(L.skin, -.38), .45); c.fill(H.all); c.restore();
   }
 
+  function drawBackOfHead(c, L, t) {
+    const skin = L.skin, h = L.hair, H = hairOf(L.hairS), ink = inkOf(h), fp = facePathOf(L.jaw || 'soft');
+    c.fillStyle = shade(skin, -.08); c.fill(fp); c.strokeStyle = inkOf(skin); c.lineWidth = 2.4; c.stroke(fp);
+    c.save(); c.translate(-14, 8); c.beginPath(); c.ellipse(0, 0, 7, 10.5, -.2, 0, TAU); c.fillStyle = skin; c.fill(); outline(c, inkOf(skin), 2); c.restore();
+    if (L.mask) { c.strokeStyle = '#eee'; c.lineWidth = 2; c.beginPath(); c.moveTo(-18, 0); c.quadraticCurveTo(10, 6, 34, 16); c.stroke(); }
+    // back of the skull covered in hair, down to the nape; long styles keep falling past it
+    const back = new Path2D(); back.addPath(H.all);
+    back.moveTo(-40, 14); back.bezierCurveTo(-58, -20, -44, H.top + 4, 2, H.top + 2); back.bezierCurveTo(44, H.top + 6, 50, -20, 40, 6); back.quadraticCurveTo(20, 22, -4, 22); back.quadraticCurveTo(-26, 24, -40, 14); back.closePath();
+    c.lineJoin = 'round'; c.strokeStyle = ink; c.lineWidth = 4.6; c.stroke(back); c.fillStyle = h; c.fill(back);
+    c.save(); c.clip(back);
+    c.fillStyle = shade(h, -.16); c.beginPath(); c.ellipse(-24, 0, 36, 60, 0, 0, TAU); c.fill();
+    c.strokeStyle = rgba(L.hairHi || shade(h, .38), .45); c.lineWidth = 4; c.beginPath(); c.moveTo(-24, H.top + 18); c.quadraticCurveTo(4, H.top + 6, 30, H.top + 16); c.stroke();
+    c.strokeStyle = rgba(shade(h, -.45), .6); c.lineWidth = 1.5;
+    for (let i = 0; i < 7; i++) { const x = -34 + i * 11; c.beginPath(); c.moveTo(x + 4, H.top + 14); c.quadraticCurveTo(x - 2, -10, x + (i - 3) * 1.5, 16); c.stroke(); }
+    c.restore();
+    if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS)) { c.save(); c.scale(-1, 1); c.translate(-10, 0); hairBack(c, L, t); c.restore(); }
+    if (L.cap) { c.beginPath(); c.moveTo(-42, -22); c.quadraticCurveTo(-38, -60, 4, -58); c.quadraticCurveTo(40, -56, 42, -24); c.closePath(); c.fillStyle = L.cap; c.fill(); outline(c, inkOf(L.cap), 2.2); }
+  }
+
   /* ---------------- face ---------------- */
   // cheek, jaw and chin control points per face shape
   const JAW = {
@@ -797,7 +937,7 @@ const Chars = (() => {
     drawFace(c, L, E, a, t);
   }
   // eye shapes: [height, width, resting lid, outer-corner lift]
-  const EYES = { sharp: [9.4, 7.4, .07, .6], round: [11.6, 8.1, 0, 0], sleepy: [10, 7.6, .34, 0], narrow: [8.4, 7.2, .14, .3], cat: [10.8, 7.8, 0, 1.8], big: [12.6, 8.4, 0, 0], soft: [11, 7.6, .12, 0] };
+  const EYES = { anime: [11.6, 8.3, .1, .5], sharp: [9.4, 7.4, .07, .6], round: [11.6, 8.1, 0, 0], sleepy: [10, 7.6, .34, 0], narrow: [8.4, 7.2, .14, .3], cat: [10.8, 7.8, 0, 1.8], big: [12.6, 8.4, 0, 0], soft: [11, 7.6, .12, 0] };
   function drawFace(c, L, E, a, t) {
     const skin = L.skin, ink = '#24150f', iris = L.eye || '#5a3420';
     const blink = a._blink > 0;
@@ -821,6 +961,7 @@ const Chars = (() => {
           if (eyes === 'side') { ox = -2.4; oy = 2; lid = Math.max(lid, .16); }
           if (eyes === 'up') { ox = 2; oy = -2.6; }
           if (eyes === 'angry') { angry = 1; lid = Math.max(lid, .12); }
+          if (E.dull) glint = 0;
           const top = -ry, oT = -ry + 1 - lift;  // outer-corner top lifts for cat eyes
           // eye white
           const shape = new Path2D();
@@ -834,6 +975,7 @@ const Chars = (() => {
           c.fillStyle = rgba(shade(iris, .55), .35 * (glint ? 1 : .5)); c.beginPath(); c.ellipse(ox, oy + ry * .5, rx * .5, ry * .24, 0, 0, TAU); c.fill();
           if (glint) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ox - 2.6, oy - ry * .45, 2.9 * glint, 3.6 * glint, -.3, 0, TAU); c.fill(); c.beginPath(); c.ellipse(ox + 2.6, oy + 4.6, 1.3, 1.3, 0, 0, TAU); c.fill(); }
           c.fillStyle = rgba(shade(iris, -.6), .32); c.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, ry * .45);
+          if (E.watery || E.tears) { const sh = .75 + Math.sin(t * 3.1) * .15; c.strokeStyle = `rgba(255,255,255,${sh})`; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-rx * .75, ry * .5); c.quadraticCurveTo(0, ry * .9, rx * .75, ry * .45); c.stroke(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(ox + 3, oy + 2, 1.8, 1.8, 0, 0, TAU); c.fill(); }
           if (lid > 0) { c.fillStyle = skin; c.fillRect(-rx - 3, -ry - 3, rx * 2 + 6, (ry * 2 + 2) * lid + 1); }
           if (angry) { c.fillStyle = skin; c.beginPath(); c.moveTo(-dir * (rx + 3), -ry - 3); c.lineTo(-dir * (rx + 3), -ry + 7); c.lineTo(dir * (rx + 3), -ry - 2); c.closePath(); c.fill(); }
           c.restore();
@@ -863,7 +1005,17 @@ const Chars = (() => {
     // blush (soft + hatch)
     const bl = (E.blush || 0) + (a.blush || 0);
     if (bl > 0) { ell(c, 3, 19, 9, 4.5, `rgba(240,110,120,${.32 * bl})`); ell(c, 29, 19, 6, 4, `rgba(240,110,120,${.4 * bl})`); c.strokeStyle = `rgba(210,80,90,${.6 * bl})`; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-2 + i * 4, 22); c.lineTo(1 + i * 4, 16); c.stroke(); } }
-    if (E.tears) { c.fillStyle = 'rgba(170,220,255,0.9)'; c.beginPath(); c.ellipse(8, 18 + Math.sin(t * 2), 2.4, 5, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(140,200,255,0.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-4, 13); c.quadraticCurveTo(4, 15, 12, 12); c.stroke(); }
+    if (E.tears) {
+      // a wet line along the lower lid, a shiny streak down the cheek, and drops that slide and fall
+      const ph = a.phase || 0, streak = (x0, x1) => { c.strokeStyle = 'rgba(170,215,255,0.55)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, 12); c.quadraticCurveTo(x0 - 3, 24, x1, 38); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = .9; c.stroke(); };
+      streak(6, 4); if (E.cry) streak(27, 26);
+      const n = E.cry ? 3 : 1;
+      for (let i = 0; i < n; i++) for (const x0 of (E.cry ? [6, 27] : [6])) {
+        const k = (t * .42 + i / n + ph * .13 + (x0 > 10 ? .37 : 0)) % 1, y = 12 + k * 30, x = x0 - 2 * k - (x0 > 10 ? -1 * k : 0);
+        c.fillStyle = `rgba(185,225,255,${.95 * (1 - k * .5)})`; c.beginPath(); c.ellipse(x, y, 2 + k * .4, 3.2 + k * 1.6, 0, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(x - .6, y - 1.2, .8, 0, TAU); c.fill();
+      }
+    }
     // nose
     const ns = shade(skin, -.38);
     c.strokeStyle = ns; c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
@@ -948,6 +1100,14 @@ const Chars = (() => {
       c.translate(0, -16);
       fillRR(c, -12, -6, 24, 44, 5, '#16161a'); A.rr(c, -12, -6, 24, 44, 5); outline(c, '#000', 1.5);
       if (a.phoneOn !== false) { fillRR(c, -10, -3, 20, 38, 3, '#cfe3ff'); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-7, 2, 14, 3); c.fillRect(-7, 9, 10, 3); }
+    } else if (kind === 'mug' || kind === 'phoneUp' || kind === 'plate' || kind === 'spatula' || kind === 'broom') {
+      // these are drawn upright in the world, not along the forearm
+      c.rotate(ang - Math.PI);
+      if (kind === 'mug') { c.translate(6, -14); fillRR(c, -10, -6, 22, 26, 4, '#f3efe6'); A.rr(c, -10, -6, 22, 26, 4); outline(c, '#8a857c', 1.6); rect(c, -10, 2, 22, 7, '#c0503c'); c.strokeStyle = '#8a857c'; c.lineWidth = 3; c.beginPath(); c.arc(-12, 6, 6, 1.6, 4.7); c.stroke(); if (a.steam !== false) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; for (let i = 0; i < 2; i++) { const q = (t * .6 + i * .5) % 1; c.beginPath(); c.moveTo(-2 + i * 7, -10 - q * 20); c.quadraticCurveTo(4 + i * 7 + Math.sin(t * 3 + i) * 4, -18 - q * 20, i * 7, -28 - q * 20); c.stroke(); } } }
+      else if (kind === 'phoneUp') { c.translate(4, -30); fillRR(c, -14, -24, 28, 48, 5, '#16161a'); A.rr(c, -14, -24, 28, 48, 5); outline(c, '#000', 1.5); ell(c, -6, -16, 3, 3, '#333'); }
+      else if (kind === 'plate') { c.translate(16, -4); ell(c, 0, 0, 20, 6, '#f2f2f2'); c.strokeStyle = '#9aa'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 0, 20, 6, 0, 0, TAU); c.stroke(); ell(c, 4, -2, 6, 3, 'rgba(255,255,255,.8)'); }
+      else if (kind === 'spatula') { const r = .5 + Math.sin(t * 3.2) * .2; c.rotate(r); line(c, 0, 0, 34, 30, 4, '#6b4a2a'); c.translate(36, 32); c.rotate(.75); fillRR(c, -8, -2, 16, 18, 2, '#9aa3ad'); }
+      else if (kind === 'broom') { c.rotate(.25); line(c, 0, -60, 0, 140, 5, '#a4793f'); c.beginPath(); c.moveTo(-6, 130); c.lineTo(6, 130); c.lineTo(26, 196); c.lineTo(-26, 196); c.closePath(); c.fillStyle = '#c9a85a'; c.fill(); c.strokeStyle = '#8a6a2a'; c.lineWidth = 1.2; for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(i * 1.5, 134); c.lineTo(i * 6, 194); c.stroke(); } }
     } else if (kind === 'spoon') { line(c, 0, 0, 0, 34, 3, '#ccc'); ell(c, 0, 36, 5, 7, '#ddd'); }
     else if (kind === 'cup') { c.translate(0, -12); fillRR(c, -11, 0, 24, 32, 4, '#f4f4f4'); rect(c, -11, 9, 24, 10, '#d84a3a'); A.rr(c, -11, 0, 24, 32, 4); outline(c, '#8a8a8a', 1.4); }
     else if (kind === 'thermo') { fillRR(c, -6, -4, 14, 36, 4, '#f2f2f2'); fillRR(c, -10, 24, 22, 12, 4, '#f2f2f2'); rect(c, -4, 2, 10, 8, '#3c6'); }
@@ -957,12 +1117,14 @@ const Chars = (() => {
 
   /* ---------------- main draw ---------------- */
   const HEAD = .84, TS = .9;
-  const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1 };
+  const HOLD_OVER = { cup: 1, thermo: 1, spoon: 1, bag: 1, mug: 1, phoneUp: 1, spatula: 1, broom: 1 };
   function draw(c, a, t) {
     const L = typeof a.look === 'string' ? (LOOKS[a.look] || LOOKS.migs18) : a.look;
     const E = EXPR[a.expr] || EXPR.neutral;
     const p = blend(a, pose(a, t, L), t);
-    const s = (a.s || 1) * (L.h || 1), f = a.facing || 1, ph = a.phase || 0;
+    const s = (a.s || 1) * (L.h || 1), ph = a.phase || 0;
+    // turning: the body narrows through the turn instead of snapping to the other side
+    let f = a.facing || 1; if (a._f != null && Math.abs(a._f - f) > .02) f = (a._f >= 0 ? 1 : -1) * Math.max(.3, Math.abs(a._f));
     const base = c.getTransform();
     c.save();
     c.globalAlpha = a.alpha == null ? 1 : a.alpha;
@@ -989,22 +1151,30 @@ const Chars = (() => {
     const shB = [-13 * w, shY], shF = [4 * w, shY];
     const hs = (L.head || 1) * HEAD;
     const tilt = p.tilt + (a._et || 0) + (a._gz || 0) * .035, nod = p.nod + (a._en || 0);
-    const headT = () => { c.translate(5, -156 * TS); c.rotate(tilt + nod); c.translate(0, -40 * hs); c.scale(hs, hs); };
+    const headT = () => { c.translate(5, -156 * TS); c.rotate(tilt + nod); c.translate(0, -40 * hs); c.scale(hs * (a.headBack ? -1 : 1), hs); };
+    const away = !!a.away;
+    // a backpack hangs behind the shoulders (seen whole from behind)
+    const pack = () => { if (!L.backpack) return; const bc = L.backpack; c.save(); c.scale(1, TS); c.translate(away ? -2 : -38 * w, -150); fillRR(c, -22, 6, 44, 80, 12, bc); A.rr(c, -22, 6, 44, 80, 12); outline(c, inkOf(bc), 2.2); fillRR(c, -16, 46, 32, 32, 8, shade(bc, -.12)); A.rr(c, -16, 46, 32, 32, 8); outline(c, inkOf(bc), 1.4); line(c, -14, 50, 14, 50, 1.6, '#8a8f99'); c.fillStyle = rgba(shade(bc, .4), .35); c.fillRect(14, 6, 8, 70); c.restore(); };
     if (p.armFBehind) drawArm(c, L, shF[0] - 6, shF[1], [p.armF[0] - p.lean, p.armF[1]], true, p.handF, p);
     drawArm(c, L, shB[0], shB[1], [p.armB[0] - p.lean, p.armB[1]], true, p.handB, p);
-    if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS)) { c.save(); headT(); hairBack(c, L, t); c.restore(); }
+    if (['pony', 'long', 'longTied', 'bun', 'bob', 'bobTeacher'].includes(L.hairS) && !away) { c.save(); headT(); hairBack(c, L, t); c.restore(); }
+    if (!away) pack();
     c.save(); c.scale(1, TS * (1 + br * .005)); drawTorso(c, L, a, p); c.restore();
+    if (away) pack();
     // neck with the chin's shadow
     const sk = L.skin, nw = L.fem ? 12 : 14;
     c.beginPath(); c.moveTo(-1, -130); c.lineTo(0, -162); c.lineTo(nw, -162); c.lineTo(nw + 1, -130); c.closePath(); c.fillStyle = sk; c.fill();
     c.fillStyle = shade(sk, -.25); c.fillRect(0, -162, nw, 13); outline(c, inkOf(sk), 2);
     c.save(); headT();
-    drawHead(c, L, E, a, t);
-    if (L.mask && !a.maskDown) drawMask(c, L);
-    hairFront(c, L, t);
-    hairSide(c, L, t);
-    if (!L.cap) drawBrows(c, L, E, a);
-    if (L.glasses) drawGlasses(c);
+    if (away) drawBackOfHead(c, L, t);
+    else {
+      drawHead(c, L, E, a, t);
+      if (L.mask && !a.maskDown) drawMask(c, L);
+      hairFront(c, L, t);
+      hairSide(c, L, t);
+      if (!L.cap) drawBrows(c, L, E, a);
+      if (L.glasses) drawGlasses(c);
+    }
     if (L.cap) { c.beginPath(); c.moveTo(-42, -22); c.quadraticCurveTo(-38, -60, 4, -58); c.quadraticCurveTo(40, -56, 42, -24); c.closePath(); c.fillStyle = L.cap; c.fill(); outline(c, inkOf(L.cap), 2.2); A.rr(c, 20, -30, 38, 8, 3); c.fillStyle = shade(L.cap, -.2); c.fill(); outline(c, inkOf(L.cap), 1.8); }
     if (L.shield && !a.noShield) drawShield(c);
     const hm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(10, 0));
@@ -1014,6 +1184,15 @@ const Chars = (() => {
       af = drawArm(c, L, shF[0], shF[1], [p.armF[0] - p.lean, p.armF[1]], false, p.handF, p);
       if (p.prop) { drawProp(c, p.prop, af[0], af[1], af[2] - p.lean, a, t); if (p.handF === 'hold' && HOLD_OVER[p.prop]) drawHand(c, L, af[0], af[1], af[2], 'hold', 0); }
     }
+    if (a.blanket && p.lie > .5) { // a thin kumot pulled up to the chest, with a few soft folds
+      const bc = a.blanket, sway = Math.sin(t * 1.6 + ph) * 1.5;
+      c.beginPath(); c.moveTo(-36, -100); c.quadraticCurveTo(4, -108, 46 + sway, -92); c.quadraticCurveTo(50 + sway, -20, 40, 40); c.quadraticCurveTo(46, 130, 34, 226); c.quadraticCurveTo(0, 236, -36, 226); c.closePath();
+      c.fillStyle = bc; c.fill(); outline(c, inkOf(bc), 2.2);
+      c.save(); c.clip(); c.fillStyle = rgba(shade(bc, -.2), .5); c.fillRect(-60, -120, 30, 360);
+      c.strokeStyle = rgba(shade(bc, -.35), .5); c.lineWidth = 2; [[-20, -60, 10, 60], [30, -40, 40, 120], [-6, 80, 30, 200]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + 18, (y0 + y1) / 2, x1, y1); c.stroke(); });
+      if (a.blanketPrint) { c.fillStyle = rgba(a.blanketPrint, .5); for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(-30 + (i * 37) % 110, -80 + (i * 61) % 290, 5, 0, TAU); c.fill(); } }
+      c.restore();
+    }
     const pm = base.inverse().multiply(c.getTransform()).transformPoint(new DOMPoint(af[0], af[1]));
     c.restore();
     a.handX = pm.x; a.handY = pm.y; a.headX = hm.x; a.headY = hm.y;
@@ -1022,10 +1201,11 @@ const Chars = (() => {
 
   /* blinking, glancing around, easing the head into each expression */
   function update(a, dt) {
+    const tf = a.facing || 1; if (a._f == null) a._f = tf; a._f += (tf - a._f) * Math.min(1, dt * 13); if (Math.abs(tf - a._f) < .02) a._f = tf;
     a._blinkTimer = (a._blinkTimer == null ? 1 + Math.random() * 3 : a._blinkTimer) - dt;
     if (a._blinkTimer < 0) { a._blink = .12; a._blinkTimer = Math.random() < .18 ? .22 : 2.2 + Math.random() * 3.8; }
     if (a._blink > 0) a._blink -= dt;
-    if (a.pose === 'walk' && a._lx != null) a.walkT = (a.walkT || 0) + Math.min(.2, Math.abs(a.x - a._lx) / 330 * 1.05) + (a.x === a._lx && a.treadmill ? dt * 1.05 : 0);
+    if ((a.pose === 'walk' || a.pose === 'run') && a._lx != null) a.walkT = (a.walkT || 0) + Math.min(.2, Math.abs(a.x - a._lx) / 330 * 1.05) + (a.x === a._lx && a.treadmill ? dt * 1.05 : 0);
     a._lx = a.x;
     // idle glances: now and then look a little to the side, then back
     const idleish = !a.talking && ['stand', 'pocket', 'clasp', 'cross', 'hips', 'sit', 'sitTable', 'sitHappy', 'sitTired'].includes(a.pose || 'stand');
@@ -1038,5 +1218,5 @@ const Chars = (() => {
     a._en = (a._en || 0) + ((E.nod || 0) - (a._en || 0)) * Math.min(1, dt * 5);
   }
 
-  return { CAST, LOOKS, EXPR, PEOPLE, npc, draw, update };
+  return { CAST, LOOKS, EXPR, PEOPLE, npc, draw, update, setOutfit, previewLook, get outfit() { return Object.assign({}, OUTFIT); } };
 })();

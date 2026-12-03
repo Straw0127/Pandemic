@@ -264,6 +264,7 @@ const Credits = (() => {
 /* ---------------- start ---------------- */
 window.addEventListener('load', () => {
   if (typeof Props !== 'undefined') Props.load(); // reusable sprite files from assets/ (falls back to the drawn versions)
+  Wardrobe.load(); // the clothes Migs picked last time
   E.init();
   Boot.show();
   // first interaction anywhere unlocks audio

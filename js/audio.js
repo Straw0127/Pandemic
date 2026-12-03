@@ -5,7 +5,7 @@
    ========================================================================== */
 const Sound = (() => {
   let ctx = null, master, comp, musicBus, sfxBus, ambBus, revIn, noiseBuf, brownBuf;
-  const settings = { music: 0.7, sfx: 0.8, muted: false };
+  const settings = { music: 0.7, sfx: 0.8, amb: 0.8, muted: false };
   const tracks = [];          // active music players (crossfading)
   let curName = null;
   const ambs = {};            // active ambiences
@@ -33,7 +33,7 @@ const Sound = (() => {
     master.connect(comp); comp.connect(ctx.destination);
     musicBus = ctx.createGain(); musicBus.gain.value = settings.music * .55; musicBus.connect(master);
     sfxBus = ctx.createGain(); sfxBus.gain.value = settings.sfx; sfxBus.connect(master);
-    ambBus = ctx.createGain(); ambBus.gain.value = settings.sfx * .8; ambBus.connect(master);
+    ambBus = ctx.createGain(); ambBus.gain.value = settings.amb; ambBus.connect(master);
     // reverb
     const conv = ctx.createConvolver(); conv.buffer = impulse(3.2, 2.6);
     revIn = ctx.createGain(); revIn.gain.value = .9; revIn.connect(conv);
@@ -58,7 +58,7 @@ const Sound = (() => {
     master.gain.setTargetAtTime(settings.muted ? 0 : 1, t, .05);
     musicBus.gain.setTargetAtTime(settings.music * .55, t, .05);
     sfxBus.gain.setTargetAtTime(settings.sfx, t, .05);
-    ambBus.gain.setTargetAtTime(settings.sfx * .8, t, .05);
+    ambBus.gain.setTargetAtTime(settings.amb, t, .05);
   }
 
   /* ---------- instruments ---------- */

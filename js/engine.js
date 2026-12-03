@@ -11,7 +11,7 @@ const G = {
   scene: null, stat: null, actors: {}, cam: { cx: 800, cy: 450, z: 1 }, shake: 0, follow: null,
   timers: [], tweens: [], typing: null, adv: null, lastAdv: 0,
   skip: false, auto: false, ctrlSkip: false,
-  settings: { textSpeed: 2, autoDelay: 2, music: .7, sfx: .8, muted: false, lang: 'fil', autoFs: true },
+  settings: { textSpeed: 2, autoDelay: 2, music: .7, sfx: .8, amb: .8, muted: false, lang: 'fil', autoFs: true, subSize: 1 },
   history: [], choices: {}, flags: {},
   explore: null, choice: null, keys: {},
   sceneId: null, storyRunning: false, test: false,
@@ -58,13 +58,17 @@ const E = (() => {
   function loadSettings() {
     try { const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null'); if (s) Object.assign(G.settings, s); } catch (e) { }
     LANG.cur = G.settings.lang || 'fil';
-    Object.assign(Sound.settings, { music: G.settings.music, sfx: G.settings.sfx, muted: G.settings.muted });
+    if (G.settings.amb == null) G.settings.amb = .8; if (G.settings.subSize == null) G.settings.subSize = 1;
+    Object.assign(Sound.settings, { music: G.settings.music, sfx: G.settings.sfx, amb: G.settings.amb, muted: G.settings.muted });
+    applySubSize();
   }
   function saveSettings() {
     G.settings.lang = LANG.cur;
     try { localStorage.setItem(SET_KEY, JSON.stringify(G.settings)); } catch (e) { }
-    Object.assign(Sound.settings, { music: G.settings.music, sfx: G.settings.sfx, muted: G.settings.muted }); Sound.applyVolumes();
+    Object.assign(Sound.settings, { music: G.settings.music, sfx: G.settings.sfx, amb: G.settings.amb, muted: G.settings.muted }); Sound.applyVolumes();
+    applySubSize();
   }
+  function applySubSize() { const k = [.85, 1, 1.22][G.settings.subSize == null ? 1 : G.settings.subSize] || 1; document.documentElement.style.setProperty('--sub', k); }
   function getSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
   function writeSave(id) {
     const st = STORY.find(s => s.id === id);
@@ -592,6 +596,8 @@ const Panel = (() => {
       <div class="row"><span>${L(STR.autoSpeed)}</span><span class="opts">${opt('autoDelay', 3, STR.slow)}${opt('autoDelay', 2, STR.normal)}${opt('autoDelay', 1.2, STR.fast)}</span></div>
       <div class="row"><span>${L(STR.music)}</span><input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></div>
       <div class="row"><span>${L(STR.sfx)}</span><input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></div>
+      <div class="row"><span>${L(STR.ambVol)}</span><input type="range" min="0" max="1" step="0.05" value="${s.amb}" data-r="amb"></div>
+      <div class="row"><span>${L(STR.subSize)}</span><span class="opts">${opt('subSize', 0, STR.small)}${opt('subSize', 1, STR.normal)}${opt('subSize', 2, STR.large)}</span></div>
       <div class="row"><span>${L(STR.mute)}</span><span class="opts"><button class="opt ${s.muted ? 'on' : ''}" data-mute="1">${L(STR.on)}</button><button class="opt ${!s.muted ? 'on' : ''}" data-mute="0">${L(STR.off)}</button></span></div>
       <div class="row"><span>${L(STR.fullscreen)}</span><span class="opts"><button class="opt ${FS.on() ? 'on' : ''}" data-fs="1">${L(STR.on)}</button><button class="opt ${!FS.on() ? 'on' : ''}" data-fs="0">${L(STR.off)}</button></span></div>
       <div class="btns"><button class="btn" data-back="1">${L(STR.back)}</button></div>`;
