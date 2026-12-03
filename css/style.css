@@ -352,3 +352,9 @@ body.idle, body.idle * { cursor: none !important; }
 #cine.on { opacity: 1; }
 #shift { opacity: 0; pointer-events: none; }
 #shift.on { opacity: 1; }
+/* feed: the post Migs is looking at stays sharp, the rest fall back while he thinks */
+#phone .post { transition: opacity .45s ease, filter .45s ease, transform .45s ease; }
+#phone .feed.reading .post:not(.focus) { opacity: .38; filter: blur(.6px) saturate(.7); }
+#phone .feed.reading .post.focus { transform: scale(1.015); box-shadow: 0 6px 22px rgba(40,50,80,.18); }
+#phone .feed-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(20,24,32,.72); color: #fff; font-size: 11px; letter-spacing: .08em; padding: 6px 12px; border-radius: 14px; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 5; }
+#phone .feed-hint.on { opacity: 1; }

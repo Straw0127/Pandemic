@@ -62,14 +62,58 @@ const Phone = (() => {
           if (r.bottom > fr.top + 40 && r.top < fr.bottom - 40) {
             seen.add(i); const p = posts[i];
             app.querySelector('.prog i').style.width = (seen.size / posts.length * 100) + '%';
-            if (p.thought) setTimeout(() => { if (st.mode === 'feed') E.floatThought(p.thought[0], p.thought[1], 4600); }, 500);
             if (p.sfx) Sound.sfx(p.sfx);
             if (p.onSeen) p.onSeen(e);
           }
         });
+        // the post closest to the middle of the screen: if it's centred and Migs hasn't thought
+        // about it yet, the feed stops on it and he does
+        // after a thought, the next one waits until the player scrolls on by themself
+        if (!lock && (relTop == null || Math.abs(fd.scrollTop - relTop) > 50)) {
+          relTop = null;
+          // the earliest post he hasn't thought about whose middle is in the middle band of the screen
+          const mid = fr.top + h / 2;
+          for (let i = 0; i < els.length; i++) {
+            if (read.has(i) || !posts[i].thought) continue;
+            const r = els[i].getBoundingClientRect(), tall = r.height > h * .8, d = Math.abs((r.top + r.bottom) / 2 - mid);
+            if (tall ? (r.top < fr.top + h * .3 && r.bottom > fr.top + h * .55) : d < h * .3) { focus(i); break; }
+          }
+        }
         const atEnd = end.getBoundingClientRect().top < fr.bottom - 20 || fd.scrollTop + fd.clientHeight >= fd.scrollHeight - 8;
         if (atEnd && seen.size >= Math.ceil(posts.length * .7)) end.classList.add('ready');
       };
+      /* reading one post: ease it to the centre, dim the rest, show the thought, hold the
+         scroll until the line has been read (or the player taps on), then let go */
+      let lock = null, relTop = null; const read = new Set();
+      const hint = U.el('div', 'feed-hint', app, U.esc(L(['↓ Mag-scroll', '↓ Scroll'])));
+      const release = () => {
+        if (!lock) return; clearTimeout(lock.timer); cancelAnimationFrame(lock.raf);
+        els[lock.i].classList.remove('focus'); fd.classList.remove('reading');
+        lock = null; relTop = fd.scrollTop; fd.style.overflowY = ''; E.hideThought && E.hideThought();
+        hint.classList.add('on'); clearTimeout(hint._t); hint._t = setTimeout(() => hint.classList.remove('on'), 1800);
+        setTimeout(check, 60);
+      };
+      const focus = i => {
+        const p = posts[i], e = els[i]; read.add(i); vel = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; last = 0; }
+        drag = null; hint.classList.remove('on');
+        lock = { i, t0: performance.now() }; fd.style.overflowY = 'hidden'; // the thumb can't move the feed while he thinks
+        const fr = fd.getBoundingClientRect(), r = e.getBoundingClientRect(), k = (fd.clientHeight / fr.height) || 1;
+        const off = r.height > fr.height * .8 ? (r.top - fr.top) - 14 : (r.top + r.bottom) / 2 - (fr.top + fr.height / 2);
+        const from = fd.scrollTop, to = U.clamp(from + off * k, 0, fd.scrollHeight - fd.clientHeight), t0 = performance.now();
+        const ease = U.ease.inOut;
+        const glide = now => { if (!lock || lock.i !== i) return; const a = Math.min(1, (now - t0) / 420); fd.scrollTop = from + (to - from) * ease(a); if (a < 1) lock.raf = requestAnimationFrame(glide); };
+        lock.raf = requestAnimationFrame(glide);
+        fd.classList.add('reading'); e.classList.add('focus');
+        const txt = L(p.thought), ms = U.clamp(1500 + txt.length * 52, 2600, 6800);
+        lock.timer = setTimeout(() => {
+          if (!lock || lock.i !== i) return;
+          E.floatThought(p.thought[0], p.thought[1], ms + 400);
+          lock.shown = performance.now();
+          lock.timer = setTimeout(release, ms);
+        }, 480);
+      };
+      // tap / Space while he's thinking: finish the thought early
+      const skip = () => { if (lock && lock.shown && performance.now() - lock.shown > 500) { release(); return true; } return !!lock; };
       fd.addEventListener('scroll', check); setTimeout(check, 300);
       // momentum scrolling: wheel, keys and drag all feed one velocity that eases out with friction
       fd.style.scrollBehavior = 'auto';
@@ -83,13 +127,14 @@ const Phone = (() => {
         if (Math.abs(vel) < 6 || stuck || st.fd !== fd) { vel = 0; raf = 0; last = 0; check(); return; }
         raf = requestAnimationFrame(step);
       };
-      const kick = v => { vel = U.clamp(vel + v, -5200, 5200); if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+      const kick = v => { if (lock) return; vel = U.clamp(vel + v, -5200, 5200); if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
       st.kick = kick;
       st.scroll = d => { kick(d * 3.4); const now = performance.now(); if (now - sfxT > 250) { Sound.sfx('paper'); sfxT = now; } };
       // drag / swipe with fling
       let drag = null;
       fd.addEventListener('pointerdown', e => {
         if (e.button !== 0 || e.target.closest('button, input, .pact span, .feed-end')) return;
+        if (lock) { skip(); return; }
         drag = { y: e.clientY, top: fd.scrollTop, t: performance.now(), v: 0, moved: false }; vel = 0;
       });
       window.addEventListener('pointermove', e => {
@@ -101,7 +146,7 @@ const Phone = (() => {
         fd.scrollTop = nt; drag.t = now;
       });
       window.addEventListener('pointerup', () => { if (!drag) return; if (drag.moved) kick(drag.v * .9); drag = null; check(); });
-      st.finish = () => { if (finished) return; if (!end.classList.contains('ready')) { st.scroll(fd.clientHeight * .8); return; } finished = true; st.mode = null; stopVids(); res(); };
+      st.finish = () => { if (finished) return; if (lock) { skip(); return; } if (!end.classList.contains('ready')) { st.scroll(fd.clientHeight * .8); return; } finished = true; st.mode = null; stopVids(); res(); };
       end.onclick = () => st.finish();
       fd.addEventListener('mousedown', e => { if (e.target.closest('.feed-end')) return; });
     });
